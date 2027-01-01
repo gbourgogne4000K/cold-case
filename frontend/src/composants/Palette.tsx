@@ -40,7 +40,9 @@ export function Palette({ fermer, aide }: { fermer: () => void; aide: () => void
     ]
   }, [ms.data, tb.data, ss.data, aller, lien, fermer, aide, preuve])
   const mots = reduire(q).split(/\s+/).filter(Boolean)
-  const t = q.trim(), direct: Commande[] = genreRef(t) ? [{ cle: 'ref', nom: `Ouvrir ${t}`, detail: 'dans le volet de preuve', genre: 'Référence', faire: () => { preuve.ouvrir(t); fermer() } }] : []
+  const t = q.trim(), numero = t.toUpperCase(), direct: Commande[] = !ms.data && /^[MX]\d\d$/.test(numero)
+    ? [{ cle: 'module', nom: `Ouvrir ${numero}`, detail: '', genre: 'Module', faire: () => { aller(lien(`/methode/${numero}`)); fermer() } }]   // la liste des modules n'est pas encore arrivée : Entrée marche déjà
+    : genreRef(t) ? [{ cle: 'ref', nom: `Ouvrir ${t}`, detail: 'dans le volet de preuve', genre: 'Référence', faire: () => { preuve.ouvrir(t); fermer() } }] : []
   const liste = [...direct, ...toutes.filter((c) => mots.every((m) => reduire(`${c.nom} ${c.detail}`).includes(m)))].slice(0, 60)
   const actif = Math.min(i, liste.length - 1)
   return (
