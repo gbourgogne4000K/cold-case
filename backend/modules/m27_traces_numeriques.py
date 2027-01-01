@@ -1,6 +1,7 @@
 """M27 • Interpréter une trace numérique : événement technique, appareil, compte et utilisateur restent quatre choses."""
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import Field
@@ -107,7 +108,8 @@ class Localiser(Entree):
 @operation("M27.4", Localiser)
 def localiser(op: Op, e: Localiser) -> Sortie:
     op.section(3)
-    if e.personne_placee_en_un_point:
+    precis = e.zone and re.search(r"\b\d{1,4}\s?(bis|ter)?,?\s(rue|avenue|boulevard|impasse|chemin|place|route|allée)\b|-?\d{1,3}[.,]\d{3,}\s*[,;/ ]\s*-?\d{1,3}[.,]\d{3,}|\b(appartement|chambre|domicile de|chez)\b", e.zone, re.I)
+    if e.personne_placee_en_un_point or precis:
         raise Invalide("Un accès réseau situe au mieux un terminal dans une zone. Il ne place personne en un point.")
     if e.sans_objet:
         return Sortie({"localisation": "aucune", "zone": None, "incertitude": None})

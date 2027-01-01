@@ -227,3 +227,41 @@ def secondes_du_jour(origine: str) -> Fraction:
     """Heure murale de l'origine, en secondes depuis son 0 h."""
     a = dt.datetime.fromisoformat(origine)
     return Fraction(a.hour * 3600 + a.minute * 60 + a.second) + Fraction(a.microsecond, 10 ** 6)
+
+
+def _zone_de(origine: str, nom_fuseau: str | None):
+    """Fuseau du dossier, seulement si l'origine porte bien son décalage de ce jour-là. Sinon None : l'heure reste à décalage fixe."""
+    a = dt.datetime.fromisoformat(origine)
+    if a.tzinfo is None or not nom_fuseau:
+        return None
+    tz = fuseau(nom_fuseau)
+    return tz if a.astimezone(tz).utcoffset() == a.utcoffset() else None
+
+
+def depuis_mural(origine: str, s, nom_fuseau: str | None, cote: str) -> tuple[Fraction, str | None]:
+    """Secondes écoulées depuis `origine` pour une heure murale comptée depuis 0 h de son jour.
+
+    La nuit d'un changement d'heure, l'écart réel n'est pas la différence des heures lues. Une heure qui existe deux fois garde sa lecture
+    la plus tôt pour une borne basse (`cote` = « min »), la plus tard pour une borne haute. Une heure inexistante est refusée.
+    """
+    if _zone_de(origine, nom_fuseau) is None:
+        return exact(s) - secondes_du_jour(origine), None
+    a = dt.datetime.fromisoformat(origine)
+    loc = instants_locaux(a.date().isoformat(), s, nom_fuseau)
+    if loc["statut"] == "inexistante":
+        raise ValueError(f"{afficher_heure(s)} n'existe pas ce jour-là : l'heure légale avance.")
+    zero = _utc(a.astimezone(dt.UTC))
+    vs = [v["utc_s"] - zero for v in loc["variantes"]]
+    note = f"{afficher_heure(s)} existe deux fois cette nuit-là : les deux lectures restent possibles." if loc["statut"] == "ambigue" else None
+    return (min(vs) if cote == "min" else max(vs)), note
+
+
+def vers_mural(origine: str, s, nom_fuseau: str | None) -> Fraction:
+    """Heure murale, comptée depuis 0 h du jour de l'origine, pour l'affichage seulement."""
+    tz = _zone_de(origine, nom_fuseau)
+    if tz is None:
+        return exact(s) + secondes_du_jour(origine)
+    a, x = dt.datetime.fromisoformat(origine), exact(s)
+    d = (a.astimezone(dt.UTC) + dt.timedelta(seconds=x.numerator // x.denominator)).astimezone(tz)
+    micro = Fraction(d.microsecond, 10 ** 6)
+    return Fraction((d.date() - a.date()).days * JOUR + d.hour * 3600 + d.minute * 60 + d.second) + micro + (x - x.numerator // x.denominator)

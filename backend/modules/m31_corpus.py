@@ -11,6 +11,7 @@ from sqlalchemy import select
 from backend.analysis import textes
 from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
+from backend.modules.dates import DateCivile, avant
 from backend.modules.m17_heures import calculer
 from backend.storage.models import Unite
 
@@ -20,6 +21,8 @@ PETIT = 2000  # fenêtres : en deçà, le résultat reste descriptif
 
 class Definir(Entree):
     cible: str = Field(title="Passage cible", json_schema_extra={"widget": "citation"})
+    date_cible: DateCivile | None = Field(None, title="Date de l'écrit étudié", description="Année, mois ou jour. Vide si inconnue")
+    langue_cible: str = Field("fr", min_length=2, title="Langue de l'écrit étudié")
     suites: list[str] = Field(min_length=1, title="Suites de mots à chercher")
     variantes: list[str] = Field(default=[], title="Variantes")
     regles: list[Regle] = Field(default=["minuscules"], title="Normalisation")
@@ -43,7 +46,7 @@ class Texte(Entree):
     source: str = Field(title="Pièce", json_schema_extra={"widget": "source"})
     groupe: Literal["reference", "temoin_exterieur"] = Field(title="Groupe")
     origine: Literal["verifiee", "texte_revise", "attribution_incertaine"] = Field(title="Origine")
-    date: str | None = Field(None, title="Date")
+    date: DateCivile | None = Field(None, title="Date", description="Année, mois ou jour")
     genre: str = Field(min_length=2, title="Genre")
     langue: str = Field(min_length=2, title="Langue")
 
@@ -71,9 +74,26 @@ def corpus(op: Op, e: Corpus) -> Sortie:
             continue
         vus[emp] = t.source
         res.append({**t.model_dump(), "mots": len(textes.decouper(tx)), "empreinte": emp[:16]})
-    langues = {r["langue"] for r in res}
+    tard, inconnues = [], []
+    for r in res:
+        r["anterieur"] = avant(r["date"], op.section(1)["date_cible"]) if r["date"] and op.section(1)["date_cible"] else None
+        if r["anterieur"] is False:
+            tard.append(r["source"])
+        elif r["anterieur"] is None:
+            inconnues.append(r["source"])
+    if reference_tardive := [r["source"] for r in res if r["source"] in tard and r["groupe"] == "reference"]:
+        raise Invalide(f"Texte de référence postérieur à l'écrit étudié : {', '.join(reference_tardive)}. Classez-le parmi les témoins extérieurs ou retirez-le.")
+    langues = {r["langue"].casefold() for r in res} | {op.section(1)["langue_cible"].casefold()}
+    genres = {r["genre"].casefold() for r in res if r["groupe"] == "reference"}
+    mots_cible = len(textes.decouper(op.section(1)["cible"]["texte"]))
+    manque = [] if op.section(1)["date_cible"] else ["date de l'écrit inconnue"]
+    manque += [f"antériorité non établie pour {', '.join(inconnues)}"] if inconnues and op.section(1)["date_cible"] else []
     return Sortie({"textes": res, "copies_ecartees": ecartes, "volumes": {g: sum(r["mots"] for r in res if r["groupe"] == g) for g in ("reference", "temoin_exterieur")}},
-                  alertes=[f"{c['source']} est une copie de {c['copie_de']} : écartée du compte." for c in ecartes] + (["Le corpus mélange plusieurs langues."] if len(langues) > 1 else []))
+                  "partielle" if manque else "realisee", ("Corpus antérieur à démontrer : " + " ; ".join(manque) + ".") if manque else "",
+                  alertes=[f"{c['source']} est une copie de {c['copie_de']} : écartée du compte." for c in ecartes] 
+                  + (["Le corpus et l'écrit ne sont pas tous dans la même langue : la comparaison de mots n'est pas homogène."] if len(langues) > 1 else [])
+                  + ([f"Genres différents dans les références : {', '.join(sorted(genres))}."] if len(genres) > 1 else [])
+                  + [f"{r['source']} compte {r['mots']} mots, contre {mots_cible} pour le passage : longueurs peu comparables." for r in res if r["mots"] < mots_cible or r["mots"] > 200 * max(1, mots_cible)])
 
 
 class Controles(Entree):

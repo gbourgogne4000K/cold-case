@@ -105,13 +105,20 @@ class Suivi(Entree):
 @operation("M46.5", Suivi, rejouable=False)
 def suivi(op: Op, e: Suivi) -> Sortie:
     op.section(4)
+    hist = (op.art.sortie(5) or {}).get("historique", [])
     if e.etape != "non_envoyee" and not e.date:
         raise Invalide("Une étape réalisée doit être datée.")
+    if e.date and e.date > dt.date.today():
+        raise Invalide("Une étape réalisée ne peut pas être datée dans le futur.")
+    if e.etape in ("reponse_recue", "refus", "relance") and not any(h["etape"] == "envoyee_par_le_responsable" for h in hist):
+        raise EnAttente("Aucun envoi par le responsable n'est consigné : notez-le d'abord.")
+    if e.date and (d := [h["date"] for h in hist if h["date"]]) and e.date.isoformat() < max(d):
+        raise Invalide(f"Cette étape précède la dernière étape consignée ({max(d)}).")
     if e.etape == "refus" and not e.portee_refus:
         raise Invalide("Précisez la portée exacte du refus : il ne démontre pas l'absence de la pièce.")
     if e.etape == "relance" and not e.justification_relance:
         raise Invalide("Une relance doit apporter une justification.")
-    return Sortie({"historique": [*((op.art.sortie(5) or {}).get("historique", [])), e.model_dump(mode="json")], "etape": e.etape})
+    return Sortie({"historique": [*hist, e.model_dump(mode="json")], "etape": e.etape})
 
 
 @vues("M46")

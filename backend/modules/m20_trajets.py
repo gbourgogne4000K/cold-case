@@ -61,7 +61,14 @@ def borner(op: Op, e: Borner) -> Sortie:
                 raise Invalide(f"{nom} : donnez un événement ou des heures, pas les deux.")
             lus[nom] = lire_evenement(op, x.evenement)
             origine = origine or lus[nom]["origine"]
-    zero = temps.secondes_du_jour(origine) if origine else 0
+    def depuis(v, cote):
+        """Heure saisie vers secondes depuis l'origine, changement d'heure compris."""
+        if v is None or not origine:
+            return v
+        x, note = calculer(temps.depuis_mural, origine, v, op.ctx.case.fuseau, cote)
+        if note and note not in op.alertes:
+            op.alertes.append(note)
+        return rendre(x)
     bornes, lectures = {}, {}
     for nom, x in (("depart", e.depart), ("arrivee", e.arrivee)):
         if nom in lus:
@@ -71,7 +78,7 @@ def borner(op: Op, e: Borner) -> Sortie:
             lectures[nom] = ev["lecture"] and _glisse(ev["lecture"], s, *inclus)
             sources[nom] = {"ref": ev["code"], "hypothese": False, "horloge": ev["horloge"], "periode": ev["periode"], "statut": ev["statut"]}
         else:
-            bornes[nom] = {"min": x.min if x.min is None else rendre(exact(x.min) - zero), "max": x.max if x.max is None else rendre(exact(x.max) - zero),
+            bornes[nom] = {"min": depuis(x.min, "min"), "max": depuis(x.max, "max"),
                            "min_inclus": x.min_inclus, "max_inclus": x.max_inclus}
             sources[nom] = {**appui(op, x, nom), "horloge": None, "periode": None, "statut": "saisi"}
             if sources[nom]["ref"] and not x.hypothese and (motif := heure_interdite(op, sources[nom]["ref"])):
@@ -83,7 +90,7 @@ def borner(op: Op, e: Borner) -> Sortie:
     if commune:  # un seul décalage : on calcule dans le temps de l'horloge, où il n'intervient pas
         repere = {"type": "horloge_partagee", "horloge": sources["depart"]["horloge"], "correction": lus["depart"]["correction"].json(), "lectures": lectures}
     inconnues = trajets.lire(bornes)[3]
-    return Sortie({"unite": "s", "origine": origine, "bornes": bornes, "sources": sources, "repere": repere, "dependances": e.dependances, "bornes_inconnues": inconnues,
+    return Sortie({"unite": "s", "origine": origine, "fuseau": op.ctx.case.fuseau, "bornes": bornes, "sources": sources, "repere": repere, "dependances": e.dependances, "bornes_inconnues": inconnues,
                    "identite": "non établie par ce calcul"},
                   alertes=(["Départ et arrivée sont lus sur la même horloge : son décalage est compté une seule fois."] if commune else []),
                   titre=f"Trajet de {sources['depart']['ref'] or 'départ'} à {sources['arrivee']['ref'] or 'arrivée'}")
@@ -145,7 +152,7 @@ def _phrase(s1: dict, r: dict) -> str:
 
 
 def _heure(s1: dict, s) -> str:
-    return "non bornée" if s is None else temps.afficher_heure(exact(s) + (temps.secondes_du_jour(s1["origine"]) if s1["origine"] else 0))
+    return "non bornée" if s is None else temps.afficher_heure(temps.vers_mural(s1["origine"], s, s1.get("fuseau")) if s1["origine"] else exact(s))
 
 
 def _renvoi(s1: dict) -> tuple[str, str]:
@@ -292,7 +299,6 @@ def _vues(art: Artefact) -> list[dict]:
     if not s1:
         return res
     b, src = s1["bornes"], s1["sources"]
-    zero = temps.secondes_du_jour(s1["origine"]) if s1["origine"] else 0
     s2, s3, s4, s5 = (art.sortie(k) for k in (2, 3, 4, 5))
     pistes = [{"nom": "Départ", "elements": [{"libelle": "départ", "min": b["depart"]["min"], "max": b["depart"]["max"], "ref": src["depart"]["ref"], "suppose": src["depart"]["hypothese"]}]},
               {"nom": "Arrivée observée", "elements": [{"libelle": "arrivée", "min": b["arrivee"]["min"], "max": b["arrivee"]["max"], "ref": src["arrivee"]["ref"],
@@ -301,11 +307,11 @@ def _vues(art: Artefact) -> list[dict]:
         pistes.append({"nom": "Arrivée calculée", "elements": [{"libelle": "départ + durée", "min": s2["arrivee_calculee"]["min"], "max": s2["arrivee_calculee"]["max"], "etat": "calcule"}]})
     res.append({"type": "frise", "titre": "Fenêtres du trajet", "origine": s1["origine"], "unite": "s", "pistes": pistes})
     res.append({"type": "tableau", "titre": "Bornes et sources", "colonnes": ["Donnée", "Au moins", "Au plus", "Source"], "lignes": [
-        [nom, _affiche(b[nom]["min"], nom, zero), _affiche(b[nom]["max"], nom, zero), {"ref": src[nom]["ref"]} if src[nom]["ref"] else {"etat": "hypothese", "texte": "hypothèse"}]
+        [nom, _affiche(b[nom]["min"], nom, s1), _affiche(b[nom]["max"], nom, s1), {"ref": src[nom]["ref"]} if src[nom]["ref"] else {"etat": "hypothese", "texte": "hypothèse"}]
         for nom in ("depart", "duree", "arrivee")]})
     if s3:
         res.append({"type": "calcul", "titre": "Fenêtre d'arrivée", "code": s2["calcul"],
-                    "entrees": {f"{n} {c}": _affiche(b[n][c], n, zero) for n in ("depart", "duree", "arrivee") for c in ("min", "max")},
+                    "entrees": {f"{n} {c}": _affiche(b[n][c], n, s1) for n in ("depart", "duree", "arrivee") for c in ("min", "max")},
                     "resultat": {"verdict": s3["verdict"], "durée disponible": _plage(s3["duree_disponible"]), "arrivée possible": " à ".join(s2["heures"]) if s2["heures"] else "aucune", "déficit (s)": s3["deficit"]}, "phrase": (s4 or s3)["phrase"]})
     if s5:
         res.append({"type": "tableau", "titre": f"Sensibilité : {s5['libelle']}", "colonnes": ["Variation (s)", "Résultat", "Déficit (s)"],
@@ -317,5 +323,5 @@ def _plage(d: dict) -> str:
     return " à ".join("borne inconnue" if d[k] is None else temps.afficher_duree(d[k]) for k in ("min", "max"))
 
 
-def _affiche(v, nom: str, zero) -> str:
-    return "inconnu" if v is None else "libre" if v == LIBRE else temps.afficher_duree(v) if nom == "duree" else temps.afficher_heure(exact(v) + zero)
+def _affiche(v, nom: str, s1: dict) -> str:
+    return "inconnu" if v is None else "libre" if v == LIBRE else temps.afficher_duree(v) if nom == "duree" else _heure(s1, v)

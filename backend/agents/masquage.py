@@ -52,10 +52,26 @@ class Masques:
     def donnees(self, v):
         """Applique la substitution à toute chaîne d'une structure JSON."""
         if isinstance(v, str):
-            return self.texte(v)
+            return self.texte(self._zones(v))
         if isinstance(v, list):
             return [self.donnees(x) for x in v]
         return {k: self.donnees(x) for k, x in v.items()} if isinstance(v, dict) else v
+
+    def _zones(self, t: str) -> str:
+        """Un passage masqué recopié dans un objet, une fiche ou un résultat d'outil y est masqué aussi."""
+        for zs in self.zones.values():
+            for _, extrait, debut, _, mention in zs:
+                if len(extrait.strip()) > 1 and extrait in t:
+                    t = t.replace(extrait, mention)
+                    self.appliques += 1
+                elif debut is None and len(t.strip()) > 3 and t.strip(" .«»") in extrait:   # fragment d'une unité entièrement masquée
+                    self.appliques += 1
+                    return mention
+        return t
+
+    def touche(self, ref: str) -> bool:
+        m = re.match(r"(S\d+)(?:@\d+)?:([^\[#]+)", ref)
+        return bool(m) and f"{m[1]}:{m[2]}" in self.zones
 
     def retablir(self, t: str) -> str:
         """Remet la valeur du support dans une citation exacte, pour que le serveur puisse la vérifier mot à mot."""

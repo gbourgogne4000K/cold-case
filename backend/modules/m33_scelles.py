@@ -152,6 +152,7 @@ def examens(op: Op, e: Examens) -> Sortie:
     ns, refs = _noeuds(op), {r["id"]: r for r in op.section(3)["references"]}
     ids = {x.id for x in e.examens}
     res, epuises, alertes = [], {}, []
+    dates = [x for x in e.examens if x.execute_le]
     for x in e.examens:
         if x.reference not in refs:
             raise Invalide(f"Référence inconnue : {x.reference}.")
@@ -161,14 +162,25 @@ def examens(op: Op, e: Examens) -> Sortie:
             raise Invalide(f"{x.id} corrige un examen inconnu.")
         r = refs[x.reference]
         cible = r["affectations"]
-        for c in cible:
-            if c in epuises and x.execute_le and not r["ambigue"]:
-                raise Invalide(f"{ns[c]['libelle']} a été entièrement consommé par l'examen {epuises[c]} : nouvel examen impossible sur cette fraction.")
+        if x.consommation == "totale" and not x.execute_le:
+            raise Invalide(f"{x.id} : une consommation totale suppose un examen exécuté et daté.")
         if x.consommation == "totale" and not r["ambigue"]:
-            epuises[cible[0]] = x.id
+            epuises[cible[0]] = x
         if x.consommation == "non_precisee" and x.execute_le:
             alertes.append(f"{x.id} : quantité restante non précisée, à confirmer par le dépositaire.")
         res.append({**x.model_dump(), "citation": op.citer(x.citation)["ref"] if x.citation else None, "etat": "résultat signé" if x.resultat else "exécuté" if x.execute_le else "demandé", "affectations": cible})
+    # L'ordre des faits compte, pas celui de la saisie. Consommer un prélèvement consomme aussi ses fractions non encore séparées.
+    for x in dates:
+        r = refs[x.reference]
+        if r["ambigue"]:
+            continue
+        for c, y in epuises.items():
+            if y.id != x.id and _descend(ns, c, r["affectations"][0]):
+                ordre = avant(y.execute_le, x.execute_le)
+                if ordre:
+                    raise Invalide(f"{ns[c]['libelle']} a été entièrement consommé par l'examen {y.id} ({y.execute_le}) : l'examen {x.id} ({x.execute_le}) porte sur une matière qui n'existait plus. Une fraction mise à part avant se déclare comme un prélèvement distinct.")
+                if ordre is None:
+                    alertes.append(f"{x.id} et {y.id} : à cette précision de date, on ne sait pas lequel a précédé la consommation totale.")
     remplaces = {x["corrige"] for x in res if x["corrige"]}
     couverture = []
     for n in ns.values():

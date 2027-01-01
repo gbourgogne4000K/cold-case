@@ -93,6 +93,8 @@ def deposer(op: Op, e: Deposer) -> Sortie:
         raise Invalide(f"La {NOMS[e.rang]} est scellée. Elle ne se remplace pas, même pour la corriger : le désaccord se traite à l'arbitrage.")
     if any(x["lecteur"] == e.lecteur for x in avant["lectures"].values()):
         raise Invalide("Le même lecteur ne peut pas déposer les deux lectures.")
+    humain = e.lecteur not in registre()
+    pour_autrui = humain and (ctx.user is None or identifier(op, e.lecteur) != str(ctx.user.id))
     identifier(op, e.lecteur)
     if bool(e.releves) == bool(e.propositions):
         raise Invalide("Donnez des relevés, ou les propositions d'une tâche de lecture, pas les deux.")
@@ -106,7 +108,7 @@ def deposer(op: Op, e: Deposer) -> Sortie:
         if lot[code]["reperes"] is not None and repere not in lot[code]["reperes"]:
             raise Invalide(f"{ex.ref} n'appartient pas aux passages préparés.", ref=ex.ref)
         r["citation"], r["texte"] = ex.ref, r["texte"] or ex.texte
-    sceau = {"lecteur": e.lecteur, "depose_le": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "empreinte": contexte.empreinte(releves), "nombre": len(releves)}
+    sceau = {"lecteur": e.lecteur, "depose_le": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "empreinte": contexte.empreinte(releves), "nombre": len(releves), "depose_par": ctx.user.login if ctx.user else None, "pour_autrui": pour_autrui}
     lectures = {**avant["lectures"], e.rang: sceau}
     autre = COTES[1 - COTES.index(e.rang)]
     e.releves, e.propositions = [], []   # l'entrée conservée dans la fiche ne doit pas révéler le dépôt
@@ -178,8 +180,12 @@ def statut(op: Op, e: Statut) -> Sortie:
         verifie = bool(ms) and not (recus & exclues) and all(":" in r for r in recus)
         if recus & exclues:
             constats.append("le manifeste montre un élément exclu")
+    autres = [s2["lectures"][k] for k in COTES]
+    meme_main = any(x["pour_autrui"] for x in autres) or len({x["depose_par"] for x in autres if x["lecteur"] not in registre()}) < sum(x["lecteur"] not in registre() for x in autres)
     if e.a_vu_les_conclusions or e.meme_conversation or constats:
         etat = "relecture_informee"
+    elif meme_main:
+        etat = "exposition_inconnue"   # une personne a tenu les deux dépôts : rien n'établit deux lectures
     elif e.a_vu_les_conclusions is None and not verifie:
         etat = "exposition_inconnue"
     else:
@@ -187,9 +193,9 @@ def statut(op: Op, e: Statut) -> Sortie:
     if etat == "relecture_informee" and db.scalar(select(Exposition.id).where(Exposition.case_id == ctx.case.id, Exposition.lecteur == ident, Exposition.objet == op.art.code)) is None:
         db.add(Exposition(case_id=ctx.case.id, lecteur=ident, objet=op.art.code, statut="informee"))
     partages = len(s1["passages"])
-    return Sortie({"lecteur": lecteur, "statut": etat, "constats": constats, "manifeste_controle": verifie, "meme_conversation": e.meme_conversation, "contexte_partage": f"{partages} passage(s) lus par les deux",
+    return Sortie({"lecteur": lecteur, "statut": etat, "constats": constats, "manifeste_controle": verifie, "meme_conversation": e.meme_conversation, "depots_par_une_meme_personne": meme_main, "contexte_partage": f"{partages} passage(s) lus par les deux",
                    "portee": "Une lecture distincte n'est pas un témoin de plus, et aucune indépendance de pensée n'est établie."},
-                  "partielle" if etat == "exposition_inconnue" else "realisee", "L'exposition du second lecteur reste inconnue." if etat == "exposition_inconnue" else "")
+                  "partielle" if etat == "exposition_inconnue" else "realisee", ("Une même personne a déposé les deux lectures. " if meme_main else "") + "L'exposition du second lecteur reste inconnue." if etat == "exposition_inconnue" else "")
 
 
 # --- M43.4 -----------------------------------------------------------------------------------------

@@ -51,8 +51,11 @@ class Points(Entree):
 
 
 def _bornes(op: Op, code: str) -> dict:
-    d = op.objet(code, "E").donnees
-    return {"origine": d["origine"], "min": d["min_s"], "max": d["max_s"], "libelle": d["libelle"]}
+    """Heure de référence : la calibration courante de l'horloge s'applique, une seule fois."""
+    from backend.modules.m18_horloges import lire_evenement
+    x = lire_evenement(op, code)
+    b = x["reference"].json()
+    return {"origine": x["origine"], "min": None if b["min"] is None else str(b["min"]), "max": None if b["max"] is None else str(b["max"]), "libelle": x["libelle"]}
 
 
 def _derniers(ps: list[dict]) -> list[str]:

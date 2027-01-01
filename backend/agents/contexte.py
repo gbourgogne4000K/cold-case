@@ -20,6 +20,8 @@ from backend.modules import cadre
 from backend.storage import depot
 from backend.storage.models import (
     Execution,
+    Extrait,
+    Lien,
     Objet,
     Proposition,
     Source,
@@ -154,18 +156,29 @@ def metadonnees(s: Source) -> dict:
             "cote": s.cote, "langue": s.langue, "droit": s.droit, "etat": s.etat}
 
 
-def _objets(ctx: Ctx, r: Role, lot: list[dict]) -> tuple[list[dict], list[dict]]:
-    objets, fiches = [], []
+def derives_masques(ctx: Ctx, masques: masquage.Masques) -> set[str]:
+    """Objets tirés d'un passage masqué, directement ou par un autre objet. Une reformulation ne se reconnaît pas aux mots : on retire l'objet."""
+    if not masques.zones:
+        return set()
+    res = set()
+    for ref, oid in ctx.db.execute(select(Extrait.ref, Lien.objet_id).join(Lien, Lien.cible_extrait == Extrait.id).where(Extrait.case_id == ctx.case.id)):
+        if masques.touche(ref):
+            res |= {oid, *depot.descendants(ctx, objet_id=oid)}
+    return set(ctx.db.scalars(select(Objet.code).where(Objet.id.in_(res), Objet.categorie != "MOD"))) if res else set()
+
+
+def _objets(ctx: Ctx, r: Role, lot: list[dict], masques: masquage.Masques) -> tuple[list[dict], list[dict]]:
+    objets, fiches, retires = [], [], derives_masques(ctx, masques)
     for x in lot:
         if "objet" not in x:
             continue
         v = depot.objet(ctx, x["objet"], rev=x["rev"])
         if v.objet.categorie == "MOD":
             if v.objet.module in r.modules:
-                fiches.append({"code": v.code, "module": v.objet.module, "sections": {k: s["sortie"] for k, s in v.donnees["sections"].items()
+                fiches.append({"code": v.code, "module": v.objet.module, "sections": {k: {"mention": masquage.MASQUE} if any(masques.touche(x) or x in retires for x, _ in s["deps"]) else s["sortie"] for k, s in v.donnees["sections"].items()
                                                                                                  if f"{v.objet.module}.{k}" not in A_PART}})
         elif v.objet.categorie in r.categories:
-            objets.append({"code": v.code, "categorie": v.objet.categorie, "etat": v.objet.etat, "donnees": v.donnees})
+            objets.append({"code": v.code, "categorie": v.objet.categorie, "etat": v.objet.etat, "donnees": {"mention": masquage.MASQUE} if v.code in retires else v.donnees})
     return objets, fiches
 
 
@@ -191,7 +204,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
     if not r.aveugle:
         donnees["metadonnees"] = [masques.donnees(metadonnees(depot.source(ctx, c))) for c in sorted(sources_du_lot(t.lot))]
     if not r.cloisonne:
-        objets, fiches = _objets(ctx, r, t.lot)
+        objets, fiches = _objets(ctx, r, t.lot, masques)
         donnees["objets"], donnees["fiches"] = masques.donnees(objets), masques.donnees(fiches)
         if r.exploratoire and not t.parametres.get("distant") and (amont := _amont(ctx, t)):
             donnees["propositions_non_revues"] = masques.donnees(amont)
@@ -199,7 +212,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
     inverse = {v: k for k, v in alias.items()}
     consignes = {o["id"]: o["consigne"] for m in cadre.catalogue().values() for o in m["operations"]}
     contrat = {
-        "schema_version": "1.0", "task_id": t.code, "case_id": ctx.case.code, "run_id": run.code, "branch": t.branche, "case_revision": t.case_revision,
+        "schema_version": "1.0", "task_id": t.code, "case_id": ctx.case.code, "run_id": run.code, "branch": "base" if r.cloisonne else t.branche, "case_revision": t.case_revision,
         "role_id": r.id, "role_version": r.version, "module_ids": sorted({o.split(".")[0] for o in t.operations}), "operation_ids": list(t.operations),
         "question": masques.texte(question),
         "input_refs": [{"source": inverse.get(x["source"], x["source"]), "revision": x["rev"], "range": x.get("reperes") or "tout"} for x in
@@ -235,6 +248,18 @@ def citations_de(v) -> list[str]:
     if isinstance(v, list):
         return [r for x in v for r in citations_de(x)]
     return [r for x in v.values() for r in citations_de(x)] if isinstance(v, dict) else []
+
+
+_OBJET = re.compile(r"(?:[AE]\d{3,}|[GDHTJ]\d{2,}|(?:ENT|HOR|SCENE|MEDIA|OBJ|ENTR|CORPUS|VAR|CONF|CONCL|CALC|EXP|LOT)\d{2,}|M\d{2}-\d{2,})")
+
+
+def objets_de(v) -> list[str]:
+    """Toutes les chaînes d'une entrée qui ont la forme d'un code du registre, y compris en clé."""
+    if isinstance(v, str):
+        return [v.strip()] if _OBJET.fullmatch(v.strip()) else []
+    if isinstance(v, list):
+        return [r for x in v for r in objets_de(x)]
+    return [r for k, x in v.items() for r in [*objets_de(k), *objets_de(x)]] if isinstance(v, dict) else []
 
 
 def erreur_lisible(e: ErreurMetier) -> str:

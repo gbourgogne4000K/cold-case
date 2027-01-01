@@ -48,7 +48,7 @@ def test_scelles_refuses(s):
     s.op("M33.4", {"examens": [X]}, f, statut=409)
     s.op("M33.3", {"references": [R, {**R, "id": "r2", "cote_citee": "F?", "affectations": ["f1", "f2"]}]}, f)
     s.op("M33.4", {"examens": [{**X, "signe_le": None}]}, f, statut=422)
-    s.op("M33.4", {"examens": [X, {**X, "id": "x2"}]}, f, statut=422)
+    s.op("M33.4", {"examens": [X, {**X, "id": "x2", "execute_le": "2007-01", "signe_le": "2007-02"}]}, f, statut=422)
     s.op("M33.5", {"conclusions": [{"conclusion": "face externe négative", "reference": "r1", "suppose": "f2"}]}, f, statut=422)
     assert s.op("M33.5", {"conclusions": [{"conclusion": "même fraction", "reference": "r2"}]}, f)["sections"]["5"]["sortie"]["conclusions"][0]["statut"] == "suspendue"
 

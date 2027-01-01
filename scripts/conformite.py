@@ -17,7 +17,8 @@ RACINE = Path(__file__).resolve().parent.parent
 
 def empreinte_code() -> str:
     h = hashlib.sha256()
-    for f in sorted([*RACINE.glob("backend/**/*.py"), *RACINE.glob("frontend/src/**/*.ts*")]):
+    fs = [*RACINE.glob("backend/**/*.py"), *RACINE.glob("frontend/src/**/*.ts*"), *RACINE.glob("tests/**/*.py"), *RACINE.glob("scripts/*.py"), RACINE / "spec" / "modules.json", RACINE / "pytest.ini"]
+    for f in sorted(fs):
         h.update(str(f.relative_to(RACINE)).encode() + f.read_bytes())
     return h.hexdigest()[:16]
 
@@ -29,6 +30,20 @@ def _definitions_tests() -> set[str]:
         for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             if isinstance(n, ast.FunctionDef) and n.name.startswith("test_"):
                 res.add(f"{f.relative_to(RACINE)}::{n.name}")
+    return res
+
+
+def sorties_constantes(operations) -> list[str]:
+    """Opérations dont la fonction ne lit jamais son entrée ni ce qui existe déjà : leur sortie ne peut pas dépendre du dossier."""
+    import inspect
+    import textwrap
+    res = []
+    for oid, d in operations.items():
+        arbre = ast.parse(textwrap.dedent(inspect.getsource(d.fonction))).body[0]
+        params = [a.arg for a in arbre.args.args]
+        lus = {n.id for c in arbre.body for n in ast.walk(c) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+        if not set(params) & lus:
+            res.append(oid)
     return res
 
 
@@ -90,6 +105,7 @@ def bilan() -> tuple[dict, list[str]]:
                 "tests_positifs": sorted(n for n, _ in pos), "tests_limites": sorted(n for n, _ in lim),
                 "preuve": {"le": min(dates), "code": code if all(r["code"] == code for _, r in pos + lim) else "perimee"} if dates else None,
                 "limites": manques})
+    problemes += [f"{o} : sortie constante, ne lit ni son entrée ni le dossier" for o in sorties_constantes(cadre.OPERATIONS)]
     transv = {}
     # Q20 porte sur l'ensemble : il se déduit des 260 lignes et des 52 relectures, pas d'un test isolé.
     complet = all(x["statut"] == "verifie" for x in lignes)

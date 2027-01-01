@@ -16,6 +16,15 @@ LIB = {"contribution": "Contribution possible", "nature_du_materiau": "Nature du
 CULPABILITE = re.compile(r"\b(coupable|culpabilité|auteur des faits|a commis|probabilité (que|qu['’])\s*(il|elle|la personne|le suspect))", re.I)
 
 
+# Mots qu'un passage doit contenir pour pouvoir traiter du champ. Condition nécessaire, jamais suffisante : la relecture reste humaine.
+PROPRE = {
+    "nature_du_materiau": re.compile(r"salive|sang|sperme|épithél|cheveu|poil|cellul|matériau|matériel biologique|fluide|sécrétion|tissu", re.I),
+    "mode_de_depot": re.compile(r"dépôt|dépos|transfert|contact|projection|frottement|essuy|éclabouss", re.I),
+    "periode_de_depot": re.compile(r"\bdat(e|é|ation)|ancienneté|récent|période|délai|avant|après|moment du dépôt", re.I),
+    "activite": re.compile(r"activité|action|geste|manipul|port(ait|é|er) |frapp|saisi|tenu|usage|utilis", re.I),
+}
+
+
 class Rapport(Entree):
     conclusion: str = Field(title="Passage de la conclusion", json_schema_extra=C)
     texte: str = Field(min_length=5, title="Conclusion recopiée", description="Vérifiée mot à mot")
@@ -51,14 +60,18 @@ class Distinguer(Entree):
 def distinguer(op: Op, e: Distinguer) -> Sortie:
     s1 = op.section(1)
     vus: dict[str, dict] = {}
+    contributions = [op.citer(d.citation)["ref"] for d in e.distinctions if d.champ == "contribution"]
     for d in e.distinctions:
         if d.champ in vus:
             raise Invalide(f"« {LIB[d.champ]} » est saisi deux fois.")
         if CULPABILITE.search(d.conclusion):
             raise Invalide("Un résultat biologique ne se convertit pas en attribution d'un acte.")
         ref = op.citer(d.citation)["ref"]
-        if d.champ != "contribution" and ref == s1["conclusion"] and "contribution" in {x.champ for x in e.distinctions if x.citation == d.citation}:
-            raise Invalide(f"Le passage sur la contribution ne traite pas de « {LIB[d.champ]} ». Citez un passage propre à ce champ ou laissez-le indéterminé.")
+        texte = op.citer(d.citation)["texte"]
+        if d.champ != "contribution" and not PROPRE[d.champ].search(texte):
+            raise Invalide(f"Ce passage ne traite pas de « {LIB[d.champ]} ». Citez un passage propre à ce champ ou laissez-le indéterminé.")
+        if d.champ != "contribution" and ref.split("[")[0] in {c.split("[")[0] for c in contributions}:
+            raise Invalide(f"Le même passage établit déjà la contribution : il ne vaut pas aussi pour « {LIB[d.champ]} ».")
         vus[d.champ] = {"conclusion": d.conclusion, "citation": ref, "etat": "traité par le rapport"}
     return Sortie({"champs": {c: vus.get(c, {"conclusion": "indéterminé", "citation": None, "etat": "indéterminé"}) for c in CHAMPS}, "niveau": f"échantillon {s1['echantillon']}", "attribution_de_l_acte": "indéterminée"},
                   alertes=[f"Non traités par le rapport : {', '.join(LIB[c].lower() for c in CHAMPS if c not in vus)}."] if len(vus) < len(CHAMPS) else [])

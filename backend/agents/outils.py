@@ -19,7 +19,7 @@ from backend.domain.contexte import Ctx
 from backend.domain.erreurs import ErreurMetier, Interdit, Introuvable, Invalide
 from backend.storage import depot
 
-from .contexte import Contexte, erreur_lisible, metadonnees
+from .contexte import Contexte, derives_masques, erreur_lisible, metadonnees
 
 TAILLE_REPONSE = 20_000
 
@@ -168,6 +168,8 @@ class Code(Arguments):
 def _element(ctx: Ctx, at: Atelier, code: str):
     if code not in at.contexte.fragments:
         raise Introuvable("Élément absent du lot.")
+    if code in derives_masques(ctx, at.contexte.masques):
+        raise Invalide("Cet élément vient d'un passage masqué : son contenu n'est pas fourni.")
     return depot.objet(ctx, code)
 
 

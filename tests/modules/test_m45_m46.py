@@ -70,8 +70,9 @@ def test_demande_non_envoyee(client, monkeypatch):
     t = client.op("M46.4", {"objet_neutre": "Dans le cadre d'une recherche documentaire"}, f)["sections"]["4"]["sortie"]
     assert t["statut"] == "non envoyée" and "[destinataire à vérifier]" in t["texte"] and "l'inventaire" in t["texte"]
     client.op("M46.5", {"etape": "non_envoyee"}, f)
+    client.op("M46.5", {"etape": "envoyee_par_le_responsable", "date": "2026-05-02"}, f)
     client.op("M46.5", {"etape": "refus", "date": "2026-06-01", "portee_refus": "pages nominatives seulement"}, f)
-    assert [h["etape"] for h in client.get(f"/fiches/{f}")["sections"]["5"]["sortie"]["historique"]] == ["non_envoyee", "refus"]
+    assert [h["etape"] for h in client.get(f"/fiches/{f}")["sections"]["5"]["sortie"]["historique"]] == ["non_envoyee", "envoyee_par_le_responsable", "refus"]
 
 
 @pytest.mark.limite("M46.1", "M46.2", "M46.3", "M46.4", "M46.5")
@@ -86,4 +87,6 @@ def test_demande_refusee(client):
     client.op("M46.4", {"objet_neutre": "Pour prouver que le gardien a menti"}, f, statut=422)
     client.op("M46.5", {"etape": "non_envoyee"}, f, statut=409)
     client.op("M46.4", {"objet_neutre": "Recherche documentaire"}, f)
+    client.op("M46.5", {"etape": "refus", "date": "2026-06-01", "portee_refus": "tout"}, f, statut=409)
+    client.op("M46.5", {"etape": "envoyee_par_le_responsable", "date": "2026-05-02"}, f)
     client.op("M46.5", {"etape": "refus", "date": "2026-06-01"}, f, statut=422)

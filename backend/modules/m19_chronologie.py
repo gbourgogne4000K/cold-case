@@ -100,11 +100,18 @@ def _nouvel_evenement(op: Op, origine: str | None, a: Action) -> str:
             raise Invalide(f"Cette heure ne peut pas servir de borne certaine ({motif}). Déclarez-la hypothèse ou élargissez la marge.")
     if a.horloge:
         deps.append(op.objet(a.horloge, "HOR").code)
-    zero = temps.secondes_du_jour(origine)  # les heures murales sont saisies depuis 0 h
+    # Les heures murales sont saisies depuis 0 h ; l'écart réel tient compte d'un changement d'heure.
+    bornes, notes = {}, []
+    for cote, v in (("min", iv.min), ("max", iv.max)):
+        x, note = (None, None) if v is None else calculer(temps.depuis_mural, origine, v, op.ctx.case.fuseau, cote)
+        bornes[cote] = None if x is None else str(rendre(x))
+        if note and note not in notes:
+            notes.append(note)
+    op.alertes += [f"{a.libelle} : {n}" for n in notes]
     d = {"libelle": a.libelle, "lieu": a.lieu, "acteurs": a.acteurs, "origine": origine, "horloge": a.horloge, "assertions": a.assertions,
-         "min_s": None if iv.min is None else str(rendre(iv.min - zero)), "max_s": None if iv.max is None else str(rendre(iv.max - zero)),
-         "reserves": None if a.assertions or a.citation else "Hypothèse sans pièce"}
-    return op.creer("E", d, titre=a.libelle[:200], etat="suppose" if d["reserves"] else "a_examiner", deps=deps).code
+         "min_s": bornes["min"], "max_s": bornes["max"],
+         "reserves": " ".join([*([] if a.assertions or a.citation else ["Hypothèse sans pièce"]), *notes]) or None}
+    return op.creer("E", d, titre=a.libelle[:200], etat="a_examiner" if a.assertions or a.citation else "suppose", deps=deps).code
 
 
 # --- M19.2 -----------------------------------------------------------------------------------------

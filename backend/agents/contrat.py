@@ -13,7 +13,7 @@ from backend.domain.erreurs import ErreurMetier, Invalide
 from backend.modules import cadre
 from backend.storage import depot
 
-from .contexte import Contexte, citations_de, erreur_lisible, verifier_citation
+from .contexte import Contexte, citations_de, erreur_lisible, objets_de, verifier_citation
 from .roles import proposable
 
 VERSION = "1.0"
@@ -166,6 +166,9 @@ def valider(ctx: Ctx, c: Contexte, operations: list[str], sortie: SortieAgent, c
             p.source_spans = list(dict.fromkeys(verifier_citation(ctx, c, r) for r in p.source_spans))
             for r in citations_de(p.entree):
                 verifier_citation(ctx, c, r)
+            # Même réponse que l'élément existe ou non : une proposition ne sert pas à sonder le dossier.
+            if hors := [x for x in dict.fromkeys([*objets_de(p.entree), *([p.artefact] if p.artefact else [])]) if x not in c.fragments and x not in calculs]:
+                v.erreurs.append(f"Élément absent du lot : {', '.join(hors[:5])}.")
         except ErreurMetier as e:
             v.erreurs.append(erreur_lisible(e))
         for r in p.result_refs:
