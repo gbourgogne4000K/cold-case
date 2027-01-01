@@ -62,3 +62,6 @@ Le lot de réserve a été écrit par le même auteur que le lot pilote et le di
 - Le logiciel ne voit ni une recherche faite sur un autre appareil, ni une conversation entre lecteurs.
 - Le budget d'agents est contrôlé au gel, pas pendant le passage. Une tâche encore en cours au gel perd ses droits, et sa consommation peut manquer au compte.
 - Le nombre de dossiers et de lecteurs d'un pilote ne permet aucune conclusion générale.
+
+## L'écran
+Le lien « Évaluations », sur la page des dossiers, mène une campagne de la création aux résultats sans ligne de commande. Le responsable apporte d'abord ses propres cas, avec un modèle de fichier à télécharger : les solutions des cas fournis sont publiées avec le code. Un dossier ajouté à une campagne ne s'en retire pas. Un évaluateur reçoit les citations en lignes entières, pour ne pas deviner la condition. Aucune vraie personne n'a encore essayé cet écran.
