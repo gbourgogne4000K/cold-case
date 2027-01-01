@@ -98,6 +98,7 @@ class ConversationClaudeCode:
                 try:
                     return p.communicate(entree, timeout=0.3)[0]
                 except subprocess.TimeoutExpired:
+                    entree = None   # déjà remise au premier tour : Python refuse de la recevoir deux fois
                     if annule.is_set():
                         raise Passagere("Appel interrompu après annulation.") from None
                     if time.monotonic() > limite:

@@ -61,7 +61,7 @@ def test_dossier_reel_de_bout_en_bout_et_isolement(dossier, claude):
     with transaction() as db:
         from sqlalchemy import update
         db.execute(update(Case).where(Case.id == dossier.case).values(fictif=False))
-    claude.jouer({"proposer": None})
+    claude.jouer({"pause": 1, "proposer": None})   # un vrai modèle dépasse toujours la première attente
     code, montre = partir(dossier)
     vider()
     t = detail(dossier, code)
