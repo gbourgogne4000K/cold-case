@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { appeler, executerOperation } from '../api/client'
@@ -31,7 +32,10 @@ export function EcranModule() {
 }
 
 function FicheModule({ m, ops, fiches }: { m: Module; ops: Operation[]; fiches: Fiche[] }) {
-  const { peut, lien } = useDossier()
+  const { peut, lien, case_ } = useDossier()
+  const client = useQueryClient()
+  // La réponse porte déjà la nouvelle révision : sans elle, une saisie enchaînée partirait de l'ancienne et se croirait en conflit.
+  const ranger = (r: ResultatOperation) => client.setQueriesData<{ fiches: Fiche[] }>({ queryKey: ['api', case_, 'GET /cases/{case}/modules/{module}', { case: case_, module: m.id }] }, (v) => v && { ...v, fiches: v.fiches.some((f) => f.code === r.code) ? v.fiches.map((f) => (f.code === r.code ? { ...f, ...r } : f)) : [...v.fiches, r] })
   const [params, naviguer] = useSearchParams()
   const voulue = params.get('fiche')
   const fiche = voulue === 'nouvelle' ? undefined : (fiches.find((f) => f.code === voulue) ?? fiches.at(-1))
@@ -64,7 +68,7 @@ function FicheModule({ m, ops, fiches }: { m: Module; ops: Operation[]; fiches: 
       <div className={fiche ? 'atelier' : 'atelier seul'}>
         <ol className="operations" aria-label="Opérations">
           {m.operations.map((o, i) => <LigneOperation key={`${fiche?.code ?? 'nouvelle'}${o.id}`} m={m} k={String(i + 1)} op={ops[i]} fiche={fiche} modele={modele} ouverte={ouverte === String(i + 1)}
-            basculer={() => ouvrir(ouverte === String(i + 1) ? null : String(i + 1))} apres={(r) => { aller(r.code); const n = m.operations.map((_, j) => String(j + 1)).find((x) => !r.sections[x]); ouvrir(r.etat_operation === 'partielle' ? String(i + 1) : (n ?? null)) }} />)}
+            basculer={() => ouvrir(ouverte === String(i + 1) ? null : String(i + 1))} apres={(r) => { ranger(r); aller(r.code); const n = m.operations.map((_, j) => String(j + 1)).find((x) => !r.sections[x]); ouvrir(r.etat_operation === 'partielle' ? String(i + 1) : (n ?? null)) }} />)}
         </ol>
         {fiche && (
           <section className="resultats" aria-label={`Résultats de ${fiche.code}`}>
