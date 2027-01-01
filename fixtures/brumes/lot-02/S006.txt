@@ -1,0 +1,4 @@
+S006 · Registre d’horloge retrouvé en archives
+
+- L01 — Pour la caméra de B, le registre de la soirée atteste un retard sur l’heure du port compris entre 2 min 45 s et 3 min 15 s pendant toute la séquence. Ces bornes incluent l’incertitude de lecture.
+- L02 — La copie S002 conserve l’heure brute de la caméra sans correction.

@@ -1,0 +1,4820 @@
+{
+ "version": "1.0",
+ "code": "2377945e94e34aa9",
+ "operations": [
+  {
+   "module_id": "M01",
+   "operation_id": "M01.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M01",
+   "operation_id": "M01.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M01",
+   "operation_id": "M01.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M01",
+   "operation_id": "M01.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M01",
+   "operation_id": "M01.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M02",
+   "operation_id": "M02.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M02",
+   "operation_id": "M02.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M02",
+   "operation_id": "M02.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M02",
+   "operation_id": "M02.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M02",
+   "operation_id": "M02.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M03",
+   "operation_id": "M03.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M03",
+   "operation_id": "M03.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M03",
+   "operation_id": "M03.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M03",
+   "operation_id": "M03.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M03",
+   "operation_id": "M03.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M04",
+   "operation_id": "M04.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M04",
+   "operation_id": "M04.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M04",
+   "operation_id": "M04.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M04",
+   "operation_id": "M04.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M04",
+   "operation_id": "M04.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M05",
+   "operation_id": "M05.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M05",
+   "operation_id": "M05.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M05",
+   "operation_id": "M05.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M05",
+   "operation_id": "M05.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M05",
+   "operation_id": "M05.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M06",
+   "operation_id": "M06.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M06",
+   "operation_id": "M06.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M06",
+   "operation_id": "M06.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M06",
+   "operation_id": "M06.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M06",
+   "operation_id": "M06.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M07",
+   "operation_id": "M07.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M07",
+   "operation_id": "M07.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M07",
+   "operation_id": "M07.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M07",
+   "operation_id": "M07.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M07",
+   "operation_id": "M07.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M08",
+   "operation_id": "M08.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M08",
+   "operation_id": "M08.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M08",
+   "operation_id": "M08.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M08",
+   "operation_id": "M08.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M08",
+   "operation_id": "M08.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M09",
+   "operation_id": "M09.1",
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M09",
+    "route": "POST /api/v1/cases/{case}/modules/M09/operations/1"
+   },
+   "implementation": [
+    "backend/modules/m09_assertions.py:28"
+   ],
+   "artefact": {
+    "type": "fiche M09",
+    "section": "1",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/integration/test_l1_premiere_traversee.py::test_assertion_retrouvee_apres_redemarrage"
+   ],
+   "tests_limites": [
+    "tests/integration/test_l1_premiere_traversee.py::test_citation_alteree_refusee"
+   ],
+   "preuve": {
+    "le": "2027-01-01T14:39:34+01:00",
+    "code": "2377945e94e34aa9"
+   },
+   "limites": []
+  },
+  {
+   "module_id": "M09",
+   "operation_id": "M09.2",
+   "statut": "implemente",
+   "entree_utilisateur": {
+    "ecran": "/methode/M09",
+    "route": "POST /api/v1/cases/{case}/modules/M09/operations/2"
+   },
+   "implementation": [
+    "backend/modules/m09_assertions.py:48"
+   ],
+   "artefact": {
+    "type": "fiche M09",
+    "section": "2",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/integration/test_l1_premiere_traversee.py::test_assertion_retrouvee_apres_redemarrage"
+   ],
+   "tests_limites": [],
+   "preuve": {
+    "le": "2027-01-01T14:39:34+01:00",
+    "code": "2377945e94e34aa9"
+   },
+   "limites": [
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M09",
+   "operation_id": "M09.3",
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M09",
+    "route": "POST /api/v1/cases/{case}/modules/M09/operations/3"
+   },
+   "implementation": [
+    "backend/modules/m09_assertions.py:69"
+   ],
+   "artefact": {
+    "type": "fiche M09",
+    "section": "3",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/integration/test_l1_premiere_traversee.py::test_question_et_je_ne_sais_plus"
+   ],
+   "tests_limites": [
+    "tests/integration/test_l1_premiere_traversee.py::test_question_et_je_ne_sais_plus"
+   ],
+   "preuve": {
+    "le": "2027-01-01T14:39:34+01:00",
+    "code": "2377945e94e34aa9"
+   },
+   "limites": []
+  },
+  {
+   "module_id": "M09",
+   "operation_id": "M09.4",
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M09",
+    "route": "POST /api/v1/cases/{case}/modules/M09/operations/4"
+   },
+   "implementation": [
+    "backend/modules/m09_assertions.py:100"
+   ],
+   "artefact": {
+    "type": "fiche M09",
+    "section": "4",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/integration/test_l1_premiere_traversee.py::test_question_et_je_ne_sais_plus"
+   ],
+   "tests_limites": [
+    "tests/integration/test_l1_premiere_traversee.py::test_question_et_je_ne_sais_plus"
+   ],
+   "preuve": {
+    "le": "2027-01-01T14:39:34+01:00",
+    "code": "2377945e94e34aa9"
+   },
+   "limites": []
+  },
+  {
+   "module_id": "M09",
+   "operation_id": "M09.5",
+   "statut": "implemente",
+   "entree_utilisateur": {
+    "ecran": "/methode/M09",
+    "route": "POST /api/v1/cases/{case}/modules/M09/operations/5"
+   },
+   "implementation": [
+    "backend/modules/m09_assertions.py:126"
+   ],
+   "artefact": {
+    "type": "fiche M09",
+    "section": "5",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/integration/test_l1_premiere_traversee.py::test_assertion_retrouvee_apres_redemarrage"
+   ],
+   "tests_limites": [],
+   "preuve": {
+    "le": "2027-01-01T14:39:34+01:00",
+    "code": "2377945e94e34aa9"
+   },
+   "limites": [
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M10",
+   "operation_id": "M10.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M10",
+   "operation_id": "M10.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M10",
+   "operation_id": "M10.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M10",
+   "operation_id": "M10.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M10",
+   "operation_id": "M10.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M11",
+   "operation_id": "M11.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M11",
+   "operation_id": "M11.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M11",
+   "operation_id": "M11.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M11",
+   "operation_id": "M11.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M11",
+   "operation_id": "M11.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M12",
+   "operation_id": "M12.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M12",
+   "operation_id": "M12.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M12",
+   "operation_id": "M12.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M12",
+   "operation_id": "M12.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M12",
+   "operation_id": "M12.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M13",
+   "operation_id": "M13.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M13",
+   "operation_id": "M13.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M13",
+   "operation_id": "M13.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M13",
+   "operation_id": "M13.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M13",
+   "operation_id": "M13.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M14",
+   "operation_id": "M14.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M14",
+   "operation_id": "M14.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M14",
+   "operation_id": "M14.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M14",
+   "operation_id": "M14.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M14",
+   "operation_id": "M14.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M15",
+   "operation_id": "M15.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M15",
+   "operation_id": "M15.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M15",
+   "operation_id": "M15.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M15",
+   "operation_id": "M15.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M15",
+   "operation_id": "M15.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M16",
+   "operation_id": "M16.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M16",
+   "operation_id": "M16.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M16",
+   "operation_id": "M16.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M16",
+   "operation_id": "M16.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M16",
+   "operation_id": "M16.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M17",
+   "operation_id": "M17.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M17",
+   "operation_id": "M17.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M17",
+   "operation_id": "M17.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M17",
+   "operation_id": "M17.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M17",
+   "operation_id": "M17.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M18",
+   "operation_id": "M18.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M18",
+   "operation_id": "M18.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M18",
+   "operation_id": "M18.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M18",
+   "operation_id": "M18.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M18",
+   "operation_id": "M18.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M19",
+   "operation_id": "M19.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M19",
+   "operation_id": "M19.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M19",
+   "operation_id": "M19.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M19",
+   "operation_id": "M19.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M19",
+   "operation_id": "M19.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M20",
+   "operation_id": "M20.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M20",
+   "operation_id": "M20.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M20",
+   "operation_id": "M20.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M20",
+   "operation_id": "M20.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M20",
+   "operation_id": "M20.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M21",
+   "operation_id": "M21.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M21",
+   "operation_id": "M21.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M21",
+   "operation_id": "M21.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M21",
+   "operation_id": "M21.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M21",
+   "operation_id": "M21.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M22",
+   "operation_id": "M22.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M22",
+   "operation_id": "M22.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M22",
+   "operation_id": "M22.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M22",
+   "operation_id": "M22.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M22",
+   "operation_id": "M22.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M23",
+   "operation_id": "M23.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M23",
+   "operation_id": "M23.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M23",
+   "operation_id": "M23.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M23",
+   "operation_id": "M23.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M23",
+   "operation_id": "M23.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M24",
+   "operation_id": "M24.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M24",
+   "operation_id": "M24.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M24",
+   "operation_id": "M24.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M24",
+   "operation_id": "M24.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M24",
+   "operation_id": "M24.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M25",
+   "operation_id": "M25.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M25",
+   "operation_id": "M25.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M25",
+   "operation_id": "M25.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M25",
+   "operation_id": "M25.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M25",
+   "operation_id": "M25.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M26",
+   "operation_id": "M26.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M26",
+   "operation_id": "M26.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M26",
+   "operation_id": "M26.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M26",
+   "operation_id": "M26.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M26",
+   "operation_id": "M26.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M27",
+   "operation_id": "M27.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M27",
+   "operation_id": "M27.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M27",
+   "operation_id": "M27.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M27",
+   "operation_id": "M27.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M27",
+   "operation_id": "M27.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M28",
+   "operation_id": "M28.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M28",
+   "operation_id": "M28.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M28",
+   "operation_id": "M28.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M28",
+   "operation_id": "M28.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M28",
+   "operation_id": "M28.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M29",
+   "operation_id": "M29.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M29",
+   "operation_id": "M29.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M29",
+   "operation_id": "M29.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M29",
+   "operation_id": "M29.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M29",
+   "operation_id": "M29.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M30",
+   "operation_id": "M30.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M30",
+   "operation_id": "M30.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M30",
+   "operation_id": "M30.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M30",
+   "operation_id": "M30.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M30",
+   "operation_id": "M30.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M31",
+   "operation_id": "M31.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M31",
+   "operation_id": "M31.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M31",
+   "operation_id": "M31.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M31",
+   "operation_id": "M31.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M31",
+   "operation_id": "M31.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M32",
+   "operation_id": "M32.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M32",
+   "operation_id": "M32.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M32",
+   "operation_id": "M32.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M32",
+   "operation_id": "M32.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M32",
+   "operation_id": "M32.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M33",
+   "operation_id": "M33.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M33",
+   "operation_id": "M33.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M33",
+   "operation_id": "M33.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M33",
+   "operation_id": "M33.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M33",
+   "operation_id": "M33.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M34",
+   "operation_id": "M34.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M34",
+   "operation_id": "M34.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M34",
+   "operation_id": "M34.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M34",
+   "operation_id": "M34.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M34",
+   "operation_id": "M34.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M35",
+   "operation_id": "M35.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M35",
+   "operation_id": "M35.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M35",
+   "operation_id": "M35.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M35",
+   "operation_id": "M35.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M35",
+   "operation_id": "M35.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M36",
+   "operation_id": "M36.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M36",
+   "operation_id": "M36.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M36",
+   "operation_id": "M36.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M36",
+   "operation_id": "M36.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M36",
+   "operation_id": "M36.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M37",
+   "operation_id": "M37.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M37",
+   "operation_id": "M37.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M37",
+   "operation_id": "M37.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M37",
+   "operation_id": "M37.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M37",
+   "operation_id": "M37.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M38",
+   "operation_id": "M38.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M38",
+   "operation_id": "M38.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M38",
+   "operation_id": "M38.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M38",
+   "operation_id": "M38.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M38",
+   "operation_id": "M38.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M39",
+   "operation_id": "M39.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M39",
+   "operation_id": "M39.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M39",
+   "operation_id": "M39.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M39",
+   "operation_id": "M39.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M39",
+   "operation_id": "M39.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M40",
+   "operation_id": "M40.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M40",
+   "operation_id": "M40.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M40",
+   "operation_id": "M40.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M40",
+   "operation_id": "M40.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M40",
+   "operation_id": "M40.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M41",
+   "operation_id": "M41.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M41",
+   "operation_id": "M41.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M41",
+   "operation_id": "M41.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M41",
+   "operation_id": "M41.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M41",
+   "operation_id": "M41.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M42",
+   "operation_id": "M42.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M42",
+   "operation_id": "M42.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M42",
+   "operation_id": "M42.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M42",
+   "operation_id": "M42.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M42",
+   "operation_id": "M42.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M43",
+   "operation_id": "M43.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M43",
+   "operation_id": "M43.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M43",
+   "operation_id": "M43.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M43",
+   "operation_id": "M43.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M43",
+   "operation_id": "M43.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M44",
+   "operation_id": "M44.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M44",
+   "operation_id": "M44.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M44",
+   "operation_id": "M44.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M44",
+   "operation_id": "M44.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M44",
+   "operation_id": "M44.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M45",
+   "operation_id": "M45.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M45",
+   "operation_id": "M45.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M45",
+   "operation_id": "M45.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M45",
+   "operation_id": "M45.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M45",
+   "operation_id": "M45.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M46",
+   "operation_id": "M46.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M46",
+   "operation_id": "M46.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M46",
+   "operation_id": "M46.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M46",
+   "operation_id": "M46.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M46",
+   "operation_id": "M46.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M47",
+   "operation_id": "M47.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M47",
+   "operation_id": "M47.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M47",
+   "operation_id": "M47.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M47",
+   "operation_id": "M47.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M47",
+   "operation_id": "M47.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M48",
+   "operation_id": "M48.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M48",
+   "operation_id": "M48.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M48",
+   "operation_id": "M48.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M48",
+   "operation_id": "M48.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M48",
+   "operation_id": "M48.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M49",
+   "operation_id": "M49.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M49",
+   "operation_id": "M49.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M49",
+   "operation_id": "M49.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M49",
+   "operation_id": "M49.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M49",
+   "operation_id": "M49.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M50",
+   "operation_id": "M50.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M50",
+   "operation_id": "M50.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M50",
+   "operation_id": "M50.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M50",
+   "operation_id": "M50.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M50",
+   "operation_id": "M50.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M51",
+   "operation_id": "M51.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M51",
+   "operation_id": "M51.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M51",
+   "operation_id": "M51.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M51",
+   "operation_id": "M51.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M51",
+   "operation_id": "M51.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M52",
+   "operation_id": "M52.1",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M52",
+   "operation_id": "M52.2",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M52",
+   "operation_id": "M52.3",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M52",
+   "operation_id": "M52.4",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  },
+  {
+   "module_id": "M52",
+   "operation_id": "M52.5",
+   "statut": "a_faire",
+   "entree_utilisateur": null,
+   "implementation": [],
+   "artefact": null,
+   "tests_positifs": [],
+   "tests_limites": [],
+   "preuve": null,
+   "limites": [
+    "opération non implémentée",
+    "route absente",
+    "module sans vue",
+    "test positif absent",
+    "test limite absent"
+   ]
+  }
+ ],
+ "transversaux": {
+  "Q01": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q02": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q03": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q04": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q05": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q06": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q07": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q08": {
+   "statut": "verifie",
+   "tests": [
+    "tests/integration/test_l1_premiere_traversee.py::test_citation_alteree_refusee"
+   ]
+  },
+  "Q09": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q10": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q11": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q12": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q13": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q14": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q15": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q16": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q17": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q18": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q19": {
+   "statut": "a_faire",
+   "tests": []
+  },
+  "Q20": {
+   "statut": "a_faire",
+   "tests": []
+  }
+ }
+}

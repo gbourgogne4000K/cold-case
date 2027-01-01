@@ -1,0 +1,113 @@
+"""Matrice de conformité calculée : catalogue, routes, code, artefacts et résultats réels du dernier lancement.
+
+python -m scripts.conformite          écrit docs/couverture.json et affiche le bilan
+python -m scripts.conformite --strict échoue s'il manque quoi que ce soit
+"""
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent
+
+
+def empreinte_code() -> str:
+    h = hashlib.sha256()
+    for f in sorted([*RACINE.glob("backend/**/*.py"), *RACINE.glob("frontend/src/**/*.ts*")]):
+        h.update(str(f.relative_to(RACINE)).encode() + f.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def _definitions_tests() -> set[str]:
+    """Fonctions de test réellement présentes dans les fichiers (une preuve orpheline est périmée)."""
+    res = set()
+    for f in RACINE.glob("tests/**/test_*.py"):
+        for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            if isinstance(n, ast.FunctionDef) and n.name.startswith("test_"):
+                res.add(f"{f.relative_to(RACINE)}::{n.name}")
+    return res
+
+
+def bilan() -> tuple[dict, list[str]]:
+    sys.path.insert(0, str(RACINE))
+    from backend.api.app import creer_app
+    from backend.modules import cadre
+    chemins = creer_app().openapi()["paths"]
+    f = RACINE / "var" / "preuves" / "tests.json"
+    preuves = json.loads(f.read_text()) if f.exists() else {}
+    presents, code = _definitions_tests(), empreinte_code()
+    par = {m: defaultdict(list) for m in ("couvre", "limite", "recette", "transversal")}
+    for nid, r in preuves.items():
+        if nid.split("[")[0] in presents:
+            for m, vs in r["marques"].items():
+                for v in vs:
+                    par[m][v].append((nid, r))
+    problemes, lignes = [], []
+    for mod in cadre.catalogue().values():
+        mid = mod["id"]
+        rec_ok = any(r["issue"] == "passed" and r["code"] == code for _, r in par["recette"][mid])
+        if not rec_ok:
+            problemes.append(f"{mid} : recette absente, en échec ou périmée")
+        for o in mod["operations"]:
+            oid, d = o["id"], cadre.OPERATIONS.get(o["id"])
+            route = f"/api/v1/cases/{{case}}/modules/{mid}/operations/{oid[4:]}"
+            pos, lim = par["couvre"][oid], par["limite"][oid]
+            manques = []
+            if d is None:
+                manques.append("opération non implémentée")
+            if route not in chemins:
+                manques.append("route absente")
+            if mid not in cadre.VUES:
+                manques.append("module sans vue")
+            for nom, ts in (("positif", pos), ("limite", lim)):
+                if not ts:
+                    manques.append(f"test {nom} absent")
+                elif any(r["issue"] != "passed" for _, r in ts):
+                    manques.append(f"test {nom} en échec ou ignoré")
+                elif any(r["code"] != code for _, r in ts):
+                    manques.append(f"preuve {nom} périmée")
+            statut = "a_faire" if d is None else "verifie" if not manques and rec_ok else "implemente"
+            problemes += [f"{oid} : {m}" for m in manques]
+            dates = [r["le"] for _, r in pos + lim]
+            lignes.append({
+                "module_id": mid, "operation_id": oid, "statut": statut,
+                "entree_utilisateur": {"ecran": f"/methode/{mid}", "route": f"POST {route}"} if d else None,
+                "implementation": [f"{d.fonction.__module__.replace('.', '/')}.py:{d.fonction.__code__.co_firstlineno}"] if d else [],
+                "artefact": {"type": f"fiche {mid}", "section": oid[4:], "table": "revisions"} if d else None,
+                "tests_positifs": sorted(n for n, _ in pos), "tests_limites": sorted(n for n, _ in lim),
+                "preuve": {"le": min(dates), "code": code if all(r["code"] == code for _, r in pos + lim) else "perimee"} if dates else None,
+                "limites": manques})
+    transv = {}
+    for i in range(1, 21):
+        q = f"Q{i:02d}"
+        ts = par["transversal"][q]
+        ok = bool(ts) and all(r["issue"] == "passed" and r["code"] == code for _, r in ts)
+        transv[q] = {"statut": "verifie" if ok else "a_faire" if not ts else "a_rejouer", "tests": sorted(n for n, _ in ts)}
+        if not ok:
+            problemes.append(f"{q} : contrôle absent, en échec ou périmé")
+    if len({x["operation_id"] for x in lignes}) != 260:
+        problemes.append("Le catalogue ne compte pas 260 opérations distinctes")
+    return {"version": "1.0", "code": code, "operations": lignes, "transversaux": transv}, problemes
+
+
+def main() -> int:
+    d, problemes = bilan()
+    (RACINE / "docs" / "couverture.json").write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    n = defaultdict(int)
+    for x in d["operations"]:
+        n[x["statut"]] += 1
+    print("Opérations :", dict(n), "| transversaux vérifiés :", sum(t["statut"] == "verifie" for t in d["transversaux"].values()), "/ 20")
+    if "--strict" in sys.argv:
+        for p in problemes[:60]:
+            print(" -", p)
+        print(f"{len(problemes)} problème(s).")
+        return 1 if problemes else 0
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

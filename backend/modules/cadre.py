@@ -1,0 +1,362 @@
+"""Cadre des 52 modules.
+
+Un module produit un artefact persistant (objet « MOD », code « M20-01 ») composé de sections, une par opération.
+Chaque opération Mnn.k est une fonction serveur avec une entrée Pydantic typée et une route propre dans OpenAPI.
+
+    class EntreeX(Entree): ...
+
+    @operation("M20.1", EntreeX)
+    def fenetre(op: Op, e: EntreeX) -> Sortie:
+        ex = op.citer("S001@1:L02")               # citation résolue par le serveur, dépendance enregistrée
+        a = op.objet("E001")                       # lit un objet et enregistre la dépendance
+        c = op.calcul("fenetre", "1.0", params, resultat)   # résultat reproductible, objet CALC
+        return Sortie({"depart": ...})
+
+    @vues("M20")
+    def _(art: Artefact) -> list[dict]: ...
+
+Règles :
+- manque une entrée ou une décision humaine : lever EnAttente("motif") ; rien n'est inventé ;
+- entrée incohérente : lever Invalide("motif") ;
+- la même entrée rejouée après une correction de source donne la section recalculée (`rejouer`).
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib
+import json
+import pkgutil
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, ValidationError
+from sqlalchemy import func, select
+
+from backend.config import RACINE
+from backend.domain import droits
+from backend.domain.contexte import Ctx
+from backend.domain.erreurs import EnAttente, ErreurMetier, Introuvable, Invalide
+from backend.storage import depot
+from backend.storage.depot import Dep, Vue
+from backend.storage.models import Objet, OperationMethode
+
+
+class Entree(BaseModel):
+    """Base des entrées d'opération. Champ inconnu = refus. Titres et descriptions servent au formulaire."""
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+@dataclass
+class Sortie:
+    """`section` est ce qui persiste. « partielle » exige un motif ; « realisee » exige une section non vide."""
+    section: dict
+    etat: Literal["realisee", "partielle"] = "realisee"
+    motif: str = ""
+    alertes: list[str] = field(default_factory=list)
+    titre: str | None = None
+
+
+@dataclass(frozen=True)
+class DefOperation:
+    id: str
+    entree: type[Entree]
+    fonction: Callable[[Op, Any], Sortie]
+    permission: str
+    rejouable: bool
+
+
+OPERATIONS: dict[str, DefOperation] = {}
+VUES: dict[str, Callable[[Artefact], list[dict]]] = {}
+
+
+@dataclass
+class Artefact:
+    code: str
+    module: str
+    sections: dict[str, dict]
+    vue: Vue | None = None
+
+    def sortie(self, k: int | str) -> dict | None:
+        """Section enregistrée de l'opération k, ou None si elle n'a pas été faite."""
+        s = self.sections.get(str(k))
+        return s["sortie"] if s else None
+
+
+class Op:
+    """Ce qu'une opération peut faire. Toute lecture passe par les droits et crée une dépendance."""
+
+    def __init__(self, ctx: Ctx, art: Artefact, definition: DefOperation):
+        self.ctx, self.art, self.definition = ctx, art, definition
+        self.deps: list[Dep] = []
+        self.calculs: list[str] = []
+        self.crees: list[str] = []
+
+    # lectures
+    def citer(self, ref: str, texte: str | None = None, zone: dict | None = None, nature: str = "derivation") -> dict:
+        ex = depot.citer(self.ctx, ref, texte, zone)
+        self.deps.append(Dep(ex.ref, nature))
+        return {"ref": ex.ref, "texte": ex.texte}
+
+    def source(self, code: str, nature: str = "derivation"):
+        s = depot.source(self.ctx, code)
+        self.deps.append(Dep(code, nature))
+        return s
+
+    def objet(self, code: str, categorie: str | tuple[str, ...] | None = None, nature: str = "derivation") -> Vue:
+        v = depot.objet(self.ctx, code)
+        cats = (categorie,) if isinstance(categorie, str) else categorie
+        if cats and v.objet.categorie not in cats:
+            raise Invalide(f"{code} n'est pas de catégorie {' ou '.join(cats)}.", ref=code)
+        self.deps.append(Dep(code, nature))
+        return v
+
+    def lister(self, categorie: str, nature: str = "perimetre") -> list[Vue]:
+        """Liste visible. Le résultat dépend du périmètre : une pièce ajoutée plus tard peut le changer."""
+        vs = depot.lister(self.ctx, categorie)
+        self.deps += [Dep(v.code, nature) for v in vs]
+        return vs
+
+    def dependre(self, ref: str, nature: str = "derivation") -> None:
+        self.deps.append(Dep(ref, nature))
+
+    def section(self, k: int) -> dict:
+        """Section déjà faite de ce même artefact ; sinon l'opération attend, avec l'opération manquante nommée."""
+        s = self.art.sortie(k)
+        if s is None:
+            raise EnAttente(f"Il faut d'abord {self.art.module}.{k}.", manque=f"{self.art.module}.{k}")
+        return s
+
+    # écritures
+    def creer(self, categorie: str, donnees: dict, *, titre: str = "", etat: str = "brouillon", deps: list[Dep | str] = (), code=None) -> Vue:
+        v = depot.creer(self.ctx, categorie, donnees, titre=titre, etat=etat, code=code, module=self.art.module, deps=deps,
+                        motif=f"{self.definition.id}")
+        self.crees.append(v.code)
+        self.deps.append(Dep(v.code))
+        return v
+
+    def reviser(self, code: str, donnees: dict, **kw) -> Vue:
+        kw.setdefault("motif", self.definition.id)
+        v = depot.reviser(self.ctx, code, donnees, **kw)
+        self.deps.append(Dep(v.code))
+        return v
+
+    def calcul(self, moteur: str, version: str, parametres: dict, resultat: dict, titre: str = "") -> str:
+        """Enregistre un résultat du noyau de calcul. Mêmes paramètres et même version = même CALC."""
+        empreinte = hashlib.sha256(json.dumps([moteur, version, parametres], sort_keys=True, default=str).encode()).hexdigest()
+        for v in depot.lister(self.ctx, "CALC"):
+            if v.donnees["empreinte"] == empreinte and v.donnees["resultat"] == json.loads(json.dumps(resultat, default=str)):
+                code = v.code
+                break
+        else:
+            code = depot.creer(self.ctx, "CALC", json.loads(json.dumps({"moteur": moteur, "version": version, "parametres": parametres,
+                               "resultat": resultat, "empreinte": empreinte}, default=str)), titre=titre or moteur, etat="calcule",
+                               module=self.art.module, deps=[Dep(d.ref, "calcul") for d in self.deps if d.nature != "perimetre"],
+                               motif=self.definition.id, journal=False).code
+        self.calculs.append(code)
+        self.deps.append(Dep(code, "calcul"))
+        return code
+
+
+def operation(id_: str, entree: type[Entree], *, permission: str = droits.ECRIRE, rejouable: bool = True):
+    """`rejouable=False` : geste humain (gel, décision, approbation) qu'aucun recalcul ne refait."""
+    def deco(f):
+        if id_ in OPERATIONS:
+            raise RuntimeError(f"Opération {id_} définie deux fois")
+        OPERATIONS[id_] = DefOperation(id_, entree, f, permission, rejouable)
+        return f
+    return deco
+
+
+def vues(module: str):
+    def deco(f):
+        VUES[module] = f
+        return f
+    return deco
+
+
+@lru_cache(maxsize=1)
+def catalogue() -> dict[str, dict]:
+    return {m["id"]: m for m in json.loads((RACINE / "spec" / "modules.json").read_text(encoding="utf-8"))["modules"]}
+
+
+def charger() -> None:
+    """Importe tous les fichiers mNN_*.py du paquet."""
+    import backend.modules as paquet
+    for info in pkgutil.iter_modules(paquet.__path__):
+        if info.name.startswith("m") and info.name[1:3].isdigit():
+            importlib.import_module(f"backend.modules.{info.name}")
+
+
+# --- Lecture et exécution --------------------------------------------------------------------------
+
+def _artefact(v: Vue) -> Artefact:
+    return Artefact(v.code, v.objet.module, dict(v.donnees["sections"]), v)
+
+
+def lire(ctx: Ctx, code: str, rev: int | None = None) -> Artefact:
+    v = depot.objet(ctx, code, rev=rev)
+    if v.objet.categorie != "MOD":
+        raise Introuvable(f"{code} n'est pas une fiche de module.")
+    return _artefact(v)
+
+
+def artefacts(ctx: Ctx, module: str) -> list[Artefact]:
+    return [_artefact(v) for v in depot.lister(ctx, "MOD", module=module)]
+
+
+def presenter(art: Artefact) -> dict:
+    o = art.vue.objet
+    f = VUES.get(art.module)
+    return {"code": art.code, "module": art.module, "titre": o.titre, "etat": o.etat, "rev": art.vue.revision.rev, "rev_courante": o.rev,
+            "a_reexaminer": o.a_reexaminer, "motif_reexamen": o.motif_reexamen, "modifie_le": art.vue.revision.cree_le.isoformat(),
+            "sections": art.sections, "vues": f(art) if f else []}
+
+
+def etat_operation(ctx: Ctx, op_id: str, etat: str, motif: str = "", sortie: str | None = None) -> OperationMethode:
+    e = ctx.db.get(OperationMethode, (ctx.case.id, op_id))
+    if e is None:
+        e = OperationMethode(case_id=ctx.case.id, operation=op_id, sorties=[], etat="a_traiter", motif="")
+        ctx.db.add(e)
+    if sortie and sortie not in e.sorties:
+        e.sorties = [*e.sorties, sortie]
+    e.etat, e.motif, e.case_revision, e.modifie_le = etat, motif, ctx.case.revision, func.now()
+    e.responsable = ctx.user.id if ctx.user else None
+    ctx.db.flush()
+    return e
+
+
+def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | None = None, rev_base: int | None = None,
+             motif: str = "") -> dict:
+    """Exécute Mnn.k sur une fiche (nouvelle si `artefact` est None) et persiste le résultat.
+
+    EnAttente est consignée dans l'état de l'opération puis relancée : l'appelant valide la transaction et répond 409.
+    """
+    d = OPERATIONS.get(op_id)
+    if d is None:
+        raise Introuvable(f"Opération {op_id} inconnue.")
+    ctx.exiger(d.permission)
+    try:
+        e = donnees if isinstance(donnees, d.entree) else d.entree.model_validate(donnees)
+    except ValidationError as err:
+        raise Invalide("Données de l'opération invalides.", operation=op_id,
+                       champs=[{"champ": ".".join(map(str, x["loc"])), "message": x["msg"]} for x in err.errors()]) from None
+    module, k = op_id.split(".")
+    depot.verrouiller(ctx.db, ctx.case)
+    if artefact:
+        art = lire(ctx, artefact)
+        if art.module != module:
+            raise Invalide(f"{artefact} n'est pas une fiche {module}.")
+    else:
+        code = depot.prochain_code(ctx.db, ctx.case.id, f"{module}-", Objet, Objet.code, Objet.module == module, Objet.categorie == "MOD")
+        art = Artefact(code, module, {})
+    op = Op(ctx, art, d)
+    try:
+        with ctx.db.begin_nested():  # un échec ne laisse aucun objet fantôme
+            s = d.fonction(op, e)
+            if not s.section:
+                raise Invalide(f"{op_id} n'a produit aucune sortie vérifiable.")
+            if s.etat == "partielle" and not s.motif:
+                raise Invalide(f"{op_id} partielle sans motif.")
+            brut = json.loads(json.dumps(s.section, default=_json))
+            art.sections = {**art.sections, k: {"entree": e.model_dump(mode="json"), "sortie": brut, "etat": s.etat, "motif": s.motif,
+                                                "alertes": s.alertes, "calculs": op.calculs, "crees": op.crees,
+                                                "deps": [[x.ref, x.nature] for x in dict.fromkeys(op.deps)]}}
+            deps = [Dep(r, n) for sec in art.sections.values() for r, n in sec["deps"]]
+            titre = s.titre or (art.vue.objet.titre if art.vue else catalogue()[module]["titre"])
+            if art.vue:
+                v = depot.reviser(ctx, art.code, {"sections": art.sections}, rev_base=rev_base, titre=titre, deps=deps, motif=motif or op_id)
+            else:
+                v = depot.creer(ctx, "MOD", {"sections": art.sections}, titre=titre, code=art.code, module=module, deps=deps, motif=motif or op_id)
+    except EnAttente as att:
+        etat_operation(ctx, op_id, "en_attente", att.message)
+        depot.evenement(ctx, "operation", {"operation": op_id, "etat": "en_attente"})
+        raise
+    art.vue = v
+    etat_operation(ctx, op_id, s.etat, s.motif, f"{art.code}#{k}")
+    depot.evenement(ctx, "operation", {"operation": op_id, "etat": s.etat, "artefact": art.code})
+    return {**presenter(art), "operation": op_id, "etat_operation": s.etat, "alertes": s.alertes, "crees": op.crees, "calculs": op.calculs}
+
+
+def _json(v: Any):
+    if isinstance(v, BaseModel):
+        return v.model_dump(mode="json")
+    from fractions import Fraction
+    if isinstance(v, Fraction):
+        return int(v) if v.denominator == 1 else f"{v.numerator}/{v.denominator}"
+    if isinstance(v, (set, frozenset)):
+        return sorted(v)
+    return str(v)
+
+
+def sans_objet(ctx: Ctx, op_id: str, motif: str) -> dict:
+    ctx.exiger(droits.ECRIRE)
+    if op_id not in _toutes_operations():
+        raise Introuvable(f"Opération {op_id} inconnue.")
+    if not motif.strip():
+        raise Invalide("« Sans objet » exige un motif.")
+    depot.verrouiller(ctx.db, ctx.case)
+    etat_operation(ctx, op_id, "sans_objet", motif.strip())
+    depot.journaliser(ctx, objet=op_id, avant=None, apres="sans_objet", motif=motif.strip())
+    return {"operation": op_id, "etat": "sans_objet", "motif": motif.strip()}
+
+
+def verifier_entree(ctx: Ctx, op_id: str, donnees: dict, artefact: str | None = None) -> dict:
+    """Essai à blanc d'une proposition : même code, puis annulation complète."""
+    point = ctx.db.begin_nested()
+    rev = ctx.case.revision
+    try:
+        r = executer(ctx, op_id, donnees, artefact=artefact)
+        return {"valide": True, "apercu": r}
+    except ErreurMetier as err:
+        return {"valide": False, "code": err.code, "message": err.message, "details": err.details}
+    finally:
+        if point.is_active:
+            point.rollback()
+        ctx.db.refresh(ctx.case)
+        assert ctx.case.revision == rev
+
+
+def rejouer(ctx: Ctx, code: str, motif: str) -> dict:
+    """Recalcule les sections rejouables d'une fiche avec leurs entrées d'origine, dans l'ordre des opérations.
+
+    La révision précédente reste lisible. Un geste humain n'est jamais refait : il est signalé à revoir.
+    """
+    art = lire(ctx, code)
+    avant = {k: s["sortie"] for k, s in art.sections.items()}
+    a_revoir, erreurs = [], {}
+    for k in sorted(avant):
+        op_id = f"{art.module}.{k}"
+        if not OPERATIONS[op_id].rejouable or art.sections[k]["crees"]:
+            a_revoir.append(op_id)
+            continue
+        try:
+            executer(ctx, op_id, art.sections[k]["entree"], artefact=code, motif=f"recalcul : {motif}")
+        except ErreurMetier as err:
+            erreurs[op_id] = err.message
+    nouv = lire(ctx, code)
+    apres = {k: s["sortie"] for k, s in nouv.sections.items()}
+    if erreurs or a_revoir:
+        nouv.vue.objet.a_reexaminer = True
+        nouv.vue.objet.motif_reexamen = motif
+    return {"code": code, "rev_avant": art.vue.revision.rev, "rev_apres": nouv.vue.objet.rev,
+            "changees": [f"{art.module}.{k}" for k in avant if avant[k] != apres.get(k)], "avant": avant, "apres": apres,
+            "a_revoir": a_revoir, "erreurs": erreurs}
+
+
+@lru_cache(maxsize=1)
+def _toutes_operations() -> frozenset[str]:
+    return frozenset(o["id"] for m in catalogue().values() for o in m["operations"])
+
+
+def etats(ctx: Ctx) -> dict[str, dict]:
+    """Les 260 états réels du dossier. Aucune ligne enregistrée = « à traiter »."""
+    lus = {e.operation: e for e in ctx.db.scalars(select(OperationMethode).where(OperationMethode.case_id == ctx.case.id))}
+    res = {}
+    for m in catalogue().values():
+        for o in m["operations"]:
+            e = lus.get(o["id"])
+            res[o["id"]] = {"operation": o["id"], "module": m["id"], "etat": e.etat if e else "a_traiter", "motif": e.motif if e else "",
+                            "sorties": e.sorties if e else [], "disponible": o["id"] in OPERATIONS}
+    return res

@@ -1,0 +1,213 @@
+{
+  "version": "1.0",
+  "scenarios": [
+    {
+      "module": "M01",
+      "recette": "Séparer rédaction et dépôt d’un courrier. Valider l’heure du dépôt. Vérifier que l’auteur et l’heure de rédaction restent inconnus."
+    },
+    {
+      "module": "M02",
+      "recette": "Retirer l’autorisation sur S002 après préparation du lot. Son contenu ne doit apparaître ni dans la requête externe ni dans les journaux."
+    },
+    {
+      "module": "M03",
+      "recette": "Afficher un examen demandé en 2005 et rendu en 2007. La vue de 2006 indique un résultat encore indisponible. Le rapport ultérieur demeure accessible hors de cette vue."
+    },
+    {
+      "module": "M04",
+      "recette": "Réserver S006. Les deux lecteurs ne retrouvent aucun extrait de S006. La panne du premier ne supprime pas le résultat du second."
+    },
+    {
+      "module": "M05",
+      "recette": "Importer deux copies identiques sous deux noms puis une version corrigée. Conserver trois acquisitions, deux contenus distincts et une seule famille d’origine si la filiation est établie."
+    },
+    {
+      "module": "M06",
+      "recette": "Simuler trois réponses dont un document accessible, une simple notice et un refus. Le compteur de documents lus reste nul avant examen du seul document accessible."
+    },
+    {
+      "module": "M07",
+      "recette": "Sur 100 pages toutes reçues et indexées, examiner 1 à 20 puis 16 à 30. Compter 30 pages examinées et 70 restantes. Sans total attendu, masquer le pourcentage global."
+    },
+    {
+      "module": "M08",
+      "recette": "S004 cite uniquement la déclaration de W en S003. Compter une origine G01. Son retrait retire les deux appuis sur le manteau sans affecter l’image S002."
+    },
+    {
+      "module": "M09",
+      "recette": "À « Avez-vous vu la porte ouverte ? » suivi de « Je ne sais plus », enregistrer une question et une incertitude. Aucune assertion affirmative sur la porte."
+    },
+    {
+      "module": "M10",
+      "recette": "Deux personnes partagent un patronyme. Elles restent distinctes sans validation. Après une fusion puis son annulation, chaque mention retrouve son rattachement initial et les conclusions dépendantes sont à revoir."
+    },
+    {
+      "module": "M11",
+      "recette": "Un badge autorisé et une note diffusée après les faits établissent le droit d’accès uniquement. La présence et la connaissance préalable restent indéterminées."
+    },
+    {
+      "module": "M12",
+      "recette": "Un contact direct vérifié à 18 h précède une synchronisation automatique à 20 h. L’interface conserve 18 h comme dernier contact direct et indique l’activité de l’appareil sur une ligne séparée."
+    },
+    {
+      "module": "M13",
+      "recette": "L’enquêteur nomme un sac rouge avant la réponse « Peut-être ». Le détail est attribué à la question. Il ne devient pas un souvenir spontané et l’incertitude est conservée."
+    },
+    {
+      "module": "M14",
+      "recette": "Une heure annoncée à 19 h puis corrigée à 20 h dans la même audition concorde avec l’entretien suivant donnant 20 h. Montrer la rectification et conserver les trois extraits sans créer de contradiction persistante."
+    },
+    {
+      "module": "M15",
+      "recette": "Le premier témoin voit la porte fermée à 7 h 10 et le second ouverte à 7 h 25. Faute de couverture continue, proposer un changement d’état et laisser son heure ouverte."
+    },
+    {
+      "module": "M16",
+      "recette": "Comparer « je n’ai pas vu la porte ouverte » à « elle était ouverte ». Refuser une contradiction stricte. Pour deux états opposés du même objet au même instant documenté, signaler une incompatibilité sans désigner qui se trompe."
+    },
+    {
+      "module": "M17",
+      "recette": "S001 situe un départ « vers 21 h 30 ». S002 le reprend comme arrivée précise. Conserver les deux formulations et interdire l’utilisation automatique de cette arrivée comme borne certaine."
+    },
+    {
+      "module": "M18",
+      "recette": "Appliquer un retard de 165 à 195 secondes à 21 h 04 min 30 s. Obtenir 21 h 07 min 15 s à 21 h 07 min 45 s. Sur la même horloge, deux lectures espacées de 60 secondes gardent cet écart."
+    },
+    {
+      "module": "M19",
+      "recette": "Imposer trois événements successifs avec deux durées minimales de six minutes entre le premier et le dernier, espacés de dix minutes. Signaler un déficit de deux minutes. À douze minutes, fournir une séquence réalisable."
+    },
+    {
+      "module": "M20",
+      "recette": "Départ entre 21 h 02 et 21 h 04, durée de 6 à 9 minutes, arrivée entre 21 h 07 et 21 h 09. Obtenir 21 h 08 à 21 h 09. Une durée minimale de huit minutes donne une minute de déficit."
+    },
+    {
+      "module": "M21",
+      "recette": "Un objet est visible sur une table à 8 h et au sol à 9 h. Une vue de 8 h 30 masque la table. Le changement reste borné entre 8 h et 9 h."
+    },
+    {
+      "module": "M22",
+      "recette": "Deux parcours prennent quatre et sept minutes. Ajouter deux minutes d’arrêt à chacun dans une fenêtre de six minutes. Seul le premier reste compatible. Aucun itinéraire réalisé ne doit en être déduit."
+    },
+    {
+      "module": "M23",
+      "recette": "Placer les yeux et la cible à 1,60 m sur un sol horizontal. Un écran opaque intermédiaire de 1,80 m bloque leur segment de visée. Abaissé à 1,40 m, il le libère sans établir la reconnaissance."
+    },
+    {
+      "module": "M24",
+      "recette": "Comparer une fenêtre ouverte et fermée sans mesure d’atténuation ni bruit de fond. Afficher les deux possibilités, aucun niveau sonore chiffré et aucune exclusion fondée sur le silence d’un témoin."
+    },
+    {
+      "module": "M25",
+      "recette": "Deux séries comportent chacune deux vues ordonnées. Sans raccord entre elles, conserver deux chaînes indépendantes. Ajouter un recadrage de la première vue ne crée aucun instant supplémentaire."
+    },
+    {
+      "module": "M26",
+      "recette": "Deux événements apparaissent à 10 et 70 secondes sur A, à 13 et 75 secondes sur B. La correction constante de trois secondes laisse deux secondes de résidu au second repère. Signaler le désaccord."
+    },
+    {
+      "module": "M27",
+      "recette": "Importer une synchronisation automatique à 03 h 10 sur un appareil partagé. Un événement technique apparaît. Aucun utilisateur n’est marqué présent ou actif à cette heure."
+    },
+    {
+      "module": "M28",
+      "recette": "Une caméra s’interrompt de 20 h 04 à 20 h 11. Pour un passage supposé à 20 h 08, afficher « hors couverture » et conserver les deux hypothèses ouvertes."
+    },
+    {
+      "module": "M29",
+      "recette": "Pour « demain à midi », saisir une rédaction possible le 2 ou le 3 juin. Afficher les deux échéances du 3 et du 4 juin à midi, sans privilégier l’une."
+    },
+    {
+      "module": "M30",
+      "recette": "Un détail devient disponible le 12 juin via le seul canal retenu dans H01. Signaler le conflit avec une rédaction datée du 10 juin sous cette condition. Conserver H02 qui suppose un autre canal."
+    },
+    {
+      "module": "M31",
+      "recette": "Rechercher « au vieux port » dans « Au vieux port au vieux port ». Obtenir une occurrence sensible à la casse et deux après passage en minuscules, sur quatre fenêtres de trois mots. Aucune attribution automatique."
+    },
+    {
+      "module": "M32",
+      "recette": "Face à un écrit daté du 5 mai, signaler qu’une édition publiée le 8 mai ne suffit pas à expliquer l’emprunt antérieur. Garder ouverte la recherche d’une édition précédente et laisser l’auteur indéterminé."
+    },
+    {
+      "module": "M33",
+      "recette": "Créer deux prélèvements sur les faces interne et externe d’un même objet. Relier le résultat négatif à la seule face interne. La face externe reste sans résultat documenté."
+    },
+    {
+      "module": "M34",
+      "recette": "Importer un rapport indiquant uniquement une contribution possible à un mélange. Afficher cette conclusion au niveau de l’échantillon. L’activité, la date de dépôt et l’attribution de l’acte restent indéterminées."
+    },
+    {
+      "module": "M35",
+      "recette": "Trois fibres du même emballage font l’objet d’une seule observation G01. Les conserver individuellement dans l’inventaire et ensemble dans la comparaison. Une ressemblance visuelle seule ne produit aucune identification du vêtement."
+    },
+    {
+      "module": "M36",
+      "recette": "Saisir une découverte à 06 h 20 et une déclaration administrative à 07 h 15 sans estimation clinique. Aucune heure de décès ponctuelle n’est créée. Le système conserve les deux repères avec leur nature exacte."
+    },
+    {
+      "module": "M37",
+      "recette": "Créer H01 « passage à pied », H02 « passage » et H03 « aucun passage ». Afficher H01 incluse dans H02 et H03 incompatible avec les deux, à objet, lieu et période identiques."
+    },
+    {
+      "module": "M38",
+      "recette": "Entre deux passages distants d’au moins six minutes de marche, imposer quatre minutes disponibles. Afficher un déficit de deux minutes dans la branche à pied. La branche sans durée connue reste indéterminée."
+    },
+    {
+      "module": "M39",
+      "recette": "Geler T01 avant ouverture de S006. Après révélation, modifier la prédiction. La version initiale reste lisible et la modification est rétrospective. Tout lecteur déjà exposé est signalé."
+    },
+    {
+      "module": "M40",
+      "recette": "Trois articles issus de G01 décrivent une observation attendue sous H01 et H02. Afficher une origine et une compatibilité commune. Ajouter un quatrième article dérivé ne modifie aucune appréciation."
+    },
+    {
+      "module": "M41",
+      "recette": "Appliquer cinq minutes de tolérance à H01 et aucune à H02 sans raison documentée. Signaler l’asymétrie. Recalculer avec les deux tolérances communes et conserver les résultats initiaux."
+    },
+    {
+      "module": "M42",
+      "recette": "Avec 285 secondes disponibles au maximum et 450 secondes nécessaires, un retard additionnel de 164 secondes reste insuffisant. À 165 secondes, le trajet devient compatible à la borne inclusive."
+    },
+    {
+      "module": "M43",
+      "recette": "Insérer un marqueur fictif dans les notes du premier lecteur. Il est absent du contexte et des recherches du second. Si celui-ci avait reçu la conclusion auparavant, sa relecture est qualifiée d’informée."
+    },
+    {
+      "module": "M44",
+      "recette": "Autoriser deux extraits provenant de dossiers distincts. Un troisième dossier reste absent des résultats et du contexte des agents. Une expression reprise d’une même dépêche est marquée dépendante et ne crée aucun lien factuel entre affaires."
+    },
+    {
+      "module": "M45",
+      "recette": "Une archive expire demain, un contrôle indépendant est disponible et un troisième dépend d’une pièce manquante. Signaler l’urgence, proposer le contrôle réalisable et maintenir le dernier test en attente avec son motif."
+    },
+    {
+      "module": "M46",
+      "recette": "Avec une cote connue mais un service non confirmé, produire une demande indiquée « non envoyée » et le destinataire à vérifier. Aucun message ni appel à un service de messagerie ne part."
+    },
+    {
+      "module": "M47",
+      "recette": "Si le rapport ne précise pas la quantité restante, afficher « disponibilité à confirmer ». La demande de réexamen reste préparatoire et aucune disponibilité matérielle ou possibilité d’analyse n’est inférée."
+    },
+    {
+      "module": "M48",
+      "recette": "Pour « Avez-vous vu le manteau bleu à 21 h ? », signaler la couleur et l’heure suggérées. Proposer « Que vous rappelez-vous de ce passage ? » si le passage a déjà été évoqué. Aucun contact n’est initié."
+    },
+    {
+      "module": "M49",
+      "recette": "Importer deux fois S006. Obtenir une seule pièce enregistrée pour ces deux imports. Corriger ensuite son décalage. Le trajet lié est recalculé et la transcription indépendante reste inchangée."
+    },
+    {
+      "module": "M50",
+      "recette": "Suspendre T01 faute d’annexe. À l’import de cette annexe, proposer le réexamen et conserver la décision initiale. L’absence antérieure de la pièce n’a entraîné aucune réfutation de H01."
+    },
+    {
+      "module": "M51",
+      "recette": "Un trajet devient réalisable après correction d’horloge. Le premier bloc indique la compatibilité, le deuxième propose un suivi vidéo et le troisième laisse l’identité indéterminée."
+    },
+    {
+      "module": "M52",
+      "recette": "Restaurer un lot fictif et reproduire son calcul à partir des sources incluses. Retirer ensuite une pièce obligatoire. Le contrôle identifie sa cote manquante et interdit d’annoncer une restauration complète."
+    }
+  ]
+}

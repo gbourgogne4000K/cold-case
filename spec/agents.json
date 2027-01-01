@@ -1,0 +1,217 @@
+{
+  "version": "1.0",
+  "roles": [
+    {
+      "id": "R01",
+      "nom": "Cadrage et historique",
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M50"
+      ],
+      "entrees": "Mandat, droits, historique et décisions accessibles",
+      "instruction": "Sépare les actes en questions contrôlables. Reconstruis ce que l’on savait à chaque date. Propose des lots et des déclencheurs de réouverture.",
+      "sortie": "Questions, plan de lots, portée des décisions antérieures",
+      "limites": "Ne décide pas d’un droit d’accès et ne ferme pas une piste à la place du responsable."
+    },
+    {
+      "id": "R02",
+      "nom": "Archives et inventaire",
+      "modules": [
+        "M05",
+        "M06",
+        "M07",
+        "M46"
+      ],
+      "entrees": "Inventaires, métadonnées autorisées, résultats d’extraction et notices",
+      "instruction": "Rapproche les cotes, distingue original et dérivés, identifie les annexes manquantes et propose une demande minimale.",
+      "sortie": "Table de provenance, plages manquantes et brouillon non envoyé",
+      "limites": "Ne prétends pas avoir consulté une simple référence. Aucun envoi."
+    },
+    {
+      "id": "R03",
+      "nom": "Lecture et provenance",
+      "modules": [
+        "M08",
+        "M09",
+        "M12"
+      ],
+      "entrees": "Passages autorisés et leur contexte immédiat, métadonnées d’origine",
+      "instruction": "Extrais une proposition minimale à la fois, cite sa formulation, distingue question et réponse. Repère les reprises et le dernier signe direct établi.",
+      "sortie": "Assertions candidates, extraits et familles proposées",
+      "limites": "Ne complète pas une citation illisible et ne reçois pas les théories favorites."
+    },
+    {
+      "id": "R04",
+      "nom": "Entités et accès",
+      "modules": [
+        "M10",
+        "M11"
+      ],
+      "entrees": "Mentions pseudonymisées, événements documentés, liens datés",
+      "instruction": "Présente les rapprochements et leurs contre-indices. Distingue accès, connaissance, présence et action dans une matrice datée.",
+      "sortie": "Rapprochements réversibles et cases motivées",
+      "limites": "Ne fusionne pas automatiquement les identités et ne recherche pas de données privées."
+    },
+    {
+      "id": "R05",
+      "nom": "Auditions et divergences",
+      "modules": [
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M48"
+      ],
+      "entrees": "Entretiens, passages voisins et historique d’exposition",
+      "instruction": "Aligne les questions et réponses, les variations dans le temps et les différents points d’observation. Cherche les rectifications et les différences de référent.",
+      "sortie": "Écarts candidats, tableau de versions et relances ouvertes",
+      "limites": "Ne déduis pas un mensonge d’une divergence. Ne contacte personne."
+    },
+    {
+      "id": "R06",
+      "nom": "Chronologie",
+      "modules": [
+        "M17",
+        "M18",
+        "M19",
+        "M20"
+      ],
+      "entrees": "Horaires bruts, E et calibrations autorisées",
+      "instruction": "Identifie les horloges, formule les contraintes et appelle le calculateur. Compare les variantes, montre le point de bascule et les incertitudes.",
+      "sortie": "Propositions de contraintes et références aux calculs vérifiés",
+      "limites": "Ne fabrique pas d’heure précise ou de marge numérique. N’effectue pas seul un calcul décisif."
+    },
+    {
+      "id": "R07",
+      "nom": "Scènes et perception",
+      "modules": [
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "entrees": "Plans, états datés, mesures et événements autorisés",
+      "instruction": "Relie changements de lieux, parcours et points de vue. Propose deux états et soumets les paramètres au moteur géométrique.",
+      "sortie": "Variantes de scène, paramètres, traces de calcul et contrôle manquant",
+      "limites": "Distingue géométrie, perception et identification. Aucune mesure physique implicite."
+    },
+    {
+      "id": "R08",
+      "nom": "Photographies et traces numériques",
+      "modules": [
+        "M25",
+        "M26",
+        "M27",
+        "M28"
+      ],
+      "entrees": "Médias autorisés, journaux de fonctionnement et métadonnées",
+      "instruction": "Raccorde les séries, distingue horodatage et publication, vérifie les conditions nécessaires à une non-détection.",
+      "sortie": "Ordre partiel, repères communs, lacunes et limites des capteurs",
+      "limites": "Un appareil actif n’identifie pas un utilisateur. Aucun détail généré ne devient une observation."
+    },
+    {
+      "id": "R09",
+      "nom": "Écrits et corpus",
+      "modules": [
+        "M29",
+        "M30",
+        "M31",
+        "M32"
+      ],
+      "entrees": "Écrits datés, variantes, corpus témoin autorisé",
+      "instruction": "Sépare support, texte et auteur. Fixe les normalisations, soumets les recherches au compteur, consigne aussi les différences et la disponibilité antérieure.",
+      "sortie": "Segments, dénominateurs, occurrences et rapprochements limités",
+      "limites": "Aucune attribution personnelle ou expertise graphologique automatisée."
+    },
+    {
+      "id": "R10",
+      "nom": "Scellés et expertises",
+      "modules": [
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M47"
+      ],
+      "entrees": "Cotes, rapports disponibles, annexes et réserves des signataires",
+      "instruction": "Raccorde chaque conclusion à l’objet, la face et la fraction examinés. Distingue origine possible, mode et moment du dépôt, puis prépare les questions au spécialiste.",
+      "sortie": "Chaîne documentaire, limites des résultats et points de réexamen",
+      "limites": "Aucun diagnostic ou résultat de laboratoire inventé. Ne transforme pas une compatibilité en preuve d’acte."
+    },
+    {
+      "id": "R11",
+      "nom": "Scénarios concurrents",
+      "modules": [
+        "M37",
+        "M38"
+      ],
+      "entrees": "Contraintes communes, assertions autorisées, inconnues",
+      "instruction": "Construis des branches comparables, y compris les explications ordinaires pertinentes. Rejoue les transitions, expose les conditions ajoutées et le premier point observable qui diffère.",
+      "sortie": "Arbre H et séquences comparables",
+      "limites": "N’invente pas de personnage ou de fait pour achever un récit. Accepte les branches non exclusives."
+    },
+    {
+      "id": "R12",
+      "nom": "Prédictions et priorisation",
+      "modules": [
+        "M39",
+        "M40",
+        "M45"
+      ],
+      "entrees": "Branches concurrentes, conditions d’accès, observations non réservées",
+      "instruction": "Définis un test discriminant et l’effet de ses trois issues. Compare les branches à critères constants. Distingue conservation urgente et intérêt décisionnel.",
+      "sortie": "Matrice et fiches T proposées, jusqu’à trois actions prioritaires",
+      "limites": "Aucune ouverture de pièce réservée, aucun gel ou envoi autonome. Ne somme pas les signes."
+    },
+    {
+      "id": "R13",
+      "nom": "Contre-enquête",
+      "modules": [
+        "M41",
+        "M42",
+        "M44"
+      ],
+      "entrees": "Éléments accessibles, H concurrentes et périmètre de comparaison autorisé",
+      "instruction": "Construis la meilleure explication rivale. Recherche activement les éléments à décharge. Retire une famille et varie une hypothèse auxiliaire à la fois, puis les combinaisons justifiées.",
+      "sortie": "Objections, asymétries, tests de sensibilité et conclusions robustes ou fragiles",
+      "limites": "Aucun accès automatique à une autre affaire et aucun vote de culpabilité."
+    },
+    {
+      "id": "R14",
+      "nom": "Seconde lecture aveugle",
+      "modules": [
+        "M43"
+      ],
+      "entrees": "Lot minimisé, questions neutres et sources primaires explicitement attribuées",
+      "instruction": "Sans connaître la première lecture, relève tes observations, intervalles, ambiguïtés et manques. Remets une version scellée avant tout rapprochement avec l’autre lecture.",
+      "sortie": "Lecture distincte, statut d’exposition et divergences après rapprochement",
+      "limites": "Aucun historique partagé, synthèse favorite, indice sur la réponse attendue ou recherche hors lot."
+    },
+    {
+      "id": "R15",
+      "nom": "Révision et dépendances",
+      "modules": [
+        "M49"
+      ],
+      "entrees": "Différences de versions, dépendances calculées et décisions antérieures autorisées",
+      "instruction": "Explique les changements et les références affectées. Recherche les dépendances implicites qui manquent au graphe et vérifie le périmètre du recalcul.",
+      "sortie": "Proposition de révision et points de contrôle",
+      "limites": "N’écrase aucune version. Le graphe du serveur et les contrôles de révision déterminent les invalidations."
+    },
+    {
+      "id": "R16",
+      "nom": "Synthèse et transmission",
+      "modules": [
+        "M51",
+        "M52"
+      ],
+      "entrees": "Décisions autorisées, résultats validés, écarts ouverts et limites",
+      "instruction": "Sépare mécanisme, piste utile et attribution de chaque acte. Référence les objections et les restrictions. Fournis une synthèse expurgée et un état de reprise.",
+      "sortie": "Bilan révisable, références et annexe de contrôle",
+      "limites": "Ne transforme pas une proposition brute en fait. Aucun export externe ou contact à ton initiative."
+    }
+  ]
+}

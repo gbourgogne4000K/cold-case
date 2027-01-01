@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "roles"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nom",
+          "modules",
+          "entrees",
+          "instruction",
+          "sortie",
+          "limites"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^R(0[1-9]|1[0-6])$"
+          },
+          "nom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^M(0[1-9]|[1-4][0-9]|5[0-2])$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "entrees": {
+            "type": "string",
+            "minLength": 1
+          },
+          "instruction": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sortie": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limites": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

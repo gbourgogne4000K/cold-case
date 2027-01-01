@@ -1,0 +1,46 @@
+{
+  "unite": "seconde",
+  "origine": "20:59:00",
+  "depart": [
+    45,
+    75
+  ],
+  "distance_m": 810,
+  "vitesse_max_m_s": 1.8,
+  "duree_minimale": 450,
+  "arrivee_brute": [
+    330,
+    330
+  ],
+  "avant": {
+    "disponible": [
+      255,
+      285
+    ],
+    "duree_compatible": null,
+    "deficit": 165
+  },
+  "correction": [
+    165,
+    195
+  ],
+  "apres": {
+    "arrivee": [
+      495,
+      525
+    ],
+    "disponible": [
+      420,
+      480
+    ],
+    "duree_compatible": [
+      450,
+      480
+    ]
+  },
+  "origine_commune": [
+    "S003",
+    "S004"
+  ],
+  "identite_en_B": "indéterminée"
+}

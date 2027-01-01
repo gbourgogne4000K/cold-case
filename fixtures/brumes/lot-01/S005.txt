@@ -1,0 +1,4 @@
+S005 · Plan coté et convention de calcul
+
+- L01 — Le trajet piéton le plus court ouvert ce soir-là entre A et B mesure 810 m. La distance est tenue pour exacte dans l’exercice.
+- L02 — Pour tester une marche sans course, prendre comme hypothèse une vitesse moyenne maximale de 1,80 m/s, arrêts compris. La vitesse réelle de R est inconnue.

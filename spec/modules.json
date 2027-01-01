@@ -1,0 +1,1929 @@
+{
+  "version": "1.0",
+  "modules": [
+    {
+      "id": "M01",
+      "phase": 1,
+      "nom_phase": "Ouvrir le dossier",
+      "question_phase": "Quelle question peut réellement changer de réponse ?",
+      "titre": "Décomposer l’affaire",
+      "page_guide": 7,
+      "role_principal": "R01",
+      "entrees": "Question de départ, période, personnes codées, actes supposés, liens et critères de réponse.",
+      "fonction": "Afficher un arbre éditable où chaque acte possède ses questions de lieu, temps, mécanisme et attribution. Autoriser la dissociation des rôles et proposer un libellé neutre pour toute prémisse contestée. Soumettre les regroupements au lecteur.",
+      "sortie": "Carte versionnée avec réponses possibles, dépendances et motif d’indétermination par question.",
+      "recette": "Séparer rédaction et dépôt d’un courrier. Valider l’heure du dépôt. Vérifier que l’auteur et l’heure de rédaction restent inconnus.",
+      "operations": [
+        {
+          "id": "M01.1",
+          "consigne": "Écris la question en une phrase neutre, avec l’événement, la période et le degré de précision utile. Supprime les noms si un rôle suffit."
+        },
+        {
+          "id": "M01.2",
+          "consigne": "Sépare ce qui est arrivé, où, quand, comment, à qui et par qui. Ouvre une question distincte pour chaque acte secondaire, message, déplacement ou altération."
+        },
+        {
+          "id": "M01.3",
+          "consigne": "Pour chaque acte supposé, envisage qu’il n’ait pas eu lieu, qu’il soit mal daté ou qu’il ait une explication ordinaire. Ne force pas l’intention."
+        },
+        {
+          "id": "M01.4",
+          "consigne": "Sépare auteur d’un écrit, personne qui l’a déposé, témoin et auteur d’un autre acte. Laisse ouverts leur identité, leur nombre et l’ordre des actes."
+        },
+        {
+          "id": "M01.5",
+          "consigne": "Écris les conclusions possibles, y compris « question mal posée » et « indéterminé », avec la pièce minimale qui ferait changer de conclusion."
+        }
+      ],
+      "livrable": "Carte des questions, actes séparés et critères de réponse.",
+      "controle_humain": "Quel fait ai-je déjà supposé dans ma question ?"
+    },
+    {
+      "id": "M02",
+      "phase": 1,
+      "nom_phase": "Ouvrir le dossier",
+      "question_phase": "Quelle question peut réellement changer de réponse ?",
+      "titre": "Définir le périmètre et protéger les personnes",
+      "page_guide": 7,
+      "role_principal": "R01",
+      "entrees": "Dossier, profils autorisés, restrictions par pièce et passage, finalité, destinataire, date de fin et règles de masquage.",
+      "fonction": "Prévisualiser exactement ce que recevra chaque agent ou destinataire. Appliquer les restrictions aux extraits, aperçus, métadonnées et documents dérivés. Refuser un transfert dont le droit d’usage reste indéterminé. Réévaluer les droits au moment de l’envoi.",
+      "sortie": "Périmètre horodaté, codes de substitution et journal des autorisations sans valeurs sensibles.",
+      "recette": "Retirer l’autorisation sur S002 après préparation du lot. Son contenu ne doit apparaître ni dans la requête externe ni dans les journaux.",
+      "operations": [
+        {
+          "id": "M02.1",
+          "consigne": "Distingue archives publiques, pièces communiquées avec autorisation, extraits, documents sous restriction et simples mentions. Décris les droits d’usage connus."
+        },
+        {
+          "id": "M02.2",
+          "consigne": "Fixe la date d’arrêt documentaire, la juridiction, la langue, le fuseau et la précision recherchée. Marque les champs inconnus."
+        },
+        {
+          "id": "M02.3",
+          "consigne": "Utilise des codes pour les personnes. Conserve la concordance hors des exports. Masque les coordonnées, les détails intimes et les données inutiles sur les proches."
+        },
+        {
+          "id": "M02.4",
+          "consigne": "Définis ce que l’on peut transmettre à l’outil choisi, relire, citer ou diffuser. Si ce point est incertain, travaille sur les extraits anonymisés autorisés."
+        },
+        {
+          "id": "M02.5",
+          "consigne": "Sépare consultation documentaire, actes réservés à une autorité, analyses d’expert et démarches extérieures. Laisse les trois derniers à un responsable habilité."
+        }
+      ],
+      "livrable": "Périmètre daté, supports utilisables, limites et destinataires.",
+      "controle_humain": "Le même travail est-il possible avec moins de données identifiantes ?"
+    },
+    {
+      "id": "M03",
+      "phase": 1,
+      "nom_phase": "Ouvrir le dossier",
+      "question_phase": "Quelle question peut réellement changer de réponse ?",
+      "titre": "Refaire l’historique de l’enquête",
+      "page_guide": 8,
+      "role_principal": "R01",
+      "entrees": "Historique des démarches, dates de réalisation et de consignation, références, décisions et informations alors disponibles.",
+      "fonction": "Afficher côte à côte les événements de l’affaire et les actes d’enquête. Rejouer l’état documentaire à une date choisie. Distinguer action demandée, exécutée, documentée ou inconnue. Signaler les motifs d’abandon affectés par une pièce ultérieure.",
+      "sortie": "Frise des démarches, décisions sourcées et liste motivée des réexamens à approuver.",
+      "recette": "Afficher un examen demandé en 2005 et rendu en 2007. La vue de 2006 indique un résultat encore indisponible. Le rapport ultérieur demeure accessible hors de cette vue.",
+      "operations": [
+        {
+          "id": "M03.1",
+          "consigne": "Dresse la suite des signalements, recherches, entretiens, saisies, analyses, révisions et décisions. Distingue date d’acte et date de compte rendu."
+        },
+        {
+          "id": "M03.2",
+          "consigne": "Pour chaque piste passée, relève son motif d’ouverture, le travail effectivement documenté, la réponse obtenue et le motif exact d’abandon."
+        },
+        {
+          "id": "M03.3",
+          "consigne": "Différencie « vérifiée sans résultat », « écartée sur une hypothèse », « en attente », « non retrouvée dans le corpus » et « jamais effectuée » si démontré."
+        },
+        {
+          "id": "M03.4",
+          "consigne": "Reconstitue ce que l’équipe pouvait savoir à chaque date. Isole les informations devenues publiques ensuite et les corrections tardives."
+        },
+        {
+          "id": "M03.5",
+          "consigne": "Compare les moyens et les pièces alors disponibles à ceux documentés aujourd’hui. Décris la condition concrète qui rendrait un nouvel examen utile."
+        }
+      ],
+      "livrable": "Frise de l’enquête et pistes anciennes à réexaminer, chacune motivée.",
+      "controle_humain": "Quelle piste a été fermée pour une raison qui n’est plus valable ?"
+    },
+    {
+      "id": "M04",
+      "phase": 1,
+      "nom_phase": "Ouvrir le dossier",
+      "question_phase": "Quelle question peut réellement changer de réponse ?",
+      "titre": "Organiser des lectures distinctes",
+      "page_guide": 8,
+      "role_principal": "R01",
+      "entrees": "Liste des lots, passages réservés, contexte déjà connu de chaque lecteur, dépendances et rôles.",
+      "fonction": "Composer des lots indépendants avec listes explicites de pièces accessibles. Exécuter deux lectures simultanées dans des contextes séparés. Masquer les conclusions de l’autre lecteur, y compris dans les résultats de recherche. Bloquer les pièces réservées tant que les prédictions requises ne sont pas figées.",
+      "sortie": "Plan versionné, empreintes des lots, compte rendu des accès et état de chaque lecture.",
+      "recette": "Réserver S006. Les deux lecteurs ne retrouvent aucun extrait de S006. La panne du premier ne supprime pas le résultat du second.",
+      "operations": [
+        {
+          "id": "M04.1",
+          "consigne": "Écris d’abord les connaissances préalables du lecteur, les récits médiatiques connus et les préférences initiales. Conserve-les à part."
+        },
+        {
+          "id": "M04.2",
+          "consigne": "Choisis un ordre de lecture, des lots et des limites précises. Donne priorité à la conservation urgente et aux originaux décisifs disponibles."
+        },
+        {
+          "id": "M04.3",
+          "consigne": "Définis ce que verra chaque lecteur. Réserve si possible une pièce non encore lue pour tester des prédictions formulées d’avance."
+        },
+        {
+          "id": "M04.4",
+          "consigne": "Fixe les contrôles humains. Relecture des citations décisives, vérification des conversions, examen des éléments à décharge et arbitrage des désaccords."
+        },
+        {
+          "id": "M04.5",
+          "consigne": "Prévois un point de reprise pour chaque lot. Si un accès manque, travaille sur les questions indépendantes et consigne le blocage limité."
+        }
+      ],
+      "livrable": "Plan de lots, responsabilités, contrôles et première question exploitable.",
+      "controle_humain": "Quel contexte risque d’orienter la prochaine lecture ?"
+    },
+    {
+      "id": "M05",
+      "phase": 2,
+      "nom_phase": "Maîtriser les sources",
+      "question_phase": "Combien d’origines distinctes soutiennent chaque affirmation ?",
+      "titre": "Inventorier et conserver",
+      "page_guide": 9,
+      "role_principal": "R02",
+      "entrees": "Fichiers reçus, titre, producteur, cote, origine, support parent, version et bordereau des annexes.",
+      "fonction": "Calculer l’empreinte sur les octets reçus, conserver la copie source intacte et lier chaque dérivé à sa version. Rapprocher les doublons octet pour octet tout en conservant les provenances distinctes. Signaler les cotes attendues absentes et les discordances de pagination.",
+      "sortie": "Inventaire S, historique des acquisitions et des transformations, liste des annexes manquantes.",
+      "recette": "Importer deux copies identiques sous deux noms puis une version corrigée. Conserver trois acquisitions, deux contenus distincts et une seule famille d’origine si la filiation est établie.",
+      "operations": [
+        {
+          "id": "M05.1",
+          "consigne": "Attribue une référence stable à chaque version de pièce. Inscris origine déclarée, titre, producteur, date, format, provenance et moyen d’accès."
+        },
+        {
+          "id": "M05.2",
+          "consigne": "Sépare original disponible, reproduction, scan, transcription, traduction, extrait et résumé. Relie chaque dérivé à son parent, même inconnu."
+        },
+        {
+          "id": "M05.3",
+          "consigne": "Conserve intact le fichier reçu. Travaille sur copie. Si un outil le permet, relève taille et empreinte SHA-256, sans prétendre en déduire l’authenticité."
+        },
+        {
+          "id": "M05.4",
+          "consigne": "Compare pagination interne, pages du fichier, références d’archives et cotes. Signale les trous, inversions, pages blanches, caches et annexes absentes."
+        },
+        {
+          "id": "M05.5",
+          "consigne": "Distingue deux copies identiques, deux éditions du même document et deux observations distinctes. Garde une trace des doublons sans les recompter."
+        }
+      ],
+      "livrable": "Registre S, table des versions et liste des pièces annoncées mais absentes.",
+      "controle_humain": "Saurai-je retrouver exactement le support lu aujourd’hui ?"
+    },
+    {
+      "id": "M06",
+      "phase": 2,
+      "nom_phase": "Maîtriser les sources",
+      "question_phase": "Combien d’origines distinctes soutiennent chaque affirmation ?",
+      "titre": "Rechercher les archives ouvertes",
+      "page_guide": 9,
+      "role_principal": "R02",
+      "entrees": "Lacune à combler, catalogue d’archives, cotes, variantes de titre, langue, dates et autorisations de recherche.",
+      "fonction": "Générer des requêtes vérifiables et permettre leur exécution manuelle. Avec une source autorisée, distinguer résultat de recherche, document effectivement ouvert et passage vérifié. Afficher les versions plus récentes et les éventuels correctifs sans envoyer de données privées.",
+      "sortie": "Journal des requêtes, dates, périmètres, résultats négatifs et documents obtenus reliés aux sources.",
+      "recette": "Simuler trois réponses dont un document accessible, une simple notice et un refus. Le compteur de documents lus reste nul avant examen du seul document accessible.",
+      "operations": [
+        {
+          "id": "M06.1",
+          "consigne": "Pars d’une lacune précise. Note l’organisme producteur, la cote, l’époque, les titres et leurs variantes dans la langue d’origine."
+        },
+        {
+          "id": "M06.2",
+          "consigne": "Prépare des recherches séparées sur le document, ses annexes, les corrections et les inventaires. Cherche aussi ce qui contredirait la piste."
+        },
+        {
+          "id": "M06.3",
+          "consigne": "Avec accès autorisé, ouvre le document derrière le résultat. Relève URL, date de consultation, page, auteur et limite d’accès. Sinon, étiquette la requête « prévue »."
+        },
+        {
+          "id": "M06.4",
+          "consigne": "Contrôle séparément provenance du site, version du fichier et contenu. Reviens à la source citée par les reprises quand elle est accessible."
+        },
+        {
+          "id": "M06.5",
+          "consigne": "Consigne les recherches infructueuses avec requête, périmètre et date. Une recherche vide ne démontre ni absence de pièce ni destruction."
+        }
+      ],
+      "livrable": "Journal de recherche, documents ouverts et références restant à obtenir.",
+      "controle_humain": "Ai-je vu le document ou seulement quelqu’un qui en parle ?"
+    },
+    {
+      "id": "M07",
+      "phase": 2,
+      "nom_phase": "Maîtriser les sources",
+      "question_phase": "Combien d’origines distinctes soutiennent chaque affirmation ?",
+      "titre": "Mesurer la couverture réelle",
+      "page_guide": 10,
+      "role_principal": "R02",
+      "entrees": "Support, unité, volume attendu, plages reçues, indexées, examinées et vérifiées, erreurs d’extraction.",
+      "fonction": "Représenter les plages sur des bandes superposées. Calculer les unions et différences par unité et version. Empêcher de valider une zone illisible sans contrôle documenté. Afficher les incohérences d’inclusion entre les états et ouvrir le premier intervalle non traité.",
+      "sortie": "Bilan par support avec totaux, trous, responsables et repère de reprise.",
+      "recette": "Sur 100 pages toutes reçues et indexées, examiner 1 à 20 puis 16 à 30. Compter 30 pages examinées et 70 restantes. Sans total attendu, masquer le pourcentage global.",
+      "operations": [
+        {
+          "id": "M07.1",
+          "consigne": "Découpe chaque support en unités stables, par exemple pages PDF, photographies ou minutes. Compte séparément chaque type d’unité."
+        },
+        {
+          "id": "M07.2",
+          "consigne": "Distingue attendu, reçu, indexé, examiné en contexte et vérifié sur le support de référence. Identifie les plages exactes et l’opérateur de chaque contrôle."
+        },
+        {
+          "id": "M07.3",
+          "consigne": "Contrôle la reconnaissance de texte sur les heures, négations, décimales, noms, colonnes et changements de locuteur. Conserve l’image et le texte séparés."
+        },
+        {
+          "id": "M07.4",
+          "consigne": "Pour les lots, reprends la question ou la phrase à cheval sur deux pages. Compte l’union des plages une seule fois et signale les portions illisibles."
+        },
+        {
+          "id": "M07.5",
+          "consigne": "Rapproche les totaux de l’inventaire. Si le dénominateur est inconnu, donne les quantités connues et les lacunes sans pourcentage global."
+        }
+      ],
+      "livrable": "Tableau de couverture par support, intervalles manquants et anomalies.",
+      "controle_humain": "Quelles pages pourraient encore changer ce que je viens d’écrire ?"
+    },
+    {
+      "id": "M08",
+      "phase": 2,
+      "nom_phase": "Maîtriser les sources",
+      "question_phase": "Combien d’origines distinctes soutiennent chaque affirmation ?",
+      "titre": "Remonter aux sources communes",
+      "page_guide": 10,
+      "role_principal": "R03",
+      "entrees": "Assertions A, reprises citées, dérivés, auteurs, dates et liens de dépendance justifiés ou incertains.",
+      "fonction": "Afficher le graphe orienté de filiation jusqu’aux observations premières. Regrouper les reprises au niveau du passage. Signaler un cycle de citations dépourvu de racine. Permettre le retrait temporaire d’une famille G pour montrer ce qui reste indépendamment établi.",
+      "sortie": "Graphe de provenance, familles de sources et bilan avant et après retrait.",
+      "recette": "S004 cite uniquement la déclaration de W en S003. Compter une origine G01. Son retrait retire les deux appuis sur le manteau sans affecter l’image S002.",
+      "operations": [
+        {
+          "id": "M08.1",
+          "consigne": "Pour chaque information importante, remonte du dernier récit à la première occurrence retrouvée. Donne les maillons et les ruptures de la chaîne."
+        },
+        {
+          "id": "M08.2",
+          "consigne": "Crée une famille G par origine informationnelle. Une pièce peut relever de plusieurs familles selon le passage. Précise le groupe au niveau de l’assertion."
+        },
+        {
+          "id": "M08.3",
+          "consigne": "Distingue deux prises de vue du même événement et deux recadrages du même cliché. Traite les extraits d’un entretien comme dérivés de cet entretien."
+        },
+        {
+          "id": "M08.4",
+          "consigne": "Recherche les échanges antérieurs entre témoins, publications, questions suggestives et résumés communs. Marque l’indépendance inconnue si elle l’est."
+        },
+        {
+          "id": "M08.5",
+          "consigne": "Compte les origines connues par point, puis retire la famille dominante. Dis ce qui reste attesté indépendamment, sans pondération numérique improvisée."
+        }
+      ],
+      "livrable": "Chaîne S → A → G, dépendances certaines, possibles et inconnues.",
+      "controle_humain": "Le même récit m’arrive-t-il par plusieurs chemins ?"
+    },
+    {
+      "id": "M09",
+      "phase": 3,
+      "nom_phase": "Extraire sans interpréter trop tôt",
+      "question_phase": "Que dit la pièce, et jusqu’où va-t-elle ?",
+      "titre": "Transformer un passage en assertions",
+      "page_guide": 11,
+      "role_principal": "R03",
+      "entrees": "Passage d’une version S, pages ou repères temporels, contexte de la question, locuteur, langue et transcription.",
+      "fonction": "Permettre de sélectionner le passage, générer des propositions atomiques puis les corriger séparément. Vérifier la correspondance de chaque extrait avec le support disponible. Conserver négations, degré de certitude et traduction séparée. Ouvrir la source au repère sélectionné.",
+      "sortie": "Assertions A liées à la version et au passage, statut de contrôle et historique de correction.",
+      "recette": "À « Avez-vous vu la porte ouverte ? » suivi de « Je ne sais plus », enregistrer une question et une incertitude. Aucune assertion affirmative sur la porte.",
+      "operations": [
+        {
+          "id": "M09.1",
+          "consigne": "Recopie un extrait court, fidèle et localisable avec le locuteur, la question, la réponse et la réserve utile. Garde l’original à côté d’une traduction."
+        },
+        {
+          "id": "M09.2",
+          "consigne": "Sépare chaque proposition vérifiable. « Je crois avoir vu X sortir vers huit heures » contient une perception incertaine, une identification et une estimation."
+        },
+        {
+          "id": "M09.3",
+          "consigne": "Code observation, déclaration, propos rapporté, question, mesure, interprétation ou hypothèse. N’élève pas le contenu d’une question au rang de réponse."
+        },
+        {
+          "id": "M09.4",
+          "consigne": "Conserve sujet, action, objet, lieu, temps, polarité et degré de certitude. Distingue « je ne sais plus », « je n’ai pas vu » et « cela ne s’est pas produit »."
+        },
+        {
+          "id": "M09.5",
+          "consigne": "Lie chaque assertion à sa pièce, son repère et sa famille. Si l’extrait est introuvable, retire les guillemets, qualifie la lacune et suspends son usage décisif."
+        }
+      ],
+      "livrable": "Registre A avec texte source, reformulation minimale et limites.",
+      "controle_humain": "Quel mot change le degré de certitude ou la portée de la phrase ?"
+    },
+    {
+      "id": "M10",
+      "phase": 3,
+      "nom_phase": "Extraire sans interpréter trop tôt",
+      "question_phase": "Que dit la pièce, et jusqu’où va-t-elle ?",
+      "titre": "Résoudre les identités et références",
+      "page_guide": 11,
+      "role_principal": "R04",
+      "entrees": "Mentions d’entités, alias, homonymes, rôles, dates de validité et passages justificatifs.",
+      "fonction": "Présenter les rapprochements comme propositions réversibles. Comparer les contextes et afficher les conséquences d’une fusion ou d’une séparation avant confirmation. Réassigner les liens via une décision traçable, sans réécrire les textes originaux. Conserver les ambiguïtés non résolues.",
+      "sortie": "Répertoire versionné des entités et historique des décisions avec liste des événements affectés.",
+      "recette": "Deux personnes partagent un patronyme. Elles restent distinctes sans validation. Après une fusion puis son annulation, chaque mention retrouve son rattachement initial et les conclusions dépendantes sont à revoir.",
+      "operations": [
+        {
+          "id": "M10.1",
+          "consigne": "Attribue des codes distincts aux personnes, lieux, objets et supports. Conserve graphies, anciens noms, traductions, surnoms et périodes de validité."
+        },
+        {
+          "id": "M10.2",
+          "consigne": "Repère les homonymes, pronoms ambigus, désignations génériques et identifiants réutilisés. Ne fusionne pas deux entités sur la seule proximité de nom."
+        },
+        {
+          "id": "M10.3",
+          "consigne": "Pour chaque fusion envisagée, liste les indices de concordance, les motifs de séparation et la référence qui permettrait de trancher."
+        },
+        {
+          "id": "M10.4",
+          "consigne": "Fais l’essai inverse. Scinde l’entité en deux, ou réunis deux mentions si justifié. Note les trajets, contradictions et liens qui changent."
+        },
+        {
+          "id": "M10.5",
+          "consigne": "Conserve les décisions de rapprochement dans le journal avec date et justification. Préserve les références originales pour pouvoir annuler une fusion."
+        }
+      ],
+      "livrable": "Dictionnaire des entités et correspondances contestables.",
+      "controle_humain": "Une erreur d’identité suffit-elle à créer le problème ?"
+    },
+    {
+      "id": "M11",
+      "phase": 3,
+      "nom_phase": "Extraire sans interpréter trop tôt",
+      "question_phase": "Que dit la pièce, et jusqu’où va-t-elle ?",
+      "titre": "Croiser accès, information et présence",
+      "page_guide": 12,
+      "role_principal": "R04",
+      "entrees": "Rôles, périodes d’accès, registres de visite, sources d’information et assertions datées.",
+      "fonction": "Afficher une matrice par acte et période avec colonnes distinctes pour droit d’accès, capacité, visite, présence, connaissance et action. Chaque cellule montre les appuis, les objections et la date pertinente. Filtrer les intersections sans exclure silencieusement les inconnues.",
+      "sortie": "Matrice versionnée avec cellules oui, non, inconnues ou contestées et justification par référence.",
+      "recette": "Un badge autorisé et une note diffusée après les faits établissent le droit d’accès uniquement. La présence et la connaissance préalable restent indéterminées.",
+      "operations": [
+        {
+          "id": "M11.1",
+          "consigne": "Décris les rôles documentés et leurs périodes de validité. Pour chaque lien, indique source, date et sens de la relation."
+        },
+        {
+          "id": "M11.2",
+          "consigne": "Sépare droit d’accès, capacité matérielle d’entrer, visite antérieure, présence au moment utile et action constatée. Crée une colonne par proposition."
+        },
+        {
+          "id": "M11.3",
+          "consigne": "Pour chaque détail réputé privé, cherche sa première diffusion, ses destinataires possibles et la preuve d’une connaissance antérieure à l’événement."
+        },
+        {
+          "id": "M11.4",
+          "consigne": "Croise les critères nécessaires par acte. Distingue « oui » étayé, « non » étayé et « inconnu ». Explique chaque cellule."
+        },
+        {
+          "id": "M11.5",
+          "consigne": "Teste l’accès occasionnel, le partage d’information, un autre canal et les combinaisons de rôles. Une intersection vide peut traduire des listes incomplètes."
+        }
+      ],
+      "livrable": "Matrice des rôles et informations avec repères datés et inconnues visibles.",
+      "controle_humain": "Est-ce un accès possible ou une présence démontrée ?"
+    },
+    {
+      "id": "M12",
+      "phase": 3,
+      "nom_phase": "Extraire sans interpréter trop tôt",
+      "question_phase": "Que dit la pièce, et jusqu’où va-t-elle ?",
+      "titre": "Reconstituer la dernière période documentée",
+      "page_guide": 12,
+      "role_principal": "R03",
+      "entrees": "Événements E, contacts directs, observations indirectes, traces techniques, habitudes documentées et signalement.",
+      "fonction": "Afficher des lignes distinctes pour la personne, ses appareils et les informations rapportées. Rechercher la dernière observation directe corroborée en conservant les bornes qui se chevauchent. Présenter les événements plus tardifs non attribués et les périodes sans couverture.",
+      "sortie": "Chronologie du dernier contact, intervalles incertains et pièces permettant de les préciser.",
+      "recette": "Un contact direct vérifié à 18 h précède une synchronisation automatique à 20 h. L’interface conserve 18 h comme dernier contact direct et indique l’activité de l’appareil sur une ligne séparée.",
+      "operations": [
+        {
+          "id": "M12.1",
+          "consigne": "Établis les activités et habitudes pertinentes à partir de sources datées. Écarte les jugements de caractère et les détails privés sans utilité."
+        },
+        {
+          "id": "M12.2",
+          "consigne": "Distingue dernier contact direct, dernier signe attribué, dernière activité d’un appareil, premier événement inhabituel et premier signalement."
+        },
+        {
+          "id": "M12.3",
+          "consigne": "Pour chacun, vérifie l’identité, la nature du contact, son indépendance et son horloge. Un message programmé demeure une possibilité à tester si pertinente."
+        },
+        {
+          "id": "M12.4",
+          "consigne": "Compare les projets annoncés aux activités observées. Vérifie les changements ordinaires de programme, les empêchements et les trous de couverture."
+        },
+        {
+          "id": "M12.5",
+          "consigne": "Définis la dernière borne solide, les observations plus tardives contestées et le premier point à vérifier. Laisse ouverte la suite du parcours."
+        }
+      ],
+      "livrable": "Chronologie centrée sur la personne concernée et dernier repère indépendant.",
+      "controle_humain": "Quelle observation situe directement la personne plutôt que l’un de ses objets ?"
+    },
+    {
+      "id": "M13",
+      "phase": 4,
+      "nom_phase": "Confronter les récits",
+      "question_phase": "Les deux versions peuvent-elles être vraies ensemble ?",
+      "titre": "Replacer chaque entretien dans son contexte",
+      "page_guide": 13,
+      "role_principal": "R05",
+      "entrees": "Supports d’entretien, date, participants codés, langue, questions, interventions et expositions antérieures connues.",
+      "fonction": "Aligner notes, transcription et enregistrement par segments. Attribuer à chaque détail sa première occurrence et son initiateur. Distinguer rappel libre, relance, suggestion et réponse ambiguë. Permettre de naviguer vers la question immédiatement précédente et de signaler une coupure.",
+      "sortie": "Fiche d’entretien avec segments alignés, informations introduites et réserves.",
+      "recette": "L’enquêteur nomme un sac rouge avant la réponse « Peut-être ». Le détail est attribué à la question. Il ne devient pas un souvenir spontané et l’incertitude est conservée.",
+      "operations": [
+        {
+          "id": "M13.1",
+          "consigne": "Identifie date, délai depuis les faits, participants, langue, interprète, support complet ou extrait et conditions de conservation connues."
+        },
+        {
+          "id": "M13.2",
+          "consigne": "Distingue souvenir spontané, réponse à une relance ouverte, choix imposé, reformulation de l’enquêteur et acquiescement ambigu."
+        },
+        {
+          "id": "M13.3",
+          "consigne": "Relève les informations introduites avant la réponse, les documents montrés et les échanges connus depuis les faits. Laisse les expositions inconnues ouvertes."
+        },
+        {
+          "id": "M13.4",
+          "consigne": "Aligne enregistrement, transcription, notes et synthèse. Repère silences, ellipses, chevauchements, traduction et changements de locuteur."
+        },
+        {
+          "id": "M13.5",
+          "consigne": "Pour un mineur ou une personne vulnérable, signale les conditions d’accompagnement et les limites documentées. Réserve l’évaluation spécialisée à un professionnel."
+        }
+      ],
+      "livrable": "Fiche d’entretien, contexte de la réponse et qualité du support.",
+      "controle_humain": "Qui a introduit le détail pour la première fois ?"
+    },
+    {
+      "id": "M14",
+      "phase": 4,
+      "nom_phase": "Confronter les récits",
+      "question_phase": "Les deux versions peuvent-elles être vraies ensemble ?",
+      "titre": "Suivre une version dans le temps",
+      "page_guide": 13,
+      "role_principal": "R05",
+      "entrees": "Entretiens successifs d’une même personne, thèmes, questions équivalentes, réponses et rectifications.",
+      "fonction": "Construire une grille dont les colonnes suivent les dates d’entretien. Aligner chaque propos avec ses questions et ses corrections ultérieures. Distinguer absence de question, omission et négation. Autoriser l’analyste à dissocier deux sujets rapprochés à tort.",
+      "sortie": "Historique thématique des versions avec accès aux extraits et aux révisions.",
+      "recette": "Une heure annoncée à 19 h puis corrigée à 20 h dans la même audition concorde avec l’entretien suivant donnant 20 h. Montrer la rectification et conserver les trois extraits sans créer de contradiction persistante.",
+      "operations": [
+        {
+          "id": "M14.1",
+          "consigne": "Crée une ligne par question précise et une colonne par entretien, dans l’ordre réel. Sépare les sujets qu’une même réponse combine."
+        },
+        {
+          "id": "M14.2",
+          "consigne": "Recopie la première formulation et ses variations avec les questions adjacentes. Garde les nuances de souvenir, les confusions et les corrections spontanées."
+        },
+        {
+          "id": "M14.3",
+          "consigne": "Repère apparition tardive, précision nouvelle, disparition, inversion, démenti et stabilité. Vérifie si le même point avait réellement été demandé."
+        },
+        {
+          "id": "M14.4",
+          "consigne": "Cherche une correction dans la suite de chaque entretien avant de retenir un écart. Vérifie l’original à l’endroit où la transcription semble fragile."
+        },
+        {
+          "id": "M14.5",
+          "consigne": "Teste les changements de référent, d’instant, de traduction ou de contexte. Documente l’exposition possible à des récits intermédiaires."
+        }
+      ],
+      "livrable": "Tableau chronologique des versions d’un même témoin, avec repères.",
+      "controle_humain": "Le témoin se contredit-il sur le même événement et au même instant ?"
+    },
+    {
+      "id": "M15",
+      "phase": 4,
+      "nom_phase": "Confronter les récits",
+      "question_phase": "Les deux versions peuvent-elles être vraies ensemble ?",
+      "titre": "Comparer plusieurs observateurs",
+      "page_guide": 14,
+      "role_principal": "R05",
+      "entrees": "Micro-événement, positions des observateurs, instants, durée d’observation, visibilité, auditions et familles G.",
+      "fonction": "Superposer sur un plan les positions et champs d’observation disponibles pour chaque tranche horaire. Comparer uniquement les zones et périodes communes. Identifier les récits dérivés et les changements d’état possibles. Signaler les conditions de perception inconnues.",
+      "sortie": "Tableau par événement, couches d’observation et points de convergence ou de désaccord.",
+      "recette": "Le premier témoin voit la porte fermée à 7 h 10 et le second ouverte à 7 h 25. Faute de couverture continue, proposer un changement d’état et laisser son heure ouverte.",
+      "operations": [
+        {
+          "id": "M15.1",
+          "consigne": "Choisis un micro-événement. Place chaque observateur à l’endroit et au moment qu’il décrit, avec l’angle, la durée et les obstacles possibles."
+        },
+        {
+          "id": "M15.2",
+          "consigne": "Sépare observation personnelle, information entendue, souvenir reconstruit et conclusion tirée après coup. Relie les transmissions connues."
+        },
+        {
+          "id": "M15.3",
+          "consigne": "Compare ce que chaque personne pouvait percevoir. Teste les changements d’état entre deux passages avant d’inférer une incohérence."
+        },
+        {
+          "id": "M15.4",
+          "consigne": "Cherche un élément extérieur dont la date et l’origine sont indépendantes. Vérifie qu’il concerne exactement le lieu, l’objet et la période examinés."
+        },
+        {
+          "id": "M15.5",
+          "consigne": "Conserve les convergences, les contradictions et les zones sans comparaison possible. Ne déduis pas la sincérité d’une attitude ou d’un style."
+        }
+      ],
+      "livrable": "Tableau par événement, personnes présentes, champs d’observation et sources.",
+      "controle_humain": "Quelle différence de point de vue expliquerait les deux récits ?"
+    },
+    {
+      "id": "M16",
+      "phase": 4,
+      "nom_phase": "Confronter les récits",
+      "question_phase": "Les deux versions peuvent-elles être vraies ensemble ?",
+      "titre": "Qualifier chaque écart",
+      "page_guide": 14,
+      "role_principal": "R05",
+      "entrees": "Deux assertions A, référents, intervalles, unités, polarité, formulation exacte et contexte.",
+      "fonction": "Aligner visuellement les énoncés et demander la confirmation des critères de comparabilité. Proposer une catégorie motivée, une explication concurrente et le test T qui permettrait de reclasser l’écart. Conserver la classification initiale et ses révisions.",
+      "sortie": "Fiche D avec extraits opposés, portée et statut de résolution.",
+      "recette": "Comparer « je n’ai pas vu la porte ouverte » à « elle était ouverte ». Refuser une contradiction stricte. Pour deux états opposés du même objet au même instant documenté, signaler une incompatibilité sans désigner qui se trompe.",
+      "operations": [
+        {
+          "id": "M16.1",
+          "consigne": "Aligne les deux extraits A et B. Vérifie même entité, même objet, même état, même instant, mêmes unités et sens des termes."
+        },
+        {
+          "id": "M16.2",
+          "consigne": "Classe en contradiction stricte, divergence, omission, ambiguïté, apparence résolue ou non comparable. Explique pourquoi les deux énoncés peuvent ou non coexister."
+        },
+        {
+          "id": "M16.3",
+          "consigne": "Pour une contradiction stricte, formule les deux propositions incompatibles et le périmètre exact. La contradiction ne désigne pas laquelle est fausse."
+        },
+        {
+          "id": "M16.4",
+          "consigne": "Teste erreur de compte rendu, variation d’horloge, approximation, méprise, information ultérieure et déformation intentionnelle sans présumer cette dernière."
+        },
+        {
+          "id": "M16.5",
+          "consigne": "Note l’impact sur chaque hypothèse, la meilleure explication concurrente et la pièce qui permettrait de reclasser l’écart. Conserve les écarts résolus."
+        }
+      ],
+      "livrable": "Fiche D reliée aux deux assertions et au test de résolution.",
+      "controle_humain": "Quel constat rendrait cette contradiction seulement apparente ?"
+    },
+    {
+      "id": "M17",
+      "phase": 5,
+      "nom_phase": "Reconstituer le temps",
+      "question_phase": "Quelles séquences restent possibles dans les marges admises ?",
+      "titre": "Retrouver l’origine d’une heure",
+      "page_guide": 15,
+      "role_principal": "R06",
+      "entrees": "Heures extraites, expressions relatives, dates de rédaction, auteurs, sources citées et événements concernés.",
+      "fonction": "Tracer la propagation d’une heure entre pièces. Comparer valeurs brutes, marges écrites et événement désigné à chaque reprise. Signaler les arrondis devenus exacts et les confusions entre départ et arrivée. Autoriser deux branches concurrentes sans calculer d’heure moyenne.",
+      "sortie": "Fiche de provenance de chaque heure avec première occurrence retrouvée, variantes et événements liés.",
+      "recette": "S001 situe un départ « vers 21 h 30 ». S002 le reprend comme arrivée précise. Conserver les deux formulations et interdire l’utilisation automatique de cette arrivée comme borne certaine.",
+      "operations": [
+        {
+          "id": "M17.1",
+          "consigne": "Remonte chaque heure pivot à sa première occurrence retrouvée. Inscris la citation exacte, le repère, le locuteur et l’événement réellement daté."
+        },
+        {
+          "id": "M17.2",
+          "consigne": "Sépare départ, arrivée, observation, enregistrement, appel, intervention, constat, rédaction et publication. Une heure peut avoir migré d’un événement à l’autre."
+        },
+        {
+          "id": "M17.3",
+          "consigne": "Qualifie l’heure de mesurée, lue, estimée, calculée, rapportée ou conventionnelle. Conserve « environ » et les expressions relatives dans leur langue."
+        },
+        {
+          "id": "M17.4",
+          "consigne": "Compare ses reprises successives et repère les arrondis devenus exacts ou les estimations attribuées au mauvais témoin."
+        },
+        {
+          "id": "M17.5",
+          "consigne": "Si deux horaires demeurent défendables, ouvre deux branches. Évite la moyenne arbitraire. Précise le document qui départagerait ces branches."
+        }
+      ],
+      "livrable": "Fiche d’origine pour chaque repère temporel déterminant.",
+      "controle_humain": "Quelle est la première source de cette heure apparemment précise ?"
+    },
+    {
+      "id": "M18",
+      "phase": 5,
+      "nom_phase": "Reconstituer le temps",
+      "question_phase": "Quelles séquences restent possibles dans les marges admises ?",
+      "titre": "Raccorder les horloges",
+      "page_guide": 15,
+      "role_principal": "R06",
+      "entrees": "Heures brutes, date, fuseaux historiques, horloges, périodes de calibration, décalages signés et marges.",
+      "fonction": "Conserver l’affichage d’origine et calculer la référence en ajoutant la correction. Proposer les deux instants lorsque l’heure locale est ambiguë. Traiter un décalage constant partagé comme une seule variable. Signaler une correction déjà appliquée dans l’export.",
+      "sortie": "Table de conversion avec bornes, source de calibration et versions des valeurs.",
+      "recette": "Appliquer un retard de 165 à 195 secondes à 21 h 04 min 30 s. Obtenir 21 h 07 min 15 s à 21 h 07 min 45 s. Sur la même horloge, deux lectures espacées de 60 secondes gardent cet écart.",
+      "operations": [
+        {
+          "id": "M18.1",
+          "consigne": "Choisis une origine de temps commune. Conserve date, fuseau historique, changements d’heure, passage à minuit et valeur brute pour chaque horloge."
+        },
+        {
+          "id": "M18.2",
+          "consigne": "Définis le décalage comme heure de référence moins heure affichée. Additionne-le à l’heure affichée. Vérifie le signe sur un événement commun connu."
+        },
+        {
+          "id": "M18.3",
+          "consigne": "Sépare précision de l’affichage, erreur de réglage, dérive, latence et arrondi. Vérifie si la correction est déjà intégrée dans l’export."
+        },
+        {
+          "id": "M18.4",
+          "consigne": "Utilise des points communs indépendants avant et après quand ils existent. Si le décalage évolue, garde plusieurs périodes de calibration."
+        },
+        {
+          "id": "M18.5",
+          "consigne": "Traite un décalage partagé comme un paramètre commun. Pour deux heures de la même horloge à décalage constant, il s’annule dans leur différence."
+        }
+      ],
+      "livrable": "Table brute et corrigée, bornes, hypothèses de synchronisation et contrôles.",
+      "controle_humain": "Mes corrections sont-elles indépendantes ou issues de la même horloge ?"
+    },
+    {
+      "id": "M19",
+      "phase": 5,
+      "nom_phase": "Reconstituer le temps",
+      "question_phase": "Quelles séquences restent possibles dans les marges admises ?",
+      "titre": "Construire la chronologie par contraintes",
+      "page_guide": 16,
+      "role_principal": "R06",
+      "entrees": "Événements, bornes éventuellement ouvertes, durées, simultanéités, antériorités et décalages partagés.",
+      "fonction": "Propager les contraintes sur l’ensemble de la chronologie. Rechercher un déroulement témoin ou afficher un ensemble de contraintes suffisant pour expliquer le conflit. Permettre de désactiver temporairement une contrainte et de comparer les conséquences sans modifier les sources.",
+      "sortie": "Frise calculée, séquence témoin ou conflit documenté et variantes testées.",
+      "recette": "Imposer trois événements successifs avec deux durées minimales de six minutes entre le premier et le dernier, espacés de dix minutes. Signaler un déficit de deux minutes. À douze minutes, fournir une séquence réalisable.",
+      "operations": [
+        {
+          "id": "M19.1",
+          "consigne": "Crée un événement E par action. Associe assertions, lieu, bornes, précision et relations « avant », « pendant », « après » ou « ordre inconnu »."
+        },
+        {
+          "id": "M19.2",
+          "consigne": "Distingue les durées des actions et les instants de passage. Inscris les bornes ouvertes lorsqu’une heure manque, sans inventer de milieu de fenêtre."
+        },
+        {
+          "id": "M19.3",
+          "consigne": "Construis la séquence minimale imposée par les pièces. Puis cherche plusieurs ordres compatibles pour les événements qui restent libres."
+        },
+        {
+          "id": "M19.4",
+          "consigne": "Propage les durées minimales de l’amont vers l’aval et les échéances de l’aval vers l’amont. Vérifie les contraintes sur l’ensemble de la séquence."
+        },
+        {
+          "id": "M19.5",
+          "consigne": "En cas de conflit, retire successivement les contraintes pour isoler un ensemble suffisant au conflit. Donne une séquence témoin si la solution existe."
+        }
+      ],
+      "livrable": "Frise par acteur, objets et horloges, avec périodes vides et conflits localisés.",
+      "controle_humain": "Mes fenêtres compatibles deux à deux admettent-elles un même déroulement ?"
+    },
+    {
+      "id": "M20",
+      "phase": 5,
+      "nom_phase": "Reconstituer le temps",
+      "question_phase": "Quelles séquences restent possibles dans les marges admises ?",
+      "titre": "Tester un trajet et son seuil de bascule",
+      "page_guide": 16,
+      "role_principal": "R06",
+      "entrees": "Départs, durées et arrivées bornés, unité commune, durée maximale éventuellement libre et dépendances.",
+      "fonction": "Calculer les fenêtres d’arrivée et de durée par intersection. Présenter un exemple compatible ou la marge manquante. Faire varier un paramètre pour trouver le seuil de bascule. En présence de dépendances, renvoyer au contrôle global de M19.",
+      "sortie": "Fiche de calcul versionnée avec hypothèses, bornes, seuils et horaires témoins.",
+      "recette": "Départ entre 21 h 02 et 21 h 04, durée de 6 à 9 minutes, arrivée entre 21 h 07 et 21 h 09. Obtenir 21 h 08 à 21 h 09. Une durée minimale de huit minutes donne une minute de déficit.",
+      "operations": [
+        {
+          "id": "M20.1",
+          "consigne": "Note départ [a,b], durée [u,v] et arrivée observée [c,d], dans la même unité. Indique les dépendances éventuelles et le caractère inclusif des bornes."
+        },
+        {
+          "id": "M20.2",
+          "consigne": "Sous hypothèse de bornes indépendantes, l’arrivée calculée est [a+u,b+v]. L’intersection va de max(a+u,c) à min(b+v,d)."
+        },
+        {
+          "id": "M20.3",
+          "consigne": "Si la première borne dépasse la seconde, chiffre l’écart. Si elles sont égales, vérifie que l’instant frontière est permis. Si v est libre, n’impose aucune fin fictive."
+        },
+        {
+          "id": "M20.4",
+          "consigne": "Les durées possibles sont dans [max(u,c−b),min(v,d−a)]. Vérifie au moins un couple départ–arrivée. Refais le calcul si attente ou détour sont documentés."
+        },
+        {
+          "id": "M20.5",
+          "consigne": "Fais varier la donnée fragile jusqu’au premier changement de résultat. Rapporte le seuil et ses unités, sans assimiler possibilité et réalisation."
+        }
+      ],
+      "livrable": "Calcul reproductible, exemple horaire, seuil critique et source de chaque borne.",
+      "controle_humain": "Quelle marge suffirait à rendre ce trajet possible ou impossible ?"
+    },
+    {
+      "id": "M21",
+      "phase": 6,
+      "nom_phase": "Reconstituer les lieux",
+      "question_phase": "Qu’aurait-on pu percevoir dans les conditions de l’époque ?",
+      "titre": "Refaire les états successifs d’une scène",
+      "page_guide": 17,
+      "role_principal": "R07",
+      "entrees": "Plans datés, niveaux, échelles, objets, observations avant et après les interventions et supports photographiques.",
+      "fonction": "Superposer des états de scène datés et distinguer les cotes mesurées des valeurs supposées. Afficher côte à côte deux périodes, relever les différences et encadrer chaque transition par ses observations extrêmes. Laisser les zones sans couverture explicitement inconnues.",
+      "sortie": "Plans versionnés et historique de chaque objet avec bornes de changement.",
+      "recette": "Un objet est visible sur une table à 8 h et au sol à 9 h. Une vue de 8 h 30 masque la table. Le changement reste borné entre 8 h et 9 h.",
+      "operations": [
+        {
+          "id": "M21.1",
+          "consigne": "Définis les zones, niveaux et accès sur un plan daté. Distingue dimensions mesurées, estimées et inconnues. Indique l’orientation et l’échelle."
+        },
+        {
+          "id": "M21.2",
+          "consigne": "Établis un état par période pertinente, avant l’alerte, au premier constat, après les interventions et lors des photographies."
+        },
+        {
+          "id": "M21.3",
+          "consigne": "Pour chaque objet, note dernier état attesté, premier état différent, intervalle du changement et personnes documentées sur place."
+        },
+        {
+          "id": "M21.4",
+          "consigne": "Intègre les interventions ordinaires, secours, déplacements, rangement et manipulation des supports. Ne restaure pas l’état initial par simple inversion."
+        },
+        {
+          "id": "M21.5",
+          "consigne": "Compare les versions possibles en laissant les zones non couvertes indéterminées. Relie chaque modification au cliché ou au témoignage qui la contraint."
+        }
+      ],
+      "livrable": "Plans successifs et tableau objet × période avec états et incertitudes.",
+      "controle_humain": "Ce que montre la photo existait-il déjà à l’instant étudié ?"
+    },
+    {
+      "id": "M22",
+      "phase": 6,
+      "nom_phase": "Reconstituer les lieux",
+      "question_phase": "Qu’aurait-on pu percevoir dans les conditions de l’époque ?",
+      "titre": "Rejouer les déplacements",
+      "page_guide": 17,
+      "role_principal": "R07",
+      "entrees": "Plan par niveau, passages ouverts à chaque période, distances, durées de déplacement, arrêts et tâches.",
+      "fonction": "Construire un graphe temporel des lieux. Calculer les parcours compatibles avec les accès et les horaires. Distinguer points obligés et facultatifs, actions parallèles et successives. Rejouer un itinéraire retenu puis une variante rejetée, avec explication de la contrainte violée.",
+      "sortie": "Itinéraires versionnés et décomposition du temps par segment.",
+      "recette": "Deux parcours prennent quatre et sept minutes. Ajouter deux minutes d’arrêt à chacun dans une fenêtre de six minutes. Seul le premier reste compatible. Aucun itinéraire réalisé ne doit en être déduit.",
+      "operations": [
+        {
+          "id": "M22.1",
+          "consigne": "Transforme le plan en lieux reliés par des passages. Note, pour chaque période, distances, accès attestés et obstacles, avec leur source."
+        },
+        {
+          "id": "M22.2",
+          "consigne": "Trace les parcours documentés par personne, puis les segments seulement possibles. Distingue visite d’une pièce, regard depuis le seuil et examen complet."
+        },
+        {
+          "id": "M22.3",
+          "consigne": "Additionne temps de déplacement, arrêts et tâches. Sépare les actions parallèles des tâches nécessairement successives pour une même personne."
+        },
+        {
+          "id": "M22.4",
+          "consigne": "Teste trajet court, variante plus longue et interruptions plausibles. Vérifie leur compatibilité avec les repères indépendants avant et après."
+        },
+        {
+          "id": "M22.5",
+          "consigne": "Cherche quels lieux devaient être traversés et lesquels pouvaient rester hors champ. Fournis une variante qui échoue et la contrainte responsable."
+        }
+      ],
+      "livrable": "Parcours par niveau, durée et points obligés ou facultatifs.",
+      "controle_humain": "Quel segment du trajet est réellement imposé par une pièce ?"
+    },
+    {
+      "id": "M23",
+      "phase": 6,
+      "nom_phase": "Reconstituer les lieux",
+      "question_phase": "Qu’aurait-on pu percevoir dans les conditions de l’époque ?",
+      "titre": "Tester la visibilité en 2D et en 3D",
+      "page_guide": 18,
+      "role_principal": "R07",
+      "entrees": "Plan coté, position des yeux ou caméra, cible, baies, obstacles, lumière et incertitudes.",
+      "fonction": "Afficher une coupe 2D et une scène 3D partageant les mêmes paramètres. Calculer les intersections entre segments de visée et obstacles. Permettre une comparaison à caméra fixe et une variation des cotes. Distinguer dégagement géométrique, perception et identification.",
+      "sortie": "Scène reproductible, vues comparées et paramètres des essais avec leur origine.",
+      "recette": "Placer les yeux et la cible à 1,60 m sur un sol horizontal. Un écran opaque intermédiaire de 1,80 m bloque leur segment de visée. Abaissé à 1,40 m, il le libère sans établir la reconnaissance.",
+      "operations": [
+        {
+          "id": "M23.1",
+          "consigne": "Commence par une coupe cotée. Définis position des yeux ou de la caméra, orientation, cible, hauteur, ouverture, obstacles et incertitude sur chaque cote."
+        },
+        {
+          "id": "M23.2",
+          "consigne": "Teste d’abord la ligne de vue purement géométrique, puis la part de cible visible. Si tu la quantifies, décris surface, échantillonnage et dénominateur."
+        },
+        {
+          "id": "M23.3",
+          "consigne": "Compare les heures pertinentes avec éclairage naturel et artificiel, état des portes, contraste et durée d’exposition. Sépare occultation et éclairement."
+        },
+        {
+          "id": "M23.4",
+          "consigne": "Fais varier de manière documentée position, angle, obstacles et luminaires. Garde des vues comparables, même caméra, même exposition et légende des hypothèses."
+        },
+        {
+          "id": "M23.5",
+          "consigne": "Sans mesures suffisantes, fournis des résultats relatifs ou un plan d’essai. Distingue voir une zone, remarquer un objet, l’identifier et s’en souvenir."
+        }
+      ],
+      "livrable": "Vues ou schémas référencés, paramètres, sensibilité et limite de perception.",
+      "controle_humain": "Quelle petite variation de posture ou de lumière change le résultat ?"
+    },
+    {
+      "id": "M24",
+      "phase": 6,
+      "nom_phase": "Reconstituer les lieux",
+      "question_phase": "Qu’aurait-on pu percevoir dans les conditions de l’époque ?",
+      "titre": "Contrôler son, météo et environnement",
+      "page_guide": 18,
+      "role_principal": "R07",
+      "entrees": "Déclaration de perception, positions possibles, durée, ouvertures, environnement historique, stations de mesure et relevés disponibles.",
+      "fonction": "Synchroniser les observations environnementales avec les fenêtres étudiées. Comparer plusieurs états des lieux et afficher les distances temporelles ou spatiales des relevés. Séparer transmission, perception, reconnaissance et localisation. Marquer les essais acoustiques impossibles à quantifier avec les données reçues.",
+      "sortie": "Grille de perception et protocole des mesures manquantes.",
+      "recette": "Comparer une fenêtre ouverte et fermée sans mesure d’atténuation ni bruit de fond. Afficher les deux possibilités, aucun niveau sonore chiffré et aucune exclusion fondée sur le silence d’un témoin.",
+      "operations": [
+        {
+          "id": "M24.1",
+          "consigne": "Identifie la perception affirmée, la position supposée de la source et du récepteur, la durée et les autres activités au même moment."
+        },
+        {
+          "id": "M24.2",
+          "consigne": "Reconstitue les conditions documentées de l’époque, ouvertures, cloisons, bruits de fond, trafic, relief ou météo. Note l’écart avec les conditions actuelles."
+        },
+        {
+          "id": "M24.3",
+          "consigne": "Distingue possibilité de transmission, audibilité, reconnaissance, localisation et datation. Recherche une autre origine compatible du son ou du signal."
+        },
+        {
+          "id": "M24.4",
+          "consigne": "Compare des conditions favorables et défavorables. Évite toute valeur de bruit ou distance non étayée. Signale les mesures qu’un spécialiste devrait obtenir."
+        },
+        {
+          "id": "M24.5",
+          "consigne": "Vérifie si les témoins pouvaient réellement détecter le phénomène et s’ils ont été interrogés sur ce point. Qualifie explicitement les non-détections."
+        }
+      ],
+      "livrable": "Grille de perception et paramètres à mesurer pour une restitution physique.",
+      "controle_humain": "Un autre observateur avait-il les mêmes chances de percevoir le signal ?"
+    },
+    {
+      "id": "M25",
+      "phase": 7,
+      "nom_phase": "Lire les traces documentaires",
+      "question_phase": "Quelle partie des faits le support pouvait-il enregistrer ?",
+      "titre": "Ordonner les photographies",
+      "page_guide": 19,
+      "role_principal": "R08",
+      "entrees": "Vues photographiques, numéros de pellicule, fichiers, cotes, repères fixes, ordre déclaré et transformations connues.",
+      "fonction": "Afficher les séries en planches et relier les recadrages aux vues parentes. Construire un ordre partiel à partir des antériorités justifiées. Détecter les cycles et montrer les vues sans ordre relatif établi. Permettre la comparaison annotée d’un même objet entre deux vues.",
+      "sortie": "Registre photographique et graphe d’ordre documenté avec lacunes.",
+      "recette": "Deux séries comportent chacune deux vues ordonnées. Sans raccord entre elles, conserver deux chaînes indépendantes. Ajouter un recadrage de la première vue ne crée aucun instant supplémentaire.",
+      "operations": [
+        {
+          "id": "M25.1",
+          "consigne": "Attribue une ligne à chaque vue. Relève album, auteur, pellicule ou fichier, numéro de vue, cote, date déclarée, lieu et support effectivement consulté."
+        },
+        {
+          "id": "M25.2",
+          "consigne": "Sépare ordre de prise de vue, numérotation d’archive, ordre de développement, numérisation et publication. Recherche planches-contacts et registre d’origine."
+        },
+        {
+          "id": "M25.3",
+          "consigne": "Repère les doublons, recadrages, inversions et changements de perspective. Parle de zone non visible si le cadrage ne couvre pas l’objet."
+        },
+        {
+          "id": "M25.4",
+          "consigne": "Choisis des repères communs fixes, puis suis les objets mobiles. Encadre chaque changement par le dernier état antérieur et le premier état postérieur documentés."
+        },
+        {
+          "id": "M25.5",
+          "consigne": "Construis plusieurs ordres partiels si des séries ne sont pas raccordées. Identifie la vue intermédiaire ou le registre qui résoudrait l’ordre."
+        }
+      ],
+      "livrable": "Registre des vues, ordre démontré, changements possibles et photographies manquantes.",
+      "controle_humain": "Quelle preuve place réellement cette image avant l’autre ?"
+    },
+    {
+      "id": "M26",
+      "phase": 7,
+      "nom_phase": "Lire les traces documentaires",
+      "question_phase": "Quelle partie des faits le support pouvait-il enregistrer ?",
+      "titre": "Examiner vidéos et enregistrements",
+      "page_guide": 19,
+      "role_principal": "R08",
+      "entrees": "Enregistrements audio ou vidéo, pistes, compteurs, horodatages, transformations, transcriptions et événements communs.",
+      "fonction": "Afficher une ligne de temps par flux, avec plages absentes et repères de synchronisation. Comparer original et dérivé, conserver les réglages et permettre une première écoute sans transcription suggérée. Relever les décalages résiduels sur plusieurs repères avant de valider un alignement.",
+      "sortie": "Séquences annotées, paramètres de synchronisation et lectures concurrentes.",
+      "recette": "Deux événements apparaissent à 10 et 70 secondes sur A, à 13 et 75 secondes sur B. La correction constante de trois secondes laisse deux secondes de résidu au second repère. Signaler le désaccord.",
+      "operations": [
+        {
+          "id": "M26.1",
+          "consigne": "Note le support natif disponible, la durée, la piste, la fréquence d’images si connue, les copies successives et les traitements déclarés."
+        },
+        {
+          "id": "M26.2",
+          "consigne": "Distingue horodatage incrusté, compteur du lecteur, heure du fichier et heure réelle. Vérifie continuité, coupures, accélérations et étendue du champ."
+        },
+        {
+          "id": "M26.3",
+          "consigne": "Transcris les passages utiles avec repères, incertitudes et locuteurs non identifiés. Si possible, fais une écoute sans transcription suggérée avant comparaison."
+        },
+        {
+          "id": "M26.4",
+          "consigne": "Garde l’original à côté de tout extrait traité. Note outil, réglages et transformations. Écarte les détails introduits par une reconstruction générative."
+        },
+        {
+          "id": "M26.5",
+          "consigne": "Cherche les repères communs à plusieurs supports. Contrôle le décalage sur d’autres points avant de déclarer les flux alignés."
+        }
+      ],
+      "livrable": "Liste de séquences horodatées, lacunes, transformations et lectures concurrentes.",
+      "controle_humain": "Qu’entend ou voit un second lecteur sans connaître ma proposition ?"
+    },
+    {
+      "id": "M27",
+      "phase": 7,
+      "nom_phase": "Lire les traces documentaires",
+      "question_phase": "Quelle partie des faits le support pouvait-il enregistrer ?",
+      "titre": "Interpréter une trace numérique",
+      "page_guide": 20,
+      "role_principal": "R08",
+      "entrees": "Événement brut S001, champ horodaté, documentation du système à la date des faits, appareil et compte pseudonymisés.",
+      "fonction": "Afficher côte à côte le journal brut et les interprétations proposées. Relier séparément l’action technique, le terminal, le compte et l’éventuel utilisateur. Exiger une référence pour chaque rapprochement accepté.",
+      "sortie": "Fiche E001 avec horloge, mécanismes automatiques possibles et liens d’attribution qualifiés.",
+      "recette": "Importer une synchronisation automatique à 03 h 10 sur un appareil partagé. Un événement technique apparaît. Aucun utilisateur n’est marqué présent ou actif à cette heure.",
+      "operations": [
+        {
+          "id": "M27.1",
+          "consigne": "Décris le système et le champ précis d’où provient la trace. Vérifie la signification technique de l’événement à la date des faits à partir d’une source appropriée."
+        },
+        {
+          "id": "M27.2",
+          "consigne": "Sépare génération, envoi, réception, synchronisation, consultation et sauvegarde. Conserve les temps bruts, la version de l’export et l’horloge concernée."
+        },
+        {
+          "id": "M27.3",
+          "consigne": "Distingue compte, appareil, point d’accès, utilisateur et action humaine. Examine appareil partagé, automatisme, synchronisation différée ou donnée dupliquée."
+        },
+        {
+          "id": "M27.4",
+          "consigne": "Pour une localisation, garde la zone et l’incertitude effectivement documentées. Ne place pas un individu en un point précis sur la seule base d’un accès réseau."
+        },
+        {
+          "id": "M27.5",
+          "consigne": "Demande quelle trace indépendante relierait l’activité à une personne au moment pertinent. N’utilise que les données accessibles dans le périmètre autorisé."
+        }
+      ],
+      "livrable": "Chaîne système → événement technique → interprétation humaine et limites.",
+      "controle_humain": "L’événement exigeait-il une action humaine à cet instant ?"
+    },
+    {
+      "id": "M28",
+      "phase": 7,
+      "nom_phase": "Lire les traces documentaires",
+      "question_phase": "Quelle partie des faits le support pouvait-il enregistrer ?",
+      "titre": "Tester la valeur d’une absence",
+      "page_guide": 20,
+      "role_principal": "R08",
+      "entrees": "Trace recherchée, période, zone, hypothèses H01 et H02, documents de fonctionnement, recherches et résultats.",
+      "fonction": "Superposer les plages observées à la période visée. Évaluer séparément production, conservation, couverture, détection et compte rendu. Une lacune décisive bloque la conversion d’une absence en réfutation.",
+      "sortie": "Fiche de non-détection avec plages couvertes, lacunes et test T01 proposé.",
+      "recette": "Une caméra s’interrompt de 20 h 04 à 20 h 11. Pour un passage supposé à 20 h 08, afficher « hors couverture » et conserver les deux hypothèses ouvertes.",
+      "operations": [
+        {
+          "id": "M28.1",
+          "consigne": "Définis la trace attendue sous chaque hypothèse et le mécanisme précis qui devrait la produire. Décris les circonstances où elle ne se formerait pas."
+        },
+        {
+          "id": "M28.2",
+          "consigne": "Vérifie qu’elle aurait pu persister jusqu’à la recherche, malgré le délai, les manipulations et les limites de conservation connues."
+        },
+        {
+          "id": "M28.3",
+          "consigne": "Contrôle la zone, la période et le support effectivement couverts, l’état de fonctionnement et la détection possible par la méthode employée."
+        },
+        {
+          "id": "M28.4",
+          "consigne": "Distingue résultat négatif explicite, résultat non concluant, absence de recherche connue, document absent et publication partielle."
+        },
+        {
+          "id": "M28.5",
+          "consigne": "Indique si l’absence serait différente entre les hypothèses. Si un maillon essentiel manque, ne l’utilise pas comme motif d’exclusion et propose le contrôle manquant."
+        }
+      ],
+      "livrable": "Fiche de non-détection avec production, conservation, couverture, détection et compte rendu.",
+      "controle_humain": "L’absence concerne-t-elle la trace, sa recherche ou son compte rendu ?"
+    },
+    {
+      "id": "M29",
+      "phase": 8,
+      "nom_phase": "Examiner les écrits",
+      "question_phase": "Que révèle le texte indépendamment de l’identité de son auteur ?",
+      "titre": "Décomposer un message",
+      "page_guide": 21,
+      "role_principal": "R09",
+      "entrees": "Image ou texte de S001, transcription, traduction éventuelle et intervalles possibles de rédaction.",
+      "fonction": "Aligner les segments sur les passages d’origine. Permettre de corriger les limites, coder les fonctions du texte, contrôler les montants et recalculer les échéances relatives selon plusieurs dates de rédaction.",
+      "sortie": "Grille persistante des segments, variantes temporelles, calculs et assertions A associées.",
+      "recette": "Pour « demain à midi », saisir une rédaction possible le 2 ou le 3 juin. Afficher les deux échéances du 3 et du 4 juin à midi, sans privilégier l’une.",
+      "operations": [
+        {
+          "id": "M29.1",
+          "consigne": "Vérifie le support, les pages, les faces, l’ordre, la langue, les passages illisibles et les versions concurrentes. Conserve fautes et ponctuation."
+        },
+        {
+          "id": "M29.2",
+          "consigne": "Distingue texte original, transcription normalisée et traduction. Décris les règles de normalisation et garde les variantes qui changent l’interprétation."
+        },
+        {
+          "id": "M29.3",
+          "consigne": "Découpe en unités de sens. Relève demandes, promesses, délais, affirmations vérifiables, changements de destinataire et références ambiguës."
+        },
+        {
+          "id": "M29.4",
+          "consigne": "Teste les quantités, dates, sommes, conditions et échéances. Pour les termes relatifs comme « demain », fais varier le moment de rédaction."
+        },
+        {
+          "id": "M29.5",
+          "consigne": "Compare le message aux faits connus à différentes dates. Distingue effet du message, intention supposée et conséquence observée."
+        }
+      ],
+      "livrable": "Tableau segment × fonction × vérification avec variantes de lecture.",
+      "controle_humain": "Quel détail peut être vérifié indépendamment du style ?"
+    },
+    {
+      "id": "M30",
+      "phase": 8,
+      "nom_phase": "Examiner les écrits",
+      "question_phase": "Que révèle le texte indépendamment de l’identité de son auteur ?",
+      "titre": "Refaire l’histoire matérielle d’un écrit",
+      "page_guide": 21,
+      "role_principal": "R09",
+      "entrees": "Versions du message, brouillons, supports, instruments, cotes, dates et observations concernant leur disponibilité.",
+      "fonction": "Construire un graphe des étapes de production où chaque nœud porte un rôle, un intervalle et ses sources. Tester les précédences. Autoriser des rédacteurs, copistes et porteurs distincts ou inconnus.",
+      "sortie": "Graphe versionné avec contraintes matérielles, branches réalisables et conflits datés.",
+      "recette": "Un détail devient disponible le 12 juin via le seul canal retenu dans H01. Signaler le conflit avec une rédaction datée du 10 juin sous cette condition. Conserver H02 qui suppose un autre canal.",
+      "operations": [
+        {
+          "id": "M30.1",
+          "consigne": "Distingue conception, rédaction, correction, copie, transmission, dépôt et découverte. Donne des bornes propres à chacune de ces opérations."
+        },
+        {
+          "id": "M30.2",
+          "consigne": "Recense support, instrument, brouillons, pages manquantes et corrections documentés. Note les examens réellement réalisés et leurs limites."
+        },
+        {
+          "id": "M30.3",
+          "consigne": "Cherche quand chaque information utilisée était disponible. Sépare connaissance personnelle, source accessible, coïncidence et acquisition ultérieure."
+        },
+        {
+          "id": "M30.4",
+          "consigne": "Compare rédaction sur place ou ailleurs, antérieure ou postérieure à un événement, et dissociation entre contenu, scripteur et porteur."
+        },
+        {
+          "id": "M30.5",
+          "consigne": "Regroupe les observations dépendant du même matériel. Demande à un spécialiste les conclusions possibles sur l’écriture ou le support si les pièces le permettent."
+        }
+      ],
+      "livrable": "Arbre des étapes de production et contraintes matérielles par branche.",
+      "controle_humain": "Suis-je en train de confondre accès au matériel et rédaction ?"
+    },
+    {
+      "id": "M31",
+      "phase": 8,
+      "nom_phase": "Examiner les écrits",
+      "question_phase": "Que révèle le texte indépendamment de l’identité de son auteur ?",
+      "titre": "Comparer à des textes de référence",
+      "page_guide": 22,
+      "role_principal": "R09",
+      "entrees": "Textes cibles, corpus datés et dédoublonnés, témoins de comparaison, règles de normalisation et longueurs des suites de mots.",
+      "fonction": "Figer la configuration de recherche, calculer les occurrences exactes et normalisées, afficher les contextes et les dénominateurs. Permettre la reproduction sur la même version du corpus puis la comparaison des résultats.",
+      "sortie": "Rapport de correspondances avec volumes, comparaisons essayées et paramètres.",
+      "recette": "Rechercher « au vieux port » dans « Au vieux port au vieux port ». Obtenir une occurrence sensible à la casse et deux après passage en minuscules, sur quatre fenêtres de trois mots. Aucune attribution automatique.",
+      "operations": [
+        {
+          "id": "M31.1",
+          "consigne": "Définis avant recherche le passage, les variantes, les séquences de mots et les règles de découpage. Date la décision et signale les recherches exploratoires."
+        },
+        {
+          "id": "M31.2",
+          "consigne": "Construis un corpus antérieur, comparable en langue, époque, genre et longueur. Sépare écrits d’origine vérifiée, textes révisés et attributions incertaines."
+        },
+        {
+          "id": "M31.3",
+          "consigne": "Prévois un contrôle positif de la méthode et un ensemble de comparaison extérieur. Évite les copies qui gonfleraient la fréquence apparente."
+        },
+        {
+          "id": "M31.4",
+          "consigne": "Rapporte occurrences, nombre de textes, volume, dénominateur et nombre de comparaisons. Si le corpus est trop petit, garde un résultat descriptif."
+        },
+        {
+          "id": "M31.5",
+          "consigne": "Répète avec et sans normalisation et retire les formules courantes. Une correspondance ou une absence de correspondance isolée ne tranche pas l’auteur."
+        }
+      ],
+      "livrable": "Relevé reproductible des correspondances et limites du corpus.",
+      "controle_humain": "Combien de possibilités ai-je examinées pour trouver cette ressemblance ?"
+    },
+    {
+      "id": "M32",
+      "phase": 8,
+      "nom_phase": "Examiner les écrits",
+      "question_phase": "Que révèle le texte indépendamment de l’identité de son auteur ?",
+      "titre": "Tester un emprunt possible",
+      "page_guide": 22,
+      "role_principal": "R09",
+      "entrees": "Passage cible, correspondances candidates, éditions datées, territoires de diffusion, fuseaux et sources d’accès antérieur.",
+      "fonction": "Aligner les formulations et afficher les divergences. Comparer les dates de disponibilité à la rédaction supposée. Distinguer une source antérieure possible, une exposition attestée et une simple proximité de thème.",
+      "sortie": "Fiche de rapprochement avec chronologie de diffusion, origine commune éventuelle et limites.",
+      "recette": "Face à un écrit daté du 5 mai, signaler qu’une édition publiée le 8 mai ne suffit pas à expliquer l’emprunt antérieur. Garder ouverte la recherche d’une édition précédente et laisser l’auteur indéterminé.",
+      "operations": [
+        {
+          "id": "M32.1",
+          "consigne": "Recense les rapprochements proposés avec d’autres écrits, médias ou expressions. Vérifie le texte exact dans la version et la langue pertinentes."
+        },
+        {
+          "id": "M32.2",
+          "consigne": "Distingue identité de mots, proximité de formulation, ressemblance narrative et simple thème commun. Conserve les différences autant que les ressemblances."
+        },
+        {
+          "id": "M32.3",
+          "consigne": "Vérifie la disponibilité antérieure, le lieu, l’édition, le canal et le fuseau. Distingue diffusion possible, accès et exposition personnellement attestée."
+        },
+        {
+          "id": "M32.4",
+          "consigne": "Cherche une source commune plus ancienne, un usage banal et des contre-exemples hors du corpus initial. Contrôle les attributions répétées sans source."
+        },
+        {
+          "id": "M32.5",
+          "consigne": "Dis quel document renforcerait ou affaiblirait réellement l’emprunt. Garde distinctes l’origine d’une formule et l’identité de la personne qui l’emploie."
+        }
+      ],
+      "livrable": "Fiche de rapprochement, chronologie de diffusion et explications concurrentes.",
+      "controle_humain": "Si le passage est emprunté, quelles questions demeurent entières ?"
+    },
+    {
+      "id": "M33",
+      "phase": 9,
+      "nom_phase": "Réexaminer les indices matériels",
+      "question_phase": "Que permet d’affirmer l’examen de cette portion précise ?",
+      "titre": "Raccorder les scellés aux rapports",
+      "page_guide": 23,
+      "role_principal": "R10",
+      "entrees": "Inventaires, cotes par organisme, photographies, zones de prélèvement, fractions, transferts et versions des rapports.",
+      "fonction": "Naviguer de l’objet à la fraction testée puis au rapport. Gérer les correspondances multiples ou contestées. Marquer les ruptures documentaires et empêcher la propagation d’un résultat à une autre fraction sans justification.",
+      "sortie": "Table de concordance et historique des transferts par objet, zone et fraction.",
+      "recette": "Créer deux prélèvements sur les faces interne et externe d’un même objet. Relier le résultat négatif à la seule face interne. La face externe reste sans résultat documenté.",
+      "operations": [
+        {
+          "id": "M33.1",
+          "consigne": "Relie objet, zone, face, prélèvement, fraction, conditionnement, laboratoire et rapport. Conserve les cotes de chaque organisme dans des colonnes distinctes."
+        },
+        {
+          "id": "M33.2",
+          "consigne": "Pour chaque transfert documenté, relève date, intervenant, état déclaré, lieu et support de la mention. Signale les lacunes sans inventer leur cause."
+        },
+        {
+          "id": "M33.3",
+          "consigne": "Vérifie si la référence concerne l’objet entier ou une partie déjà prélevée. Recherche plans, photographies, inventaires et tableaux de correspondance."
+        },
+        {
+          "id": "M33.4",
+          "consigne": "Repère les examens successifs, prélèvements consommés, réserves connues et corrections de rapport. Distingue demande, exécution et résultat signé."
+        },
+        {
+          "id": "M33.5",
+          "consigne": "Si deux références restent ambiguës, maintiens les deux affectations possibles. Suspends toute conclusion qui exige leur équivalence."
+        }
+      ],
+      "livrable": "Table de concordance des cotes et chaîne documentaire de chaque prélèvement.",
+      "controle_humain": "Le rapport porte-t-il sur la zone qui motive ma question ?"
+    },
+    {
+      "id": "M34",
+      "phase": 9,
+      "nom_phase": "Réexaminer les indices matériels",
+      "question_phase": "Que permet d’affirmer l’examen de cette portion précise ?",
+      "titre": "Séparer origine biologique et activité",
+      "page_guide": 23,
+      "role_principal": "R10",
+      "entrees": "Rapport spécialisé, échantillon de référence, conclusions exactes, personnes codées, limitations et compléments.",
+      "fonction": "Présenter quatre champs distincts pour contribution possible, mode de transfert, période et activité. Restreindre les conclusions au texte de l’expertise. Relier les scénarios de dépôt aux observations nécessaires pour les comparer.",
+      "sortie": "Tableau des propositions biologiques et des questions encore ouvertes pour le spécialiste.",
+      "recette": "Importer un rapport indiquant uniquement une contribution possible à un mélange. Afficher cette conclusion au niveau de l’échantillon. L’activité, la date de dépôt et l’attribution de l’acte restent indéterminées.",
+      "operations": [
+        {
+          "id": "M34.1",
+          "consigne": "Recopie la conclusion du rapport dans son périmètre, avec échantillon, date, méthode rapportée, personnes comparées, réserves et éventuel complément."
+        },
+        {
+          "id": "M34.2",
+          "consigne": "Distingue présence d’un profil, contribution possible d’un donneur, nature du matériau, mode de dépôt, période et activité en cause."
+        },
+        {
+          "id": "M34.3",
+          "consigne": "Relève les limites décrites sur les mélanges, la qualité, les contrôles et les comparaisons. Ne produis pas une expertise génétique à partir d’un résumé."
+        },
+        {
+          "id": "M34.4",
+          "consigne": "Teste dépôt pertinent, contact ordinaire antérieur, transfert indirect et manipulation ultérieure comme scénarios à documenter. Recherche ce qui les différencierait."
+        },
+        {
+          "id": "M34.5",
+          "consigne": "Limite toute exclusion à la comparaison réellement effectuée. Reprends les chiffres d’expertise avec les propositions d’origine, sans les convertir en culpabilité."
+        }
+      ],
+      "livrable": "Tableau origine × activité × période, hypothèses de transfert et question d’expert.",
+      "controle_humain": "Une identification du donneur résoudrait-elle réellement l’acte à expliquer ?"
+    },
+    {
+      "id": "M35",
+      "phase": 9,
+      "nom_phase": "Réexaminer les indices matériels",
+      "question_phase": "Que permet d’affirmer l’examen de cette portion précise ?",
+      "titre": "Confronter fibres, objets et marques",
+      "page_guide": 24,
+      "role_principal": "R10",
+      "entrees": "Descriptifs de traces, zones témoins, objets comparés, manipulations connues et rapports d’examen.",
+      "fonction": "Afficher le niveau de comparaison documenté et relier les traces aux contacts susceptibles de les expliquer. Simuler le retrait d’une correspondance contestée et afficher les conclusions dépendantes.",
+      "sortie": "Fiche matière, groupe de transfert potentiel, pièces décisives et contrôle manquant.",
+      "recette": "Trois fibres du même emballage font l’objet d’une seule observation G01. Les conserver individuellement dans l’inventaire et ensemble dans la comparaison. Une ressemblance visuelle seule ne produit aucune identification du vêtement.",
+      "operations": [
+        {
+          "id": "M35.1",
+          "consigne": "Relève la description exacte de la trace, le point de collecte, la comparaison effectuée et la nature de la conclusion signée."
+        },
+        {
+          "id": "M35.2",
+          "consigne": "Distingue ressemblance visuelle, compatibilité de classe, comparaison instrumentale et attribution explicitement formulée. Vérifie les corrections ultérieures."
+        },
+        {
+          "id": "M35.3",
+          "consigne": "Cartographie les contacts ordinaires et les changements d’état avant et après le fait. Inclus collecte, emballage et transport s’ils sont documentés."
+        },
+        {
+          "id": "M35.4",
+          "consigne": "Examine les autres sources possibles du matériau et les zones témoins. Regroupe les traces dont un même transfert pourrait expliquer la présence."
+        },
+        {
+          "id": "M35.5",
+          "consigne": "Retire la correspondance la plus médiatisée si le rapport manque. Dis quelles branches en dépendent et quelle annexe serait nécessaire."
+        }
+      ],
+      "livrable": "Fiche par trace avec portée de la comparaison, transferts et contrôle manquant.",
+      "controle_humain": "Quel autre contact pourrait produire cette même observation ?"
+    },
+    {
+      "id": "M36",
+      "phase": 9,
+      "nom_phase": "Réexaminer les indices matériels",
+      "question_phase": "Que permet d’affirmer l’examen de cette portion précise ?",
+      "titre": "Respecter la portée médico-légale",
+      "page_guide": 24,
+      "role_principal": "R10",
+      "entrees": "Avis médico-légaux et versions, passages cités, intervalles proposés, dernière observation directe et heures administratives.",
+      "fonction": "Superposer une piste chronologique par avis. Distinguer constat, interprétation et hypothèse. Calculer les ordres compatibles avec les seules contraintes documentées et signaler les paramètres qu’un spécialiste doit clarifier.",
+      "sortie": "Chronologies parallèles avec intervalles, conditions et désaccords sourcés.",
+      "recette": "Saisir une découverte à 06 h 20 et une déclaration administrative à 07 h 15 sans estimation clinique. Aucune heure de décès ponctuelle n’est créée. Le système conserve les deux repères avec leur nature exacte.",
+      "operations": [
+        {
+          "id": "M36.1",
+          "consigne": "Sépare constat, description lésionnelle, interprétation, mécanisme proposé, cause retenue et réserves. Cite le rapport et ses versions."
+        },
+        {
+          "id": "M36.2",
+          "consigne": "Distingue dernier signe de vie, événement supposé, découverte, constat officiel et heure administrative. N’utilise l’une comme borne de l’autre que si justifié."
+        },
+        {
+          "id": "M36.3",
+          "consigne": "Pour un délai proposé, relève conditions, méthode, population de référence et incertitudes mentionnées. Laisse la borne ouverte si elles manquent."
+        },
+        {
+          "id": "M36.4",
+          "consigne": "Teste séparément les ordres d’événements soutenus ou laissés ouverts par les avis spécialisés. Repère les incompatibilités internes et entre avis."
+        },
+        {
+          "id": "M36.5",
+          "consigne": "Prépare des questions neutres sur les contraintes discriminantes et les données manquantes. Réserve diagnostic, datation clinique et nouvel examen au spécialiste."
+        }
+      ],
+      "livrable": "Chronologie médicale documentée et ordres possibles sous chaque avis.",
+      "controle_humain": "Est-ce une conclusion du médecin ou mon interprétation de son rapport ?"
+    },
+    {
+      "id": "M37",
+      "phase": 10,
+      "nom_phase": "Explorer les hypothèses",
+      "question_phase": "Qu’est-ce qui distinguerait réellement deux explications ?",
+      "titre": "Construire des branches concurrentes",
+      "page_guide": 25,
+      "role_principal": "R11",
+      "entrees": "Question commune, actes distincts, variantes d’ordre, rôles, paramètres ouverts et contraintes déjà étayées.",
+      "fonction": "Permettre de créer, scinder ou rapprocher les branches selon leurs prédictions. Visualiser exclusions mutuelles, coexistences et recouvrements. Demander un critère de distinction avant de présenter deux variantes comme concurrentes.",
+      "sortie": "Arbre H versionné, arguments, prérequis, branches résiduelles et décisions de fusion réversibles.",
+      "recette": "Créer H01 « passage à pied », H02 « passage » et H03 « aucun passage ». Afficher H01 incluse dans H02 et H03 incompatible avec les deux, à objet, lieu et période identiques.",
+      "operations": [
+        {
+          "id": "M37.1",
+          "consigne": "Prends une question à la fois. Définis la proposition à tester et son contraire au même niveau de précision, avec période et périmètre communs."
+        },
+        {
+          "id": "M37.2",
+          "consigne": "Décompose les dimensions utiles, par exemple événement réel ou mal attribué, ordre des actes, accès, origine d’une trace, finalité et nombre de rôles."
+        },
+        {
+          "id": "M37.3",
+          "consigne": "Combine seulement les dimensions qui changent une prédiction. Note les branches incompatibles entre elles, emboîtées ou pouvant coexister."
+        },
+        {
+          "id": "M37.4",
+          "consigne": "Inclus l’explication ordinaire, l’erreur de source et une autre cause si pertinentes. Marque les possibilités restantes sans utiliser l’inconnu comme explication universelle."
+        },
+        {
+          "id": "M37.5",
+          "consigne": "Pour chaque H, donne conditions nécessaires, hypothèses auxiliaires, meilleur argument, principale objection et constat qui obligerait à la réviser."
+        }
+      ],
+      "livrable": "Arbre des hypothèses et sous-questions, variantes fusionnées ou conservées.",
+      "controle_humain": "Si j’efface les noms, ai-je toujours des explications différentes à tester ?"
+    },
+    {
+      "id": "M38",
+      "phase": 10,
+      "nom_phase": "Explorer les hypothèses",
+      "question_phase": "Qu’est-ce qui distinguerait réellement deux explications ?",
+      "titre": "Rejouer chaque scénario de bout en bout",
+      "page_guide": 25,
+      "role_principal": "R11",
+      "entrees": "Branches H01 et H02, état initial commun, événements E, durées, itinéraires et assertions A.",
+      "fonction": "Synchroniser deux déroulements sur une frise. Rejouer chaque transition et contrôler continuité des positions, durées et ressources. Distinguer la première divergence interne du premier observable qui permettrait de départager les branches.",
+      "sortie": "Deux reconstitutions versionnées, hypothèses ajoutées, étapes impossibles ou inconnues et test proposé.",
+      "recette": "Entre deux passages distants d’au moins six minutes de marche, imposer quatre minutes disponibles. Afficher un déficit de deux minutes dans la branche à pied. La branche sans durée connue reste indéterminée.",
+      "operations": [
+        {
+          "id": "M38.1",
+          "consigne": "Pars d’un état initial minimal commun. Décris action par action l’acteur fonctionnel, le lieu, l’objet, la durée et l’état obtenu."
+        },
+        {
+          "id": "M38.2",
+          "consigne": "Marque chaque transition « documentée », « déduite », « supposée » ou « inconnue ». Relie les transitions documentées à A et E."
+        },
+        {
+          "id": "M38.3",
+          "consigne": "Vérifie continuité des positions, ressources, accès et connaissance à la date pertinente. Repère les déplacements ou informations implicitement ajoutés."
+        },
+        {
+          "id": "M38.4",
+          "consigne": "Teste la variante la plus favorable puis la moins favorable encore soutenable. Repère le coût explicatif de chaque hypothèse auxiliaire ajoutée après coup."
+        },
+        {
+          "id": "M38.5",
+          "consigne": "Construis une seconde reconstruction compatible avec les mêmes observations. Isole leur premier point de divergence observable."
+        }
+      ],
+      "livrable": "Deux séquences comparables, étapes manquantes et première divergence testable.",
+      "controle_humain": "Quelle transition ai-je ajoutée uniquement pour sauver ce scénario ?"
+    },
+    {
+      "id": "M39",
+      "phase": 10,
+      "nom_phase": "Explorer les hypothèses",
+      "question_phase": "Qu’est-ce qui distinguerait réellement deux explications ?",
+      "titre": "Fixer les prédictions avant de vérifier",
+      "page_guide": 26,
+      "role_principal": "R12",
+      "entrees": "Hypothèses rivales, test T01, pièce réservée, critères de lecture et conséquences des trois issues.",
+      "fonction": "Figer une version datée avant ouverture et enregistrer les consultations connues par lecteur et agent. Exclure la pièce réservée des extraits et recherches du test avant révélation. Conserver toute révision séparément.",
+      "sortie": "Fiche de prédiction, journal de révélation et qualification prospective ou rétrospective.",
+      "recette": "Geler T01 avant ouverture de S006. Après révélation, modifier la prédiction. La version initiale reste lisible et la modification est rétrospective. Tout lecteur déjà exposé est signalé.",
+      "operations": [
+        {
+          "id": "M39.1",
+          "consigne": "Choisis deux hypothèses précises et une observation accessible. Décris ce qu’on s’attendrait à trouver sous chacune, à conditions communes."
+        },
+        {
+          "id": "M39.2",
+          "consigne": "Définis le support, la zone, la période et le critère de lecture. Indique les facteurs qui rendraient le document inutilisable."
+        },
+        {
+          "id": "M39.3",
+          "consigne": "Écris les trois décisions possibles avant ouverture, pour résultat favorable, défavorable ou inexploitable. Ajoute le cas mixte si nécessaire."
+        },
+        {
+          "id": "M39.4",
+          "consigne": "Date et conserve cette version. Si le résultat est déjà connu, qualifie le raisonnement de rétrospectif et cherche un contrôle indépendant."
+        },
+        {
+          "id": "M39.5",
+          "consigne": "Demande à un autre lecteur de prévoir ce que produirait l’explication concurrente. Si les prédictions se confondent, change de test ou précise la question."
+        }
+      ],
+      "livrable": "Fiche T datée avec prédictions opposées et effet attendu de chaque résultat.",
+      "controle_humain": "Existe-t-il un résultat qui me ferait réellement changer d’avis ?"
+    },
+    {
+      "id": "M40",
+      "phase": 10,
+      "nom_phase": "Explorer les hypothèses",
+      "question_phase": "Qu’est-ce qui distinguerait réellement deux explications ?",
+      "titre": "Remplir la matrice de confrontation",
+      "page_guide": 26,
+      "role_principal": "R12",
+      "entrees": "Branches H, assertions A, familles G, dépendances, limites et prédictions des tests T.",
+      "fonction": "Afficher la matrice et sa vue détaillée par paire orientée. Exiger le motif de chaque appréciation. Regrouper les reprises de même origine et distinguer observation commune, appui relatif, tension, réfutation conditionnelle et indétermination.",
+      "sortie": "Cellules justifiées, repères accessibles, anomalies résiduelles et hypothèses non départagées.",
+      "recette": "Trois articles issus de G01 décrivent une observation attendue sous H01 et H02. Afficher une origine et une compatibilité commune. Ajouter un quatrième article dérivé ne modifie aucune appréciation.",
+      "operations": [
+        {
+          "id": "M40.1",
+          "consigne": "Mets une observation ou famille indépendante par ligne, les hypothèses en colonnes. Pour l’export long, inscris une comparaison orientée H face à sa rivale."
+        },
+        {
+          "id": "M40.2",
+          "consigne": "Vérifie que les branches sont comparables sur ce point. Inscris « indéterminé » si l’observation est mal établie ou si la comparaison manque de fondement."
+        },
+        {
+          "id": "M40.3",
+          "consigne": "Distingue appui relatif motivé, compatibilité partagée, tension et réfutation conditionnelle. N’appelle appui qu’un résultat mieux expliqué face à une rivale nommée."
+        },
+        {
+          "id": "M40.4",
+          "consigne": "Donne pour chaque ligne le mécanisme de cette différence, la limite, le meilleur contre-argument et le test suivant. Identifie les hypothèses communes aux lignes."
+        },
+        {
+          "id": "M40.5",
+          "consigne": "Ne fais aucune somme de signes. Résume les pivots réellement discriminants, ce que toutes les branches expliquent et ce qu’aucune n’explique."
+        }
+      ],
+      "livrable": "Matrice sourcée, points communs, points discriminants et anomalies résiduelles.",
+      "controle_humain": "Quel élément favorise réellement une branche au lieu de simplement lui convenir ?"
+    },
+    {
+      "id": "M41",
+      "phase": 11,
+      "nom_phase": "Mettre les résultats à l’épreuve",
+      "question_phase": "Qu’est-ce qui résiste à une lecture défavorable ?",
+      "titre": "Défendre la meilleure explication rivale",
+      "page_guide": 27,
+      "role_principal": "R13",
+      "entrees": "Conclusion provisoire, hypothèse rivale, pièces pertinentes, critères communs et objections déjà consignées.",
+      "fonction": "Confier à un agent distinct la défense de la branche rivale. Comparer les contraintes imposées à chacune et signaler les différences de traitement. Permettre au responsable de conserver une objection non résolue.",
+      "sortie": "Note contradictoire avec élément à décharge, critère contesté et contrôle discriminant.",
+      "recette": "Appliquer cinq minutes de tolérance à H01 et aucune à H02 sans raison documentée. Signaler l’asymétrie. Recalculer avec les deux tolérances communes et conserver les résultats initiaux.",
+      "operations": [
+        {
+          "id": "M41.1",
+          "consigne": "Énonce l’explication actuellement privilégiée, ses limites et le constat le plus gênant pour elle. Accepte l’absence de préférence."
+        },
+        {
+          "id": "M41.2",
+          "consigne": "Construis la meilleure version cohérente de sa concurrente, avec les mêmes contraintes de temps, de sources et d’hypothèses auxiliaires."
+        },
+        {
+          "id": "M41.3",
+          "consigne": "Cherche activement les faits disculpants, les alibis partiels et les documents qui contredisent la piste dominante. Vérifie leur portée exacte."
+        },
+        {
+          "id": "M41.4",
+          "consigne": "Inverse les rôles dans les questions. Pour chaque anomalie retenue d’un côté, demande si le même critère a été appliqué à l’autre."
+        },
+        {
+          "id": "M41.5",
+          "consigne": "Écris la contre-conclusion la plus solide et nomme le test qui ferait revenir sur l’une ou l’autre lecture. Garde les désaccords non tranchés."
+        }
+      ],
+      "livrable": "Note contradictoire à critères constants et meilleur fait à décharge.",
+      "controle_humain": "Accepterais-je ce raisonnement si la conclusion était inversée ?"
+    },
+    {
+      "id": "M42",
+      "phase": 11,
+      "nom_phase": "Mettre les résultats à l’épreuve",
+      "question_phase": "Qu’est-ce qui résiste à une lecture défavorable ?",
+      "titre": "Mesurer la fragilité des conclusions",
+      "page_guide": 27,
+      "role_principal": "R13",
+      "entrees": "Version de référence, paramètres avec bornes, familles de sources, dépendances et conclusions ciblées.",
+      "fonction": "Créer des variantes isolées sans modifier la référence. Retirer un groupe entier ou faire varier un paramètre dans ses limites. Calculer les changements de faisabilité et fournir une configuration témoin à la frontière.",
+      "sortie": "Tableau de sensibilité, seuils et conclusions dépendantes des essais décrits.",
+      "recette": "Avec 285 secondes disponibles au maximum et 450 secondes nécessaires, un retard additionnel de 164 secondes reste insuffisant. À 165 secondes, le trajet devient compatible à la borne inclusive.",
+      "operations": [
+        {
+          "id": "M42.1",
+          "consigne": "Établis une version de référence de chaque conclusion avec ses sources nécessaires. Sépare les conditions documentées et les paramètres adoptés pour calculer."
+        },
+        {
+          "id": "M42.2",
+          "consigne": "Retire une famille G à la fois, puis les reprises indirectes, les documents contestés et les simulations. Recalcule les conclusions qui en dépendaient."
+        },
+        {
+          "id": "M42.3",
+          "consigne": "Change dans les deux sens les horaires, l’ordre, l’état des lieux, le mécanisme de dépôt et l’identité des objets lorsque ce sont des points ouverts."
+        },
+        {
+          "id": "M42.4",
+          "consigne": "Teste les changements combinés plausibles en respectant les dépendances. Cherche le seuil minimal qui renverse le résultat et donne un exemple réalisable."
+        },
+        {
+          "id": "M42.5",
+          "consigne": "Classe les résultats comme stables sur les essais décrits, sensibles ou indéterminés. Ne présente pas la proportion de variantes compatibles comme une probabilité."
+        }
+      ],
+      "livrable": "Tableau avant/après, paramètres pivots et conditions de renversement.",
+      "controle_humain": "Quelle prémisse soutient à elle seule une conclusion importante ?"
+    },
+    {
+      "id": "M43",
+      "phase": 11,
+      "nom_phase": "Mettre les résultats à l’épreuve",
+      "question_phase": "Qu’est-ce qui résiste à une lecture défavorable ?",
+      "titre": "Organiser une relecture indépendante",
+      "page_guide": 28,
+      "role_principal": "R14",
+      "entrees": "Lot pseudonymisé, liste d’accès, consigne neutre, deux lecteurs et historique d’exposition disponible.",
+      "fonction": "Ouvrir des espaces de lecture cloisonnés, sans notes ni sorties de l’autre lecteur. Figer les réponses avant leur comparaison. Afficher les contextes partagés et conserver les divergences après arbitrage.",
+      "sortie": "Deux versions datées, table des écarts D et statut d’indépendance documenté.",
+      "recette": "Insérer un marqueur fictif dans les notes du premier lecteur. Il est absent du contexte et des recherches du second. Si celui-ci avait reçu la conclusion auparavant, sa relecture est qualifiée d’informée.",
+      "operations": [
+        {
+          "id": "M43.1",
+          "consigne": "Prépare un lot minimal pseudonymisé. Garde les données nécessaires à son interprétation et retire la théorie favorite, les annotations et la conclusion."
+        },
+        {
+          "id": "M43.2",
+          "consigne": "Demande au second lecteur ses extractions, bornes et incertitudes avant de lui transmettre la première lecture. Conserve les deux versions horodatées."
+        },
+        {
+          "id": "M43.3",
+          "consigne": "Si le lecteur a déjà vu les conclusions, indique « relecture informée ». Deux rôles joués dans une même conversation n’établissent pas l’indépendance."
+        },
+        {
+          "id": "M43.4",
+          "consigne": "Compare les résultats par repère précis. Distingue erreur de saisie, interprétation, source manquante et désaccord réel sur la portée."
+        },
+        {
+          "id": "M43.5",
+          "consigne": "Reviens au support de référence. Corrige avec motif ou conserve le désaccord. Confie les points spécialisés et les conclusions sensibles à une personne qualifiée."
+        }
+      ],
+      "livrable": "Tableau des deux lectures, arbitrages, divergences restantes et responsables.",
+      "controle_humain": "Le deuxième lecteur pouvait-il retrouver le même constat sans ma conclusion ?"
+    },
+    {
+      "id": "M44",
+      "phase": 11,
+      "nom_phase": "Mettre les résultats à l’épreuve",
+      "question_phase": "Qu’est-ce qui résiste à une lecture défavorable ?",
+      "titre": "Contrôler biais et rapprochements entre affaires",
+      "page_guide": 28,
+      "role_principal": "R13",
+      "entrees": "Critères et corpus de comparaison préalables, extraits explicitement autorisés par dossier, exclusions et périmètre de recherche.",
+      "fonction": "Créer une comparaison isolée sur les seuls extraits autorisés. Afficher ressemblances, différences, dénominateurs, biais de sélection et origine médiatique commune. Séparer les rapprochements proposés des liens validés.",
+      "sortie": "Audit de sélection daté et tableau comparatif sans fusion automatique des identités.",
+      "recette": "Autoriser deux extraits provenant de dossiers distincts. Un troisième dossier reste absent des résultats et du contexte des agents. Une expression reprise d’une même dépêche est marquée dépendante et ne crée aucun lien factuel entre affaires.",
+      "operations": [
+        {
+          "id": "M44.1",
+          "consigne": "Relève ce qui a guidé le choix des documents, le cadrage des questions et le premier récit. Recherche les branches négligées par cette sélection."
+        },
+        {
+          "id": "M44.2",
+          "consigne": "Si une autre affaire est évoquée, fixe d’abord les critères comparables, la période et le corpus de référence. Note comment les cas ont été sélectionnés."
+        },
+        {
+          "id": "M44.3",
+          "consigne": "Compare similitudes et différences sur des faits décrits de manière homogène. Sépare caractère fréquent, détail rare documenté et rareté inconnue."
+        },
+        {
+          "id": "M44.4",
+          "consigne": "Recherche circulation médiatique, origine commune, confusion de sources, incompatibilité de calendrier et contre-exemples. Compte les rapprochements tentés."
+        },
+        {
+          "id": "M44.5",
+          "consigne": "Exige une vérification indépendante avant toute hypothèse de lien. Si la comparaison n’apporte aucun test spécifique, consigne-la sans la prioriser."
+        }
+      ],
+      "livrable": "Audit de sélection et fiche de comparaison entre dossiers, si pertinente.",
+      "controle_humain": "Quelle similitude m’aurait paru banale si j’avais vu les autres dossiers ?"
+    },
+    {
+      "id": "M45",
+      "phase": 12,
+      "nom_phase": "Transformer les lacunes en pistes",
+      "question_phase": "Quelle vérification vaut le travail demandé ?",
+      "titre": "Choisir les prochaines vérifications",
+      "page_guide": 29,
+      "role_principal": "R12",
+      "entrees": "Tests T ouverts, issues attendues, délais, possibilités d’accès, coûts estimés, risques et dépendances.",
+      "fonction": "Séparer les urgences de conservation des contrôles discriminants. Afficher les prérequis bloquants et proposer jusqu’à trois actions motivées. Autoriser un changement d’ordre justifié et journalisé.",
+      "sortie": "Liste de travail priorisée avec responsable, échéance, décision possible et critère d’arrêt.",
+      "recette": "Une archive expire demain, un contrôle indépendant est disponible et un troisième dépend d’une pièce manquante. Signaler l’urgence, proposer le contrôle réalisable et maintenir le dernier test en attente avec son motif.",
+      "operations": [
+        {
+          "id": "M45.1",
+          "consigne": "Transforme chaque lacune en question résoluble. Donne la pièce cible, la personne habilitée à l’évaluer et ce que le résultat changerait."
+        },
+        {
+          "id": "M45.2",
+          "consigne": "Sépare urgence de conservation et pouvoir discriminant. Une pièce fragile peut devoir être préservée avant une analyse moins urgente mais plus informative."
+        },
+        {
+          "id": "M45.3",
+          "consigne": "Compare accessibilité autorisée, délai, coût, risque pour les personnes, indépendance et dépendances. Signale les estimations sans les déguiser en mesures."
+        },
+        {
+          "id": "M45.4",
+          "consigne": "Privilégie d’abord une vérification qui change une décision, puis les contrôles faisables qui en débloquent d’autres. Justifie tout ex æquo."
+        },
+        {
+          "id": "M45.5",
+          "consigne": "Retiens jusqu’à trois actions utiles et une piste mise en attente avec motif. Donne une condition d’arrêt ou de reprise pour chaque action."
+        }
+      ],
+      "livrable": "Liste T ordonnée, urgence distincte, responsable et résultat décisionnel.",
+      "controle_humain": "Quel résultat ferait abandonner une piste aujourd’hui ?"
+    },
+    {
+      "id": "M46",
+      "phase": 12,
+      "nom_phase": "Transformer les lacunes en pistes",
+      "question_phase": "Quelle vérification vaut le travail demandé ?",
+      "titre": "Préparer une demande d’archives",
+      "page_guide": 29,
+      "role_principal": "R02",
+      "entrees": "Test T01, cote, dépositaire supposé, dates limites, partie utile du document et contraintes de communication.",
+      "fonction": "Composer un brouillon modifiable à partir des champs autorisés. Surligner les références non vérifiées et suggérer une demande restreinte à une annexe ou à un inventaire. Exiger une relecture avant export.",
+      "sortie": "Brouillon versionné, solution de repli et état de suivi renseigné manuellement.",
+      "recette": "Avec une cote connue mais un service non confirmé, produire une demande indiquée « non envoyée » et le destinataire à vérifier. Aucun message ni appel à un service de messagerie ne part.",
+      "operations": [
+        {
+          "id": "M46.1",
+          "consigne": "Identifie l’organisme dépositaire probable par une cote ou un inventaire. Vérifie séparément le canal public et la procédure applicable si la demande est envisagée."
+        },
+        {
+          "id": "M46.2",
+          "consigne": "Vise un document existant, une période, une référence et une annexe. Précise si seule une partie ou un registre suffit."
+        },
+        {
+          "id": "M46.3",
+          "consigne": "Demande d’abord le minimum utile. Prévois une version expurgée, une consultation ou un simple inventaire si les documents complets sont inaccessibles."
+        },
+        {
+          "id": "M46.4",
+          "consigne": "Prépare un brouillon neutre sans théorie accusatoire ni données personnelles superflues. Demande une estimation des frais avant tout engagement."
+        },
+        {
+          "id": "M46.5",
+          "consigne": "Ne transmets rien pendant l’analyse. Suis date, interlocuteur institutionnel, réponse, restrictions, relance justifiée et portée exacte de tout refus."
+        }
+      ],
+      "livrable": "Brouillon non envoyé, pièce visée et solution documentaire de repli.",
+      "controle_humain": "Un inventaire ou une seule page suffirait-il à lever l’incertitude ?"
+    },
+    {
+      "id": "M47",
+      "phase": 12,
+      "nom_phase": "Transformer les lacunes en pistes",
+      "question_phase": "Quelle vérification vaut le travail demandé ?",
+      "titre": "Préparer un réexamen spécialisé",
+      "page_guide": 30,
+      "role_principal": "R10",
+      "entrees": "Ancien rapport, question technique révisée, état connu du support, réserves documentées et branches H affectées.",
+      "fonction": "Comparer la portée des examens précédents à la nouvelle question. Présenter ce qu’apporterait une relecture, une confirmation ou un résultat inexploitable. Distinguer faisabilité confirmée et points à soumettre au dépositaire.",
+      "sortie": "Note technique datée avec bénéfice envisagé, incertitudes et validation professionnelle attendue.",
+      "recette": "Si le rapport ne précise pas la quantité restante, afficher « disponibilité à confirmer ». La demande de réexamen reste préparatoire et aucune disponibilité matérielle ou possibilité d’analyse n’est inférée.",
+      "operations": [
+        {
+          "id": "M47.1",
+          "consigne": "Précise l’ancienne question, la méthode alors utilisée, le résultat, les limites et la nouvelle question scientifique. Cite les documents correspondants."
+        },
+        {
+          "id": "M47.2",
+          "consigne": "Vérifie ce qui est connu de la disponibilité du support, des examens passés et du matériau restant. Toute donnée absente reste à confirmer par le dépositaire."
+        },
+        {
+          "id": "M47.3",
+          "consigne": "Décris le gain recherché pour chaque hypothèse, les contrôles souhaités et le risque de résultat équivoque. Vérifie les capacités actuelles sur sources compétentes."
+        },
+        {
+          "id": "M47.4",
+          "consigne": "Réserve au service habilité l’évaluation de la faisabilité, de la conservation et du caractère potentiellement destructif. Privilégie la relecture documentaire si suffisante."
+        },
+        {
+          "id": "M47.5",
+          "consigne": "Demande un avis qui expose l’autre explication, les conditions d’application, les limites et les données nécessaires pour reproduire ou contester le résultat."
+        }
+      ],
+      "livrable": "Note de saisine technique, motivations, réserves et conséquences possibles.",
+      "controle_humain": "Qu’apporterait l’examen si le résultat était identique au précédent ?"
+    },
+    {
+      "id": "M48",
+      "phase": 12,
+      "nom_phase": "Transformer les lacunes en pistes",
+      "question_phase": "Quelle vérification vaut le travail demandé ?",
+      "titre": "Préparer des questions non suggestives",
+      "page_guide": 30,
+      "role_principal": "R05",
+      "entrees": "Point matériel ouvert, passages des auditions existantes, détails déjà divulgués et contraintes de vulnérabilité.",
+      "fonction": "Repérer les réponses déjà disponibles et les formulations qui introduisent un détail attendu. Proposer une invitation ouverte, montrer les termes retirés et lier chaque relance à une lacune justifiée.",
+      "sortie": "Guide d’entretien en brouillon, réservé au professionnel habilité, avec motifs et risques.",
+      "recette": "Pour « Avez-vous vu le manteau bleu à 21 h ? », signaler la couleur et l’heure suggérées. Proposer « Que vous rappelez-vous de ce passage ? » si le passage a déjà été évoqué. Aucun contact n’est initié.",
+      "operations": [
+        {
+          "id": "M48.1",
+          "consigne": "Définis le point matériel encore ouvert et vérifie si une audition existante y répond déjà. Recherche d’abord la version complète de l’échange."
+        },
+        {
+          "id": "M48.2",
+          "consigne": "Prépare pour le professionnel habilité une invitation au récit libre, puis des relances ouvertes sur le contexte, la perception et l’ordre des événements."
+        },
+        {
+          "id": "M48.3",
+          "consigne": "Demande comment le détail est connu et quels repères servent à le dater. Sépare ce qui a été vécu de ce qui a été appris ensuite."
+        },
+        {
+          "id": "M48.4",
+          "consigne": "Retire des questions les noms, caractéristiques et horaires qui suggéreraient la réponse. Prévois « je ne sais pas » et l’absence de souvenir."
+        },
+        {
+          "id": "M48.5",
+          "consigne": "Signale les risques d’exposition, de répétition et de vulnérabilité. Ne contacte ni témoin ni proche. Confie la décision d’un nouvel entretien aux personnes habilitées."
+        }
+      ],
+      "livrable": "Guide d’entretien éventuel et raison précise de chaque question.",
+      "controle_humain": "La question livre-t-elle elle-même l’information que je veux vérifier ?"
+    },
+    {
+      "id": "M49",
+      "phase": 13,
+      "nom_phase": "Réviser et transmettre",
+      "question_phase": "Que pourra reprendre un autre lecteur demain ?",
+      "titre": "Intégrer une pièce nouvelle",
+      "page_guide": 31,
+      "role_principal": "R15",
+      "entrees": "Nouvelle pièce ou correction, empreinte de contenu, versions antérieures et liens entre S, A, E, D, H, T et conclusions.",
+      "fonction": "Détecter la réimportation identique et comparer les changements au niveau du passage. Parcourir les dépendances directes et indirectes, signaler les résultats à réexaminer et rejouer les calculs concernés sans effacer l’état précédent.",
+      "sortie": "Entrée J01 versionnée, ensemble des éléments affectés et comparaison avant/après.",
+      "recette": "Importer deux fois S006. Obtenir une seule pièce enregistrée pour ces deux imports. Corriger ensuite son décalage. Le trajet lié est recalculé et la transcription indépendante reste inchangée.",
+      "operations": [
+        {
+          "id": "M49.1",
+          "consigne": "Gèle l’état précédent et les prédictions. Attribue une référence à la nouvelle version. Vérifie si le contenu est inédit, identique ou seulement reformatté."
+        },
+        {
+          "id": "M49.2",
+          "consigne": "Décris l’ajout, la correction ou la rétractation au niveau des assertions. Conserve l’ancienne version et indique ce qu’elle devient."
+        },
+        {
+          "id": "M49.3",
+          "consigne": "Suis les dépendances S → A → E ou D → H → T → conclusion. Marque les descendants « à réexaminer » et repère les sources communes."
+        },
+        {
+          "id": "M49.4",
+          "consigne": "Refais les seuls calculs et comparaisons touchés, puis un contrôle global de cohérence. Si la pièce est identique, n’ajoute ni événement ni appui."
+        },
+        {
+          "id": "M49.5",
+          "consigne": "Inscris au journal l’avant, l’après, la cause, l’impact, les éléments inchangés et la validation humaine éventuelle. Distingue révision et découverte."
+        }
+      ],
+      "livrable": "Journal J des changements avec liens vers les décisions modifiées.",
+      "controle_humain": "Quelle autre conclusion utilisait discrètement la même prémisse ?"
+    },
+    {
+      "id": "M50",
+      "phase": 13,
+      "nom_phase": "Réviser et transmettre",
+      "question_phase": "Que pourra reprendre un autre lecteur demain ?",
+      "titre": "Fermer provisoirement une piste",
+      "page_guide": 31,
+      "role_principal": "R01",
+      "entrees": "Branche ou piste ciblée, travail effectué, résultat, contraintes applicables et condition de réouverture.",
+      "fonction": "Distinguer suspension documentaire, conclusion étayée et réfutation sous conditions. Exiger une motivation et enregistrer les événements susceptibles de rouvrir la piste. Lorsqu’un déclencheur survient, soumettre la révision au responsable.",
+      "sortie": "Décision datée avec auteur, portée, déclencheur et historique de réouverture.",
+      "recette": "Suspendre T01 faute d’annexe. À l’import de cette annexe, proposer le réexamen et conserver la décision initiale. L’absence antérieure de la pièce n’a entraîné aucune réfutation de H01.",
+      "operations": [
+        {
+          "id": "M50.1",
+          "consigne": "Vérifie que la question a reçu l’une des réponses prévues. Distingue réponse étayée, piste encore possible, blocage documentaire et réfutation sous conditions."
+        },
+        {
+          "id": "M50.2",
+          "consigne": "Pour chaque branche écartée, conserve le fait contraire, la condition obligatoire, les bornes testées et le changement qui la rouvrirait."
+        },
+        {
+          "id": "M50.3",
+          "consigne": "Consigne ce qui n’a pas été examiné et pourquoi. Distingue défaut d’accès, absence de moyen, priorité faible et risque injustifié pour les personnes."
+        },
+        {
+          "id": "M50.4",
+          "consigne": "Prévois des déclencheurs précis de reprise, comme une annexe retrouvée, une correction de cote ou un nouvel avis spécialisé. Évite les relances sans information nouvelle."
+        },
+        {
+          "id": "M50.5",
+          "consigne": "Si aucune piste accessible ne distingue les scénarios, formule explicitement l’indétermination et la pièce qui aurait le plus de valeur."
+        }
+      ],
+      "livrable": "Registre des décisions provisoires, motifs et conditions de réouverture.",
+      "controle_humain": "Fermer cette piste revient-il seulement à reconnaître un manque d’accès ?"
+    },
+    {
+      "id": "M51",
+      "phase": 13,
+      "nom_phase": "Réviser et transmettre",
+      "question_phase": "Que pourra reprendre un autre lecteur demain ?",
+      "titre": "Écrire trois conclusions distinctes",
+      "page_guide": 32,
+      "role_principal": "R16",
+      "entrees": "Chronologie validée, hypothèses rivales, contre-arguments, tests prioritaires, limites de couverture et liens personne–acte–période.",
+      "fonction": "Produire trois blocs révisables séparément. Associer à chaque proposition son support, son objection et ses conditions. Signaler les affirmations sans repère et bloquer la publication d’une attribution personnelle non contrôlée.",
+      "sortie": "Synthèse datée du mécanisme, de la prochaine vérification et de l’attribution par acte, avec annexe de contrôle.",
+      "recette": "Un trajet devient réalisable après correction d’horloge. Le premier bloc indique la compatibilité, le deuxième propose un suivi vidéo et le troisième laisse l’identité indéterminée.",
+      "operations": [
+        {
+          "id": "M51.1",
+          "consigne": "Écris d’abord ce qui est soutenu sur le mécanisme et l’ordre des événements. Donne la meilleure réponse rivale et le point de désaccord."
+        },
+        {
+          "id": "M51.2",
+          "consigne": "Indique ensuite l’action de recherche la plus utile avec document, responsable, résultat susceptible de changer la lecture et limite."
+        },
+        {
+          "id": "M51.3",
+          "consigne": "Traite enfin l’attribution de chaque acte séparément. Vérifie le lien personne–acte–période et la confirmation indépendante. Laisse l’identité ouverte si le lien manque."
+        },
+        {
+          "id": "M51.4",
+          "consigne": "Ajoute couverture réelle, sources décisives, éléments à décharge, incertitudes, dépendances et corrections. Écarte tout classement de culpabilité."
+        },
+        {
+          "id": "M51.5",
+          "consigne": "Produis une synthèse courte et une annexe de vérification. Vérifie que le résumé conserve les conditions présentes dans le développement."
+        }
+      ],
+      "livrable": "Conclusions sur les faits, la piste et l’attribution, chacune révisable.",
+      "controle_humain": "Un lecteur pressé pourrait-il confondre une piste utile et une accusation ?"
+    },
+    {
+      "id": "M52",
+      "phase": 13,
+      "nom_phase": "Réviser et transmettre",
+      "question_phase": "Que pourra reprendre un autre lecteur demain ?",
+      "titre": "Transmettre un état reproductible",
+      "page_guide": 32,
+      "role_principal": "R16",
+      "entrees": "Instantané du dossier, inventaire des versions, registres, paramétrages, autorisations, validations et points en attente.",
+      "fonction": "Construire un export de reprise à accès restreint et une synthèse expurgée distincte. Contrôler les références internes, l’intégrité des fichiers inclus et les exclusions. Permettre une restauration de contrôle dans un espace vide.",
+      "sortie": "Dossier de reprise avec manifeste, état des contrôles et première action à poursuivre.",
+      "recette": "Restaurer un lot fictif et reproduire son calcul à partir des sources incluses. Retirer ensuite une pièce obligatoire. Le contrôle identifie sa cote manquante et interdit d’annoncer une restauration complète.",
+      "operations": [
+        {
+          "id": "M52.1",
+          "consigne": "Prépare l’inventaire des versions, les registres, les calculs, les paramètres de reconstitution, les limites et la liste des points à vérifier."
+        },
+        {
+          "id": "M52.2",
+          "consigne": "Contrôle toutes les citations décisives sur le support accessible, les références croisées, les unités, les signes et les conclusions négatives. Signale tout contrôle non fait."
+        },
+        {
+          "id": "M52.3",
+          "consigne": "Conserve une version de travail restreinte et, si nécessaire, une synthèse expurgée. Retire coordonnées, identifiants inutiles et détails sensibles."
+        },
+        {
+          "id": "M52.4",
+          "consigne": "Donne au prochain lecteur le dernier lot achevé, les plages en attente, les désaccords, les trois prochains tests au maximum et la commande de reprise."
+        },
+        {
+          "id": "M52.5",
+          "consigne": "Soumets toute diffusion à validation humaine. Si un élément sérieux doit être transmis, prépare une note factuelle et sourcée pour le service compétent."
+        }
+      ],
+      "livrable": "Dossier de reprise daté, pièces à joindre et synthèse contrôlée.",
+      "controle_humain": "Un autre lecteur peut-il reproduire ce résultat sans me faire confiance ?"
+    }
+  ]
+}
