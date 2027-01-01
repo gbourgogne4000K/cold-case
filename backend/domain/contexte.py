@@ -26,6 +26,8 @@ class Ctx:
     # Fiche en cours d'écriture : elle ne se marque pas elle-même « à réexaminer ».
     fiche: str | None = None
     _visibles: frozenset | None = None
+    _secretes: frozenset = frozenset()
+    _ouvertes: set = field(default_factory=set)
 
     def exiger(self, action: str) -> None:
         droits.exiger(self.role, action)

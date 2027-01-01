@@ -3,7 +3,9 @@
 Règles tenues ici et nulle part ailleurs :
 - toute écriture prend le verrou du dossier, crée une révision immuable et une décision J dans la même transaction ;
 - une citation est résolue par le serveur ; son texte ne vient jamais du client ;
-- ce qui dépend d'une source invisible pour l'utilisateur est invisible aussi.
+- ce qui dépend d'une source invisible pour l'utilisateur est invisible aussi, révision par révision ;
+- un élément qui écrit le code d'un autre porte un lien « mention », posé ici et non par l'appelant ;
+- une prédiction gelée ne se dégèle que par une action dédiée.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ from typing import Any
 
 from pydantic import ValidationError
 from sqlalchemy import Integer, func, select, text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from backend.domain import droits
@@ -26,6 +29,7 @@ from .models import (
     Audit,
     Case,
     Evenement,
+    Exposition,
     Extrait,
     Lien,
     Objet,
@@ -72,37 +76,53 @@ def avancer_revision(ctx: Ctx) -> int:
 
 # --- Visibilité ------------------------------------------------------------------------------------
 
+HORS_CIRCUIT = ("retire", "quarantaine", "efface")
+
+
 def sources_visibles(ctx: Ctx) -> frozenset[uuid.UUID]:
     """Hors réserve, hors retrait, hors restriction nominative, et dans le lot de la tâche s'il y en a un."""
     if ctx._visibles is None:
         reservees = set(ctx.db.scalars(select(Reserve.source_id).where(Reserve.case_id == ctx.case.id, Reserve.etat == "reservee")))
-        res = set()
-        for s in ctx.db.scalars(select(Source).where(Source.case_id == ctx.case.id)):
-            if s.id in reservees or s.etat in ("reserve", "retire", "quarantaine"):
-                continue
-            if s.restreinte_a is not None and (ctx.user is None or str(ctx.user.id) not in s.restreinte_a):
-                continue
-            if ctx.lot is not None and s.code not in ctx.lot:
-                continue
-            res.add(s.id)
-        ctx._visibles = frozenset(res)
+        vues, secretes = set(), set()
+        for s in ctx.db.execute(select(Source.id, Source.code, Source.etat, Source.restreinte_a).where(Source.case_id == ctx.case.id)):
+            if s.id in reservees or s.etat == "reserve" or (ctx.lot is not None and s.code not in ctx.lot) \
+                    or (s.restreinte_a is not None and (ctx.user is None or str(ctx.user.id) not in s.restreinte_a)):
+                secretes.add(s.id)
+            elif s.etat not in HORS_CIRCUIT:
+                vues.add(s.id)
+        ctx._visibles, ctx._secretes = frozenset(vues), frozenset(secretes)
     return ctx._visibles
 
 
-def objets_masques(ctx: Ctx) -> set[uuid.UUID]:
-    """Objets dont la révision courante dépend, directement ou non, d'une source non visible."""
-    vis = list(sources_visibles(ctx))
+def revisions_masquees(ctx: Ctx) -> set[tuple[uuid.UUID, int]]:
+    """Révisions (objet, numéro) que ce lecteur ne doit pas lire, chacune jugée sur ses propres liens.
+
+    Une révision est masquée si elle dépend d'une source non visible, ou d'un objet masqué à la révision employée ou à sa révision courante.
+    Une simple mention de code masque aussi, mais seulement si la cible est confidentielle pour ce lecteur (réserve, restriction, hors lot) :
+    le code d'une pièce retirée n'est pas un secret, son contenu si.
+    """
+    vis = sources_visibles(ctx)
+    if not ctx.db.scalar(select(Source.id).where(Source.case_id == ctx.case.id, Source.id.not_in(vis)).limit(1)):
+        return set()
     lignes = ctx.db.execute(text("""
-        with recursive courant as (
-          select l.objet_id, l.cible_objet, l.cible_source from liens l
-          join objets o on o.id = l.objet_id and o.rev = l.objet_rev
-          where l.case_id = :c and l.nature <> 'perimetre'),
-        tache(id) as (
-          select objet_id from courant where cible_source is not null and not (cible_source = any(:vis))
+        with recursive l as (
+          select objet_id, objet_rev, nature, cible_objet, cible_rev, cible_source from liens where case_id = :c and nature <> 'perimetre'),
+        t(id, rev, secret) as (
+          select objet_id, objet_rev, cible_source = any(:sec) from l
+          where cible_source is not null and not (cible_source = any(:vis)) and (nature <> 'mention' or cible_source = any(:sec))
           union
-          select c.objet_id from courant c join tache t on c.cible_objet = t.id)
-        select id from tache"""), {"c": ctx.case.id, "vis": vis})
-    return {r[0] for r in lignes}
+          select l.objet_id, l.objet_rev, t.secret from t join objets o on o.id = t.id join l on l.cible_objet = t.id
+          where (l.nature <> 'mention' and t.rev in (l.cible_rev, o.rev)) or (l.nature = 'mention' and t.secret and t.rev = o.rev))
+        select distinct id, rev from t"""), {"c": ctx.case.id, "vis": list(vis), "sec": list(ctx._secretes)})
+    return {(r[0], r[1]) for r in lignes}
+
+
+def objets_masques(ctx: Ctx) -> set[uuid.UUID]:
+    """Objets dont la révision courante est masquée."""
+    m = revisions_masquees(ctx)
+    if not m:
+        return set()
+    return {i for i, rev in ctx.db.execute(select(Objet.id, Objet.rev).where(Objet.id.in_({i for i, _ in m}))) if (i, rev) in m}
 
 
 def codes_masques(ctx: Ctx) -> set[str]:
@@ -112,6 +132,42 @@ def codes_masques(ctx: Ctx) -> set[str]:
     if masques:
         res |= set(ctx.db.scalars(select(Objet.code).where(Objet.id.in_(masques))))
     return res
+
+
+_CODE = re.compile(r"(?<![A-Za-z0-9_])[A-Z]+\d+(?:-\d+)?(?![A-Za-z0-9_])")
+
+
+def textes_de(v: Any) -> Iterable[str]:
+    """Toutes les chaînes d'une structure, clés comprises."""
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            yield str(k)
+            yield from textes_de(x)
+    elif isinstance(v, (list, tuple, set, frozenset)):
+        for x in v:
+            yield from textes_de(x)
+
+
+def codes_dans(contenu: Any) -> set[str]:
+    """Codes écrits dans une structure JSON : « S001 », « A003 », « M20-01 »."""
+    return {c for t in textes_de(contenu) for c in _CODE.findall(t)}
+
+
+def nomme_masque(contenu: Any, caches: set[str]) -> bool:
+    return bool(caches) and not caches.isdisjoint(codes_dans(contenu))
+
+
+def constater_ouverture(ctx: Ctx, source_id: uuid.UUID) -> None:
+    """Une personne a ouvert la pièce. Une seule ligne par lecteur et par pièce ; les lectures suivantes n'écrivent rien."""
+    if ctx.user is None or ctx.lot is not None or source_id in ctx._ouvertes:
+        return
+    ctx._ouvertes.add(source_id)
+    qui = str(ctx.user.id)
+    if ctx.db.scalar(select(Exposition.id).where(Exposition.case_id == ctx.case.id, Exposition.source_id == source_id, Exposition.lecteur == qui,
+                                                 Exposition.statut == "constatee").limit(1)) is None:
+        ctx.db.execute(insert(Exposition).values(id=uuid.uuid4(), case_id=ctx.case.id, lecteur=qui, source_id=source_id, statut="constatee").on_conflict_do_nothing())
 
 
 def source(ctx: Ctx, code: str, *, visible: bool = True) -> Source:
@@ -143,6 +199,7 @@ def citer(ctx: Ctx, ref: str, texte_attendu: str | None = None, zone: dict | Non
     if not m:
         raise CitationInvalide(f"Référence illisible : {ref}.", ref=ref)
     s = source(ctx, m["s"])
+    constater_ouverture(ctx, s.id)
     rev = int(m["r"] or s.transcription_rev)
     a = m["a"].strip()
     try:
@@ -229,7 +286,7 @@ def objet(ctx: Ctx, code: str, *, rev: int | None = None, visible: bool = True) 
     if o is None or (visible and o.id in objets_masques(ctx)):
         raise Introuvable(f"Élément {code} introuvable ou non accessible.", ref=code)
     r = ctx.db.scalar(select(Revision).where(Revision.objet_id == o.id, Revision.rev == (rev or o.rev)))
-    if r is None:
+    if r is None or (visible and r.rev != o.rev and (o.id, r.rev) in revisions_masquees(ctx)):
         raise Introuvable(f"Révision {rev} de {code} introuvable.", ref=code)
     return Vue(o, r)
 
@@ -273,6 +330,24 @@ def _lier(ctx: Ctx, o: Objet, deps: Iterable[Dep | str]) -> None:
     ctx.db.flush()
 
 
+def _mentionner(ctx: Ctx, o: Objet, *contenus: Any) -> None:
+    """Inscrit les codes écrits dans l'objet sans dépendance déclarée. Un code inaccessible à l'auteur n'est ni lié ni signalé."""
+    codes = codes_dans(contenus) - {o.code}
+    if not codes:
+        return
+    lies = set()
+    for co, cs in ctx.db.execute(select(Lien.cible_objet, Lien.cible_source).where(Lien.objet_id == o.id, Lien.objet_rev == o.rev, Lien.nature != "perimetre")):
+        lies |= {co, cs}
+    masques, vis = objets_masques(ctx), sources_visibles(ctx)
+    for i, rev in ctx.db.execute(select(Objet.id, Objet.rev).where(Objet.case_id == ctx.case.id, Objet.code.in_(codes))):
+        if i not in lies and i not in masques:
+            ctx.db.add(Lien(case_id=ctx.case.id, objet_id=o.id, objet_rev=o.rev, nature="mention", cible_objet=i, cible_rev=rev))
+    for i, rev in ctx.db.execute(select(Source.id, Source.transcription_rev).where(Source.case_id == ctx.case.id, Source.code.in_(codes))):
+        if i not in lies and i in vis:
+            ctx.db.add(Lien(case_id=ctx.case.id, objet_id=o.id, objet_rev=o.rev, nature="mention", cible_source=i, cible_rev=rev))
+    ctx.db.flush()
+
+
 def _ascendants(ctx: Ctx, objet_id, nature: str) -> set:
     return {r[0] for r in ctx.db.execute(text("""
         with recursive c as (select l.objet_id, l.cible_objet from liens l join objets o on o.id=l.objet_id and o.rev=l.objet_rev
@@ -297,19 +372,24 @@ def creer(ctx: Ctx, categorie: str, donnees: dict, *, titre: str = "", etat: str
     ctx.db.add(r)
     ctx.db.flush()
     _lier(ctx, o, deps)
+    _mentionner(ctx, o, titre, donnees)
     if journal and categorie != "J":
         journaliser(ctx, objet=code, avant=None, apres=etat, motif=motif or "création")
     return Vue(o, r)
 
 
 def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, etat: str | None = None, titre: str | None = None,
-            deps: Iterable[Dep | str] | None = None, motif: str, journal: bool = True, propager_impacts: bool = True) -> Vue:
-    """Nouvelle révision liée à la précédente. `rev_base` différent de la révision courante = conflit avec comparaison."""
+            deps: Iterable[Dep | str] | None = None, motif: str, journal: bool = True, propager_impacts: bool = True, sortir_du_gel: bool = False) -> Vue:
+    """Nouvelle révision liée à la précédente. `rev_base` différent de la révision courante = conflit avec comparaison.
+
+    `sortir_du_gel` : réservé aux actions qui consignent le résultat d'un test gelé."""
     ctx.exiger(droits.ECRIRE)
     verrouiller(ctx.db, ctx.case)
     v = objet(ctx, code)
     o = v.objet
     ctx.db.refresh(o)
+    if o.categorie == "T" and o.etat == "gele" and (etat or "gele") != "gele" and not sortir_du_gel:
+        raise Invalide(f"{code} est gelé. Il ne change d'état que par l'action qui consigne son résultat.", ref=code)
     if o.categorie == "T" and o.etat == "gele" and (etat or "gele") == "gele" and donnees.get("qualification") != "retrospective":
         raise Invalide(f"{code} est gelé. Une modification ultérieure doit être qualifiée de rétrospective.", ref=code)
     donnees = _valider(o.categorie, donnees)
@@ -317,11 +397,11 @@ def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, 
         base = ctx.db.scalar(select(Revision).where(Revision.objet_id == o.id, Revision.rev == rev_base))
         cour = ctx.db.scalar(select(Revision).where(Revision.objet_id == o.id, Revision.rev == o.rev))
         raise Conflit(f"{code} a changé depuis votre lecture (révision {o.rev}).", ref=code, rev_base=rev_base, rev_courante=o.rev,
-                      base=base.donnees if base else None, courant=cour.donnees, propose=donnees)
+                      base=base.donnees if base and (o.id, base.rev) not in revisions_masquees(ctx) else None, courant=cour.donnees, propose=donnees)
     avant = o.etat
     anciens = None
     if deps is None:
-        anciens = list(ctx.db.scalars(select(Lien).where(Lien.objet_id == o.id, Lien.objet_rev == o.rev)))
+        anciens = list(ctx.db.scalars(select(Lien).where(Lien.objet_id == o.id, Lien.objet_rev == o.rev, Lien.nature != "mention")))
     o.rev += 1
     o.etat = etat or o.etat
     if titre is not None:
@@ -338,6 +418,7 @@ def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, 
         ctx.db.flush()
     else:
         _lier(ctx, o, deps)
+    _mentionner(ctx, o, o.titre, donnees)
     if journal:
         journaliser(ctx, objet=code, avant=avant, apres=o.etat, motif=motif)
     if propager_impacts:
@@ -346,32 +427,36 @@ def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, 
 
 
 def historique(ctx: Ctx, code: str) -> list[Revision]:
+    """Révisions lisibles. Une révision fondée sur une pièce non visible est omise, même si l'objet a été corrigé depuis."""
     v = objet(ctx, code)
-    return list(ctx.db.scalars(select(Revision).where(Revision.objet_id == v.objet.id).order_by(Revision.rev)))
+    masquees = revisions_masquees(ctx)
+    return [r for r in ctx.db.scalars(select(Revision).where(Revision.objet_id == v.objet.id).order_by(Revision.rev)) if (r.objet_id, r.rev) not in masquees]
 
 
-def dependances(ctx: Ctx, code: str) -> list[dict]:
-    """Ce dont l'objet dépend, à sa révision courante."""
-    v = objet(ctx, code)
-    res = []
-    for li in ctx.db.scalars(select(Lien).where(Lien.objet_id == v.objet.id, Lien.objet_rev == v.objet.rev)):
+def dependances(ctx: Ctx, code: str, rev: int | None = None) -> list[dict]:
+    """Ce dont l'objet dépend, à sa révision courante ou à `rev`. Une cible non visible, même de simple périmètre, n'est pas nommée."""
+    v = objet(ctx, code, rev=rev)
+    vis, masques, res = sources_visibles(ctx), objets_masques(ctx), []
+    for li in ctx.db.scalars(select(Lien).where(Lien.objet_id == v.objet.id, Lien.objet_rev == v.revision.rev)):
         if li.cible_source:
+            if li.cible_source not in vis:
+                continue
             ex = ctx.db.get(Extrait, li.cible_extrait) if li.cible_extrait else None
             s = ctx.db.get(Source, li.cible_source)
             res.append({"ref": ex.ref if ex else s.code, "source": s.code, "nature": li.nature, "texte": ex.texte if ex else None})
-        else:
+        elif li.cible_objet not in masques:
             c = ctx.db.get(Objet, li.cible_objet)
-            res.append({"ref": c.code, "nature": li.nature, "rev": li.cible_rev, "perime": li.cible_rev != c.rev})
+            res.append({"ref": c.code, "nature": li.nature, "rev": li.cible_rev, "perime": li.nature != "mention" and li.cible_rev != c.rev})
     return res
 
 
 # --- Impacts ---------------------------------------------------------------------------------------
 
 def descendants(ctx: Ctx, *, objet_id=None, source_id=None) -> list[uuid.UUID]:
-    """Objets dépendant (directement ou non) de la cible, y compris par un périmètre de recherche."""
+    """Objets dépendant (directement ou non) de la cible, y compris par un périmètre de recherche. Une mention n'est pas un appui."""
     lignes = ctx.db.execute(text("""
         with recursive courant as (select l.objet_id, l.cible_objet, l.cible_source from liens l
-            join objets o on o.id=l.objet_id and o.rev=l.objet_rev where l.case_id=:c),
+            join objets o on o.id=l.objet_id and o.rev=l.objet_rev where l.case_id=:c and l.nature <> 'mention'),
         t(id) as (select objet_id from courant where cible_objet = cast(:o as uuid) or cible_source = cast(:s as uuid)
                   union select c.objet_id from courant c join t on c.cible_objet = t.id)
         select id from t"""), {"c": ctx.case.id, "o": objet_id, "s": source_id})
@@ -416,6 +501,7 @@ def journaliser(ctx: Ctx, *, objet: str, avant: Any, apres: Any, motif: str, con
         s = ctx.db.scalar(select(Source).where(Source.case_id == ctx.case.id, Source.code == objet))
         if s is not None:
             ctx.db.add(Lien(case_id=ctx.case.id, objet_id=o.id, objet_rev=1, nature="derivation", cible_source=s.id, cible_rev=s.transcription_rev))
+    _mentionner(ctx, o, motif, avant, apres, consequences, decision)
     evenement(ctx, "decision", {"code": code, "objet": objet, "apres": apres})
     auditer(ctx.db, "decision", user=ctx.user, case=ctx.case, objet=objet, correlation=ctx.correlation)
     ctx.db.flush()

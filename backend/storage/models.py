@@ -21,6 +21,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -128,7 +129,7 @@ class Source(Base):
     cree_le: Mapped[dt.datetime] = _maintenant()
     __table_args__ = (
         UniqueConstraint("case_id", "code"),
-        CheckConstraint("etat in ('recu','extraction','pret','partiel','illisible','non_reconnu','reserve','retire','quarantaine')"),
+        CheckConstraint("etat in ('recu','extraction','pret','partiel','illisible','non_reconnu','reserve','retire','quarantaine','efface')"),
         CheckConstraint("droit in ('public','autorise','restreint','extrait','mention','indetermine')"),
     )
 
@@ -174,7 +175,10 @@ class Exposition(Base):
     objet: Mapped[str | None] = mapped_column(String(60))
     statut: Mapped[str] = mapped_column(String(20))
     cree_le: Mapped[dt.datetime] = _maintenant()
-    __table_args__ = (CheckConstraint("statut in ('possible','constatee','declaree','inconnue','informee')"),)
+    __table_args__ = (CheckConstraint("statut in ('possible','constatee','declaree','inconnue','informee')"),
+                      # Une ouverture constatée par lecteur et par pièce, quel que soit le nombre de lectures.
+                      Index("uq_exposition_constatee", "case_id", "source_id", "lecteur", unique=True,
+                            postgresql_where=text("statut = 'constatee' and objet is null and source_id is not null")))
 
 
 class Unite(Base):
@@ -260,6 +264,7 @@ class Revision(Base):
     donnees: Mapped[dict] = mapped_column(JSONB)
     etat: Mapped[str] = mapped_column(String(30))
     auteur_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    auteur_origine: Mapped[str | None] = mapped_column(String(120))  # nom porté par une archive restaurée, sans compte ici
     origine: Mapped[str] = mapped_column(String(20), default="humain")
     motif: Mapped[str] = mapped_column(Text, default="")
     case_revision: Mapped[int] = mapped_column(Integer)
@@ -268,7 +273,10 @@ class Revision(Base):
 
 
 class Lien(Base):
-    """« objet (à sa révision) dépend de cible ». La cible est un objet ou une source."""
+    """« objet (à sa révision) dépend de cible ». La cible est un objet ou une source.
+
+    « perimetre » : la cible a été parcourue, sans que rien n'en soit repris. « mention » : l'objet écrit le code de la cible ;
+    il devient invisible pour qui ne doit pas connaître ce code, mais une révision de la cible ne le périme pas."""
     __tablename__ = "liens"
     id: Mapped[uuid.UUID] = _id()
     case_id: Mapped[uuid.UUID] = _case()
@@ -280,7 +288,7 @@ class Lien(Base):
     cible_extrait: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("extraits.id", ondelete="CASCADE"))
     cible_rev: Mapped[int | None] = mapped_column(Integer)
     __table_args__ = (
-        CheckConstraint("nature in ('soutien','contradiction','derivation','calcul','famille','perimetre')"),
+        CheckConstraint("nature in ('soutien','contradiction','derivation','calcul','famille','perimetre','mention')"),
         CheckConstraint("num_nonnulls(cible_objet, cible_source) = 1"),
     )
 
@@ -332,6 +340,8 @@ class Idempotence(Base):
     portee: Mapped[str] = mapped_column(String(200), primary_key=True)
     cle: Mapped[str] = mapped_column(String(120), primary_key=True)
     reponse: Mapped[dict] = mapped_column(JSONB)
+    empreinte: Mapped[str | None] = mapped_column(String(64))  # corps de la requête d'origine
+    acces: Mapped[list | None] = mapped_column(JSONB)          # pièces visibles et rôle quand la réponse a été rendue
     cree_le: Mapped[dt.datetime] = _maintenant()
 
 
@@ -492,6 +502,20 @@ AVANT_TABLES = [
       'àâäáãåçéèêëíìîïñóòôöõúùûüýÿÀÂÄÁÃÅÇÉÈÊËÍÌÎÏÑÓÒÔÖÕÚÙÛÜÝŸ’',
       'aaaaaaceeeeiiiinooooouuuuyyAAAAAACEEEEIIIINOOOOOUUUUYY''')) $$""",
 ]
+# Liens « mention » des révisions qui n'en ont pas : bases et archives antérieures à la migration 0002.
+MENTIONS = """
+    with vises as (
+      select distinct o.case_id, o.id, r.rev, m[1] as code
+      from objets o join revisions r on r.objet_id = o.id,
+           regexp_matches(replace(r.donnees::text, '\\n', ' '), '(?<![A-Za-z0-9_])([A-Z]+[0-9]+(?:-[0-9]+)?)(?![A-Za-z0-9_])', 'g') m
+      where (cast(:c as uuid) is null or o.case_id = cast(:c as uuid)) and m[1] <> o.code)
+    insert into liens (id, case_id, objet_id, objet_rev, nature, cible_objet, cible_source, cible_rev)
+    select gen_random_uuid(), v.case_id, v.id, v.rev, 'mention', x.id, s.id, coalesce(x.rev, s.transcription_rev)
+    from vises v left join objets x on x.case_id = v.case_id and x.code = v.code
+                 left join sources s on s.case_id = v.case_id and s.code = v.code and x.id is null
+    where (x.id is not null or s.id is not null)
+      and not exists (select 1 from liens l where l.objet_id = v.id and l.objet_rev = v.rev and l.nature <> 'perimetre'
+                      and (l.cible_objet = x.id or l.cible_source = s.id))"""
 APRES_TABLES = [
     """CREATE OR REPLACE FUNCTION cc_immuable() RETURNS trigger LANGUAGE plpgsql AS
     $$ BEGIN RAISE EXCEPTION 'révision immuable'; END $$""",
