@@ -393,7 +393,9 @@ def reviser(code: str, r: RevisionObjet, ctx: Ecriture) -> dict:
         otes = {x for x, _ in avant - apres}
         deps = [depot.Dep(x["ref"], x["nature"]) for x in depot.dependances(ctx, code) if x["nature"] != "mention" and x["ref"] not in otes]
         deps += [depot.Dep(x, n) for x, n in sorted(apres - avant)]
-    return presenter_objet(depot.reviser(ctx, code, d, rev_base=r.rev_base, etat=etat, motif=r.motif, deps=deps))
+    return presenter_objet(depot.reviser(ctx, code, d, rev_base=r.rev_base, etat=etat, motif=r.motif, deps=deps, titre=d["enonce"][:200] if cat == "A" else None,
+                                          # Approuver sans rien changer confirme le contenu : ce qui s'appuie dessus n'a pas à être revu.
+                                          propager_impacts=not (d == courant and etat == "approuvee")))
 
 
 class Gel(BaseModel):

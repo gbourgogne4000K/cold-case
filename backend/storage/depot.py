@@ -463,12 +463,20 @@ def descendants(ctx: Ctx, *, objet_id=None, source_id=None) -> list[uuid.UUID]:
     return [r[0] for r in lignes if r[0] != objet_id]
 
 
+def _crees(ctx: Ctx, o: Objet) -> set[str]:
+    d = ctx.db.scalar(select(Revision.donnees).where(Revision.objet_id == o.id, Revision.rev == o.rev)) or {}
+    return {c for s in d.get("sections", {}).values() for c in s.get("crees", [])}
+
+
 def propager(ctx: Ctx, *, objet_id=None, source_id=None, motif: str) -> list[str]:
     """Marque les descendants « à réexaminer » sans effacer leur état ni leur ancienne décision."""
-    codes = []
+    codes, parti = [], ctx.db.get(Objet, objet_id) if objet_id else None
     for oid in descendants(ctx, objet_id=objet_id, source_id=source_id):
         o = ctx.db.get(Objet, oid)
         if o.categorie == "J" or o.code == ctx.fiche:
+            continue
+        # La fiche qui a fait naître l'objet décrit sa naissance : la suite de sa vie ne la remet pas en cause.
+        if parti is not None and o.categorie == "MOD" and o.module == parti.module and parti.code in _crees(ctx, o):
             continue
         o.a_reexaminer, o.motif_reexamen = True, motif
         codes.append(o.code)

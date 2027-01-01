@@ -112,3 +112,15 @@ def test_revision_immuable_en_base(client):
     _h(client, categorie="ENT", donnees={"nom": "x"})
     with pytest.raises(DBAPIError), transaction() as db:
         db.query(Revision).update({"motif": "altéré"})
+
+
+def test_approuver_ne_perime_rien_corriger_si(client):
+    from tests.modules.outils import assertion
+    client.importer("a.txt", "L01 — La lampe est allumée.")
+    a = assertion(client, "S001@1:L01", "La lampe est allumée")
+    b = _h(client, categorie="ENT", donnees={"nom": "x"}, deps=[a])
+    o = client.get(f"/objects/{a}")
+    client.post(f"/objects/{a}/revisions", {"donnees": o["donnees"], "rev_base": 1, "etat": "approuvee", "motif": "conforme au passage"})
+    assert client.get("/impacts")["elements"] == []
+    r = client.post(f"/objects/{a}/revisions", {"donnees": {**o["donnees"], "enonce": "Une lampe est allumée"}, "rev_base": 2, "motif": "énoncé précisé"})
+    assert r["titre"] == "Une lampe est allumée" and [x["code"] for x in client.get("/impacts")["elements"]] == [b]
