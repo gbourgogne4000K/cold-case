@@ -258,7 +258,7 @@ def presenter_objet(v: depot.Vue) -> dict:
     o = v.objet
     return {"code": o.code, "categorie": o.categorie, "module": o.module, "titre": o.titre, "etat": o.etat, "rev": v.revision.rev,
             "rev_courante": o.rev, "a_reexaminer": o.a_reexaminer, "motif_reexamen": o.motif_reexamen, "origine": v.revision.origine,
-            "donnees": v.donnees, "modifie_le": v.revision.cree_le.isoformat()}
+            "donnees": {k: x for k, x in v.donnees.items() if k != "chemin"}, "modifie_le": v.revision.cree_le.isoformat()}
 
 
 def _liste(cat: str):
@@ -281,7 +281,7 @@ def objet(code: str, ctx: Lecture, rev: int | None = None) -> dict:
 def revisions_objet(code: str, ctx: Lecture) -> list[dict]:
     noms = {u.id: u.nom for u in ctx.db.scalars(select(User))}
     return [{"rev": r.rev, "etat": r.etat, "motif": r.motif, "origine": r.origine, "auteur": noms.get(r.auteur_id), "le": r.cree_le.isoformat(),
-             "donnees": r.donnees} for r in depot.historique(ctx, code)]
+             "donnees": {k: x for k, x in r.donnees.items() if k != "chemin"}} for r in depot.historique(ctx, code)]
 
 
 class RevisionObjet(BaseModel):
@@ -294,7 +294,7 @@ class RevisionObjet(BaseModel):
 @router.post("/cases/{case}/objects/{code}/revisions", status_code=201)
 def reviser(code: str, r: RevisionObjet, ctx: Ecriture) -> dict:
     v = depot.objet(ctx, code)
-    if v.objet.categorie in ("J", "CALC", "MOD"):
+    if v.objet.categorie in ("J", "CALC", "MOD", "EXP"):
         raise Invalide("Cet élément ne se modifie pas directement.")
     if v.objet.categorie == "T" and r.etat == "gele":
         raise Invalide("Le gel passe par son action dédiée.")
