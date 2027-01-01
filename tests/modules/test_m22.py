@@ -109,3 +109,19 @@ def test_taches_paralleles_et_operations_en_attente(site):
     client.op("M22.5", {"de": "hall", "vers": "hall"}, f, statut=422)
     client.op("M22.4", {"depart_min": "20 h", "arrivee_max": "20 h 01", "hypothese": True}, f)
     assert "Aucun parcours" in client.op("M22.5", {"de": "hall", "vers": "atelier"}, f, statut=422)["erreur"]["message"]
+
+
+def test_heures_approchees_ne_rendent_pas_un_parcours_impossible(client):
+    client.importer("p.txt", "L01 - P quitte le hall vers 20 h.\nL02 - P est à l'atelier à 20 h 01.\nL03 - P quitte le hall à 20 h.")
+    f = client.op("M22.1", {"lieux": lieux("hall", "atelier"), "passages": [passage("nord", "hall", "atelier", "5 min", hypothese=False, citation="S001@1:L02")]})["code"]
+    def rep(lieu, h, ref):
+        return {"personne": "P", "lieu": lieu, "au_plus_tot": h, "au_plus_tard": h, "presence": "entree_dans_le_lieu", "citation": ref}
+    for ref, nature in (("S001@1:L01", "tension_sous_hypotheses"), ("S001@1:L03", "impossible")):
+        r = client.op("M22.2", {"reperes": [rep("hall", "20 h", ref), rep("atelier", "20 h 01", "S001@1:L02")]}, f)
+        assert r["sections"]["2"]["sortie"]["personnes"][0]["segments"][0]["nature"] == nature
+        assert ("vers 20 h" in str(client.get(f"/objects/{r['calculs'][0]}")["donnees"].get("reserves", []))) == (ref == "S001@1:L01")
+    client.op("M22.3", {"parcours": [{"nom": "x", "personne": "P", "depart": "hall", "passages": ["nord"]}]}, f)
+    for ref, verdict in (("S001@1:L01", "tension_sous_hypotheses"), ("S001@1:L03", "incompatible")):
+        r = client.op("M22.4", {"depart_min": "20 h", "arrivee_max": "20 h 01", "citation": ref}, f)
+        assert r["sections"]["4"]["sortie"]["essais"][0]["verdict"] == verdict and bool(r["sections"]["4"]["sortie"]["reserves"]) == (ref == "S001@1:L01")
+        assert ("Réserves de ce calcul" in str(r["vues"])) == (ref == "S001@1:L01")

@@ -30,8 +30,8 @@ def d(client):
     hypothese(c, "a"), hypothese(c, "b")
     objet(c, "ENT", {"type": "personne", "libelle": "P1", "autres_noms": [], "mentions": [{"ref": "S001@1:L01", "graphie": MARQUE}]}, deps=["S001@1:L01"])
     c.a = assertion(c, "S001@1:L01", "Départ à 8 h", "observation")
-    b = lambda a, z: {"min": a, "max": z, "hypothese": True}  # noqa: E731
-    c.t = c.op("M20.1", {"depart": b("8 h", "8 h 02"), "arrivee": b("8 h 20", "8 h 20"), "duree": {"distance": "600", "vitesse_max": "1", "libre": True, "citation": "S001@1:L02", "citation_vitesse": "S001@1:L02"}})["code"]
+    b = lambda a, z, ref: {"min": a, "max": z, "citation": ref}  # noqa: E731
+    c.t = c.op("M20.1", {"depart": b("8 h", "8 h 02", "S001@1:L01"), "arrivee": b("8 h 20", "8 h 20", "S002@1:L01"), "duree": {"distance": "600", "vitesse_max": "1", "libre": True, "citation": "S001@1:L02", "citation_vitesse": "S001@1:L02"}})["code"]
     c.op("M20.2", {}, c.t), c.op("M20.3", {}, c.t)
     calc = c.get(f"/fiches/{c.t}")["sections"]["2"]["calculs"][0]
     f = c.op("M51.1", {"propositions": [{"texte": f"Le trajet de {MARQUE} est réalisable.", "marque": "Calcul", "appuis": [calc], "conditions": [], "objection": "vitesse inconnue"}], "rivale": "H02", "desaccord": "identité"})["code"]

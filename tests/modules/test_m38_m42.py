@@ -55,7 +55,7 @@ def test_scenarios_refuses(s):
 @pytest.fixture
 def t(client):
     client.importer("t.txt", "L01 — Une lumière au quai.\nL02 — Une lumière au quai, dit la presse.\nL03 — La porte est ouverte.")
-    b = lambda a, c: {"min": a, "max": c, "hypothese": True}  # noqa: E731
+    b = lambda a, c: {"min": a, "max": c, "citation": "S001@1:L03"}  # noqa: E731
     client.m20 = client.op("M20.1", {"depart": b("0 h 00 min 45 s", "0 h 01 min 15 s"), "arrivee": b("0 h 05 min 30 s", "0 h 05 min 30 s"), "duree": {"min": "450", "libre": True, "hypothese": True}})["code"]
     objet(client, "G", {"description": "témoin", "origine": "S001@1:L01", "membres": ["S001@1:L01"], "justification": "reprise"}, deps=["S001@1:L01"])
     client.a = [assertion(client, "S001@1:L01", "Lumière au quai", famille="G01"), assertion(client, "S001@1:L02", "Lumière au quai", famille="G01"), assertion(client, "S001@1:L03", "Porte ouverte")]

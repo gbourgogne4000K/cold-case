@@ -71,6 +71,26 @@ def verifier(donnees: Mapping, temoin: Mapping) -> bool:
     return x + t == y and dep.contient(x) and dur.contient(t) and arr.contient(y)
 
 
+# Une heure rapportée peut dater le début de l'événement, sa fin, ou le moment où on l'a constaté. L'instant utile est alors plus tard, ou plus tôt.
+LECTURES = {"debut": "max", "fin_ou_constat": "min"}
+
+
+def autres_instants(donnees: Mapping, approches: Sequence[str]) -> list[dict]:
+    """Refait le calcul en admettant que l'heure approximative de départ ou d'arrivée date un autre instant de l'événement.
+
+    La durée de l'événement n'étant pas connue, la borne s'ouvre du côté visé. `ecart_necessaire` est le décalage à partir duquel le conflit disparaît,
+    None si cette lecture ne le lève pas.
+    """
+    ref, res = fenetre(donnees), []
+    for nom in approches:
+        for lecture, cote in LECTURES.items():
+            f = fenetre({**donnees, nom: {**donnees[nom], cote: None}})
+            leve = ref["verdict"] == "incompatible" and f["verdict"] != "incompatible"
+            res.append({"sur": nom, "lecture": lecture, "verdict": f["verdict"], "leve_le_conflit": leve, "ecart_necessaire": ref["deficit"] if leve else None,
+                        "ecart_strict": leve and ref["frontiere"], "temoin": f["temoin"]})
+    return res
+
+
 PARAMETRES = ("depart.min", "depart.max", "duree.min", "duree.max", "arrivee.min", "arrivee.max")
 
 

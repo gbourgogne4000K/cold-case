@@ -53,3 +53,55 @@ def test_conclusions_refusees(d):
     d.op("M51.4", {"incertitudes": ["vitesse"]}, f)
     r = d.op("M51.5", {"resume": "Le trajet est réalisable et tout est clair pour tout le monde."}, f)
     assert r["sections"]["5"]["sortie"]["conditions_absentes_du_resume"] == ["horloge corrigée", "identité indéterminée"]
+
+
+@pytest.fixture
+def reserve(d):
+    d.reserve = "heure de départ non établie (« vers 20 h » dans la pièce)"
+    d.calc = objet(d, "CALC", {"moteur": "x", "version": "1", "parametres": {}, "resultat": {}, "empreinte": "r", "reserves": [d.reserve]})
+    return d
+
+
+@pytest.mark.limite("M51.1", "M51.5")
+def test_reserve_d_un_calcul_reprise_ou_levee(reserve):
+    d, base = reserve, {"rivale": "H02", "desaccord": "identité"}
+    for marque in ("Calcul", "Déduction"):
+        m = d.op("M51.1", {"propositions": [_p(d, marque=marque)], **base}, statut=422)["erreur"]["message"]
+        assert d.reserve in m and d.calc in m and "conditions" in m
+    f = d.op("M51.1", {"propositions": [_p(d, conditions=["Heure de départ non établie, « vers 20 h » dans la pièce"])], **base})
+    assert f["sections"]["1"]["sortie"]["propositions"][0]["reserves"][0]["etat"] == "reprise"
+    f = f["code"]
+    d.op("M51.2", REC, f), d.op("M51.3", {"attributions": [{"acte": "passage filmé"}]}, f), d.op("M51.4", {"incertitudes": ["vitesse"]}, f)
+    r = d.op("M51.5", {"resume": "Le trajet ne tient pas dans la fenêtre. L'identité reste indéterminée."}, f)
+    assert r["etat_operation"] == "partielle" and "vers 20 h" in r["sections"]["5"]["motif"]
+    r = d.op("M51.5", {"resume": f"Le trajet ne tient pas dans la fenêtre, {d.reserve}. L'identité reste indéterminée."}, f)
+    assert r["etat_operation"] == "realisee"
+
+
+def test_reserve_levee_avec_motif(reserve):
+    d, base = reserve, {"rivale": "H02", "desaccord": "identité"}
+    lev = {"reserve": d.reserve, "motif": "le registre du port donne 20 h 02", "citation": "S001@1:L01"}
+    d.op("M51.1", {"propositions": [_p(d, reserves_levees=[{**lev, "motif": "non"}])], **base}, statut=422)
+    assert "aucun calcul" in d.op("M51.1", {"propositions": [_p(d, reserves_levees=[{**lev, "reserve": "autre chose"}])], **base}, statut=422)["erreur"]["message"]
+    r = d.op("M51.1", {"propositions": [_p(d, reserves_levees=[lev])], **base})
+    assert r["sections"]["1"]["sortie"]["propositions"][0]["reserves"] == [{"calcul": d.calc, "reserve": d.reserve, "etat": "levee", "motif": lev["motif"], "ref": "S001@1:L01"}]
+    assert "réserve levée" in str(d.get(f"/fiches/{r['code']}")["vues"])
+
+
+def test_la_fiche_de_trajet_citee_porte_ses_reserves(d):
+    d.importer("v.txt", "L01 - Il est sorti vers 20 h.\nL02 - Arrivée à 20 h 10.")
+    b = lambda h, ref: {"min": h, "max": h, "citation": ref}  # noqa: E731
+    t = d.op("M20.1", {"depart": b("20 h", "S002@1:L01"), "arrivee": b("20 h 10", "S002@1:L02"), "duree": {"min": "25 min", "libre": True, "citation": "S002@1:L02"}})["code"]
+    d.op("M20.2", {}, t)
+    base = {"rivale": "H02", "desaccord": "identité"}
+    assert "vers 20 h" in d.op("M51.1", {"propositions": [_p(d, marque="Déduction", appuis=[t])], **base}, statut=422)["erreur"]["message"]
+    # M42 conclut aussi sur un calcul : même exigence.
+    calc = d.get(f"/fiches/{t}")["sections"]["2"]["calculs"][0]
+    c = {"id": "trajet", "texte": "Le trajet ne tient pas", "suffisants": [[calc]]}
+    m = d.op("M42.1", {"conclusions": [c]}, statut=422)["erreur"]["message"]
+    f = d.op("M42.1", {"trajet": t, "conclusions": [{**c, "conditions": [m.split("« ", 2)[2].split(" ». Recopiez")[0]]}],
+                       "parametres": [{"nom": "duree", "chemin": "duree.min", "statut": "adopte", "variation_min": "-900", "variation_max": "0"}]})
+    assert f["sections"]["1"]["sortie"]["verdict"] == "tension_sous_hypotheses"
+    d.op("M42.3", {}, f["code"])
+    x = d.op("M42.5", {}, f["code"])["sections"]["5"]["sortie"]["classement"][0]
+    assert "tension sous ces hypothèses" in x["conclusion"] and x["classement"] == "sensible" and x["reserves"]

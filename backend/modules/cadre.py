@@ -39,6 +39,7 @@ from backend.config import RACINE
 from backend.domain import droits
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import EnAttente, ErreurMetier, Interdit, Introuvable, Invalide
+from backend.domain.objets import Calcul
 from backend.storage import depot
 from backend.storage.depot import Dep, Vue
 from backend.storage.models import Objet, OperationMethode, Revision, Unite
@@ -218,17 +219,18 @@ class Op:
         self.deps.append(Dep(v.code))
         return v
 
-    def calcul(self, moteur: str, version: str, parametres: dict, resultat: dict, titre: str = "") -> str:
-        """Enregistre un résultat du noyau de calcul. Mêmes paramètres et même version = même CALC."""
-        empreinte = hashlib.sha256(json.dumps([moteur, version, parametres], sort_keys=True, default=str).encode()).hexdigest()
+    def calcul(self, moteur: str, version: str, parametres: dict, resultat: dict, titre: str = "", *, hypotheses: list[str] = (), reserves: list[str] = ()) -> str:
+        """Enregistre un résultat du noyau de calcul. Mêmes paramètres, même version, mêmes hypothèses et mêmes réserves = même CALC."""
+        joints = {k: list(dict.fromkeys(v)) for k, v in (("hypotheses", hypotheses), ("reserves", reserves)) if v}
+        empreinte = hashlib.sha256(json.dumps([moteur, version, parametres, *([joints] if joints else [])], sort_keys=True, default=str).encode()).hexdigest()
         for v in depot.lister(self.ctx, "CALC"):
             if v.donnees["empreinte"] == empreinte and v.donnees["resultat"] == json.loads(json.dumps(resultat, default=str)):
                 code = v.code
                 break
         else:
-            code = depot.creer(self.ctx, "CALC", json.loads(json.dumps({"moteur": moteur, "version": version, "parametres": parametres,
-                               "resultat": resultat, "empreinte": empreinte}, default=str)), titre=titre or moteur, etat="calcule",
-                               module=self.art.module, deps=[Dep(d.ref, "calcul") for d in [*self.deps, *self.recopies([parametres, resultat])] if d.nature != "perimetre"],
+            contenu = Calcul.model_validate(json.loads(json.dumps({"moteur": moteur, "version": version, "parametres": parametres, "resultat": resultat, "empreinte": empreinte, **joints}, default=str)))
+            code = depot.creer(self.ctx, "CALC", contenu.model_dump(mode="json", exclude_unset=True), titre=titre or moteur, etat="calcule",
+                               module=self.art.module, deps=[Dep(d.ref, "calcul") for d in [*self.deps, *self.recopies([parametres, resultat, joints])] if d.nature != "perimetre"],
                                motif=self.definition.id, journal=False).code
         self.calculs.append(code)
         self.deps.append(Dep(code, "calcul"))

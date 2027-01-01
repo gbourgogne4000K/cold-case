@@ -167,3 +167,14 @@ def test_taches_paralleles_et_successives():
                          {"nom": "couper", "personne": "P", "min": 120, "max": "libre", "parallele": "cuisine"}, {"nom": "lire", "personne": "Q", "min": 5, "max": 5}])
     assert (r["P"]["min"], r["P"]["max"]) == (360, None)
     assert r["Q"]["max"] == 5
+
+
+def test_autres_instants_disent_l_ecart_qui_leve_le_conflit():
+    from backend.analysis import trajets
+    d = {"depart": {"min": 0, "max": 0}, "duree": {"min": 600, "max": "libre"}, "arrivee": {"min": 300, "max": 300}}
+    r = {(x["sur"], x["lecture"]): x for x in trajets.autres_instants(d, ["depart", "arrivee"])}
+    assert [k for k, x in r.items() if x["leve_le_conflit"]] == [("depart", "fin_ou_constat"), ("arrivee", "debut")]
+    assert all(x["ecart_necessaire"] == (300 if x["leve_le_conflit"] else None) for x in r.values())
+    for e, v in ((299, "incompatible"), (300, "compatible")):
+        assert trajets.fenetre({**d, "depart": {"min": -e, "max": 0}})["verdict"] == v
+    assert d["depart"] == {"min": 0, "max": 0}

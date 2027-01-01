@@ -130,3 +130,13 @@ def test_exact_et_affichage():
     assert lisible(F(1, 20)) == "0,05"
     assert lisible(100) == "100"
     assert racine_affichee(F(2)) == F(141, 100)
+
+
+@pytest.mark.parametrize(("texte", "bornes", "attendu"), [
+    ("Il est sorti vers 20 h.", ["20 h", "20 h"], "vers 20 h"), ("Il est sorti vers 20 h.", ["19 h 50", "20 h 10"], "vers 20 h"), ("Sortie à 20 h environ", ["20 h"], "20 h environ"),
+    ("Sortie aux alentours de 20 h 15", ["20 h 15"], "aux alentours de 20 h 15"), ("Vers huit heures du soir, elle part", ["20 h"], "Vers huit heures"), ("She left around 8:30 pm", ["20 h 30"], "around 8:30"),
+    ("vers 20 h ou 20 h 30", ["20 h 30"], "20 h 30"), ("peu après 21 h 07", ["21 h 07"], "peu après 21 h 07"),
+    ("Sortie à 20 h, retour vers 23 h.", ["20 h", "20 h"], None), ("Sortie à 20 h, retour vers 23 h.", ["23 h"], "vers 23 h"), ("entre 20 h et 20 h 15", ["20 h", "20 h 15"], None),
+    ("au plus tard à 20 h", ["20 h"], None), ("Il marche vers la halle à 20 h.", ["20 h"], None), ("Départ à 20 h", ["19 h 55", "20 h 05"], None), ("Il marche vers 12 personnes", ["20 h"], None)])
+def test_heure_approchee(texte, bornes, attendu):
+    assert t.heure_approchee(texte, [t.lire_heure(b) for b in bornes]) == attendu

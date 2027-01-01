@@ -68,6 +68,16 @@ def convertir(hor: dict, brut: Intervalle) -> dict:
     return {**c, "marge": marge, "reference": temps.corriger(brut.plus(marge), c["correction"])}
 
 
+def reserves_horloge(hor: dict) -> list[str]:
+    """Ce qui manque au contrôle de cette horloge. Deux points communs (M18.4) remplacent le décalage supposé et son signe."""
+    if hor["deja_corrige"]:
+        return []
+    signes = {p.get("signe") for p in hor["periodes"]}
+    return [t for vrai, t in ((any("hypothese" in p["appuis"] for p in hor["periodes"]), f"décalage de « {hor['nom']} » adopté par hypothèse"),
+                              ("non_verifie" in signes, f"signe du décalage de « {hor['nom']} » non vérifié"),
+                              ("desaccord" in signes, f"décalage de « {hor['nom']} » contredit par l'événement de contrôle")) if vrai]
+
+
 def lire_evenement(op: Op, code: str) -> dict:
     """Bornes de référence d'un E à sa révision courante, avec ce qu'il partage avec son horloge.
 
@@ -290,10 +300,11 @@ def decalage(op: Op, e: Decalage) -> Sortie:
         if signe == "desaccord":
             alertes.append(f"« {e.controle.libelle} » ne confirme ni ce décalage ni son opposé : calibration à reprendre.")
     bornes = {"min": rendre(corr.min), "max": rendre(corr.max)}
-    suites = maj_horloge(op, code, periodes=[{"type": "stable", "debut": None, "fin": None, **bornes, "appuis": [source["ref"] or "hypothese"], "atteste": None}])
+    suites = maj_horloge(op, code, periodes=[{"type": "stable", "debut": None, "fin": None, **bornes, "appuis": [source["ref"] or "hypothese", *(["hypothese"] if source["ref"] and source["hypothese"] else [])], "atteste": None, "signe": signe}])
     table = _table(op.objet(code).donnees, op.section(1)["lectures"])
     op.calcul("horloge", temps.VERSION, {"correction": bornes, "lectures": [[x["cle"], x["brut_s"]] for x in table]},
-              {"table": [[x["cle"], x["min_s"], x["max_s"]] for x in table]}, "Conversion des heures affichées")
+              {"table": [[x["cle"], x["min_s"], x["max_s"]] for x in table]}, "Conversion des heures affichées",
+              reserves=reserves_horloge(op.objet(code).donnees))
     return Sortie({"correction": bornes, "convention": temps.CONVENTION, "source": source, "signe": signe, "controle": e.controle and e.controle.libelle,
                    "table": table, "evenements_recalcules": suites}, "realisee" if signe == "confirme" else "partielle",
                   {"non_verifie": "Signe non vérifié sur un événement commun connu.", "desaccord": "L'événement de contrôle contredit le décalage."}.get(signe, ""), alertes)
@@ -503,7 +514,8 @@ def partager(op: Op, e: Partager) -> Sortie:
                 _poser(op, f["evenement"], code, p)
     op.calcul("horloge_partagee", temps.VERSION, {"horloge": {k: hor[k] for k in ("periodes", "marge", "deja_corrige")}, "paires": [p.model_dump() for p in e.paires],
                                                   "evenements": [{"code": f["evenement"], "brut": f["brut"]} for f in faits]},
-              {"differences": diffs, "corriges": [f["corrige"] for f in faits]}, "Décalage partagé")
+              {"differences": diffs, "corriges": [f["corrige"] for f in faits]}, "Décalage partagé",
+              reserves=reserves_horloge(hor) if faits or any(not d["decalage_partage"] for d in diffs) else [])
     return Sortie({"differences": diffs, "evenements": faits, "horloge": code}, alertes=alertes)
 
 

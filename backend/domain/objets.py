@@ -98,6 +98,17 @@ class Test(Contenu):
     retour: str | None = None
 
 
+class Calcul(Contenu):
+    """CALC : résultat du noyau de calcul, avec ce qui l'accompagne jusqu'aux conclusions. Écrit par le seul moteur, d'où son absence de MODELES."""
+    moteur: str
+    version: str
+    parametres: dict | list
+    resultat: dict | list
+    empreinte: str
+    hypotheses: list[str] = []         # ce que le calcul suppose
+    reserves: list[str] = []           # ce qui peut le faire tomber : une conclusion la reprend, ou dit pourquoi elle est levée
+
+
 MODELES: dict[str, type[Contenu]] = {"A": Assertion, "G": Famille, "E": EvenementE, "D": Ecart, "H": Hypothese, "T": Test}
 
 # États qu'une révision directe peut donner, selon le droit de celui qui écrit. « gele » n'y figure pas : il a son action.

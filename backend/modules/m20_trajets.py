@@ -1,7 +1,7 @@
 """M20 • Tester un trajet et son seuil de bascule. Possible sous les bornes reçues ne veut jamais dire réalisé."""
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field
 
@@ -18,6 +18,14 @@ from backend.modules.m17_heures import (
     heure_interdite,
 )
 from backend.modules.m18_horloges import decalage_origines, lire_evenement
+from backend.modules.reserves import (
+    PAR_HYPOTHESE,
+    TENSION,
+    lisible as verdict_lisible,
+    nuancer,
+    raisons_de_l_evenement,
+    raisons_du_passage,
+)
 
 SENS = {"arrivee_au_plus_tot_apres_la_fin": "même au plus vite, l'arrivée tombe après la fin de la fenêtre observée",
         "arrivee_au_plus_tard_avant_le_debut": "même au plus lent, l'arrivée tombe avant le début de la fenêtre observée"}
@@ -29,6 +37,7 @@ class Instant(Justifie):
     max: Heure | None = Field(None, title="Au plus tard")
     min_inclus: bool = Field(True, title="Borne basse incluse")
     max_inclus: bool = Field(True, title="Borne haute incluse")
+    approximative: bool = Field(False, title="Heure non établie", description="À cocher si l'heure est approchée, ou si elle peut dater un autre moment que ce départ ou cette arrivée. « Vers » et « environ » sont reconnus seuls dans la pièce")
 
 
 class DureeTrajet(Justifie):
@@ -48,6 +57,7 @@ class Borner(Entree):
     duree: DureeTrajet = Field(title="Durée")
     arrivee: Instant = Field(title="Arrivée observée")
     dependances: list[str] = Field([], title="Dépendances entre ces valeurs", description="Par exemple une durée déduite de la même horloge. Une horloge commune à deux événements est détectée seule")
+    reserves: list[Annotated[str, Field(min_length=5)]] = Field([], title="Réserves à garder avec le résultat", description="Ce qui pourrait faire tomber ce calcul. Courtes : toute conclusion qui le cite devra les reprendre ou les lever")
 
 
 @operation("M20.1", Borner)
@@ -90,10 +100,31 @@ def borner(op: Op, e: Borner) -> Sortie:
     if commune:  # un seul décalage : on calcule dans le temps de l'horloge, où il n'intervient pas
         repere = {"type": "horloge_partagee", "horloge": sources["depart"]["horloge"], "correction": lus["depart"]["correction"].json(), "lectures": lectures}
     inconnues = trajets.lire(bornes)[3]
+    reserves = _reserves(op, e, lus, sources, commune)
     return Sortie({"unite": "s", "origine": origine, "fuseau": op.ctx.case.fuseau, "bornes": bornes, "sources": sources, "repere": repere, "dependances": e.dependances, "bornes_inconnues": inconnues,
-                   "identite": "non établie par ce calcul"},
-                  alertes=(["Départ et arrivée sont lus sur la même horloge : son décalage est compté une seule fois."] if commune else []),
+                   "identite": "non établie par ce calcul", "reserves": reserves},
+                  alertes=[f"Réserve : {r['texte']}." for r in reserves] + (["Départ et arrivée sont lus sur la même horloge : son décalage est compté une seule fois."] if commune else []),
                   titre=f"Trajet de {sources['depart']['ref'] or 'départ'} à {sources['arrivee']['ref'] or 'arrivée'}")
+
+
+NOMS = {"depart": "départ", "duree": "durée", "arrivee": "arrivée"}
+HEURE_DE = {"depart": "heure de départ", "arrivee": "heure d'arrivée"}
+
+
+def _reserves(op: Op, e: Borner, lus: dict, sources: dict, commune: bool) -> list[dict]:
+    """Ce qui suit le résultat jusqu'aux conclusions. `approche` : une heure non établie, qui interdit de parler d'incompatibilité."""
+    res = []
+    for nom, x in (("depart", e.depart), ("arrivee", e.arrivee)):
+        raisons, autres = raisons_de_l_evenement(op, lus[nom], horloge_commune=commune) if nom in lus else ([], [])
+        if nom not in lus and x.citation:
+            raisons += raisons_du_passage(op.citer(x.citation)["texte"], [x.min, x.max])
+        raisons += ([PAR_HYPOTHESE] if x.hypothese else []) + (["déclarée approximative"] if x.approximative else [])
+        if raisons:
+            res.append({"sur": nom, "approche": True, "texte": f"{HEURE_DE[nom]} non établie ({', '.join(dict.fromkeys(raisons))})"})
+        res += [{"sur": nom, "approche": False, "texte": a} for a in autres]
+    if sources["duree"]["hypothese"]:
+        res.append({"sur": "duree", "approche": False, "texte": f"durée du trajet {PAR_HYPOTHESE}"})
+    return res + [{"sur": None, "approche": False, "texte": t} for t in dict.fromkeys(e.reserves)]
 
 
 def _glisse(iv: Intervalle, s, mi: bool, ma: bool) -> dict:
@@ -125,6 +156,29 @@ def _donnees(s1: dict) -> dict:
     return {"depart": lect["depart"], "duree": b["duree"], "arrivee": lect["arrivee"]} if lect else dict(b)
 
 
+def _textes(s1: dict) -> list[str]:
+    """Réserves à joindre au calcul. Une fiche antérieure à ce champ n'en porte pas."""
+    return [r["texte"] for r in s1.get("reserves", [])]
+
+
+def _approches(s1: dict) -> list[str]:
+    return list(dict.fromkeys(r["sur"] for r in s1.get("reserves", []) if r["approche"]))
+
+
+def _hypotheses(s1: dict) -> list[str]:
+    src = s1["sources"]
+    return ["horloge commune, décalage compté une fois" if s1["repere"]["type"] != "reference" else "bornes indépendantes", *s1["dependances"],
+            *(["horloges du départ et de l'arrivée supposées concordantes, aucune n'est raccordée"] if not (src["depart"]["horloge"] or src["arrivee"]["horloge"]) else [])]
+
+
+def _fenetre(s1: dict, d: dict) -> dict:
+    """Fenêtre et verdict. Avant d'annoncer un conflit fondé sur une heure non établie, le calcul est refait en supposant qu'elle date un autre instant."""
+    r, sur = calculer(trajets.fenetre, d), _approches(s1)
+    if not sur or r["verdict"] != "incompatible":
+        return r
+    return {**r, "verdict": TENSION, "autres_instants": [{**x, "verdict": nuancer(x["verdict"], True)} for x in trajets.autres_instants(d, sur)]}
+
+
 def _vers_reference(s1: dict, res: dict) -> dict:
     """Ramène fenêtres et témoin en heure de référence. Sur une horloge commune, le témoin prend une correction admise."""
     if not s1["repere"].get("lectures"):
@@ -134,16 +188,37 @@ def _vers_reference(s1: dict, res: dict) -> dict:
     for nom in ("arrivee_calculee", "arrivee", "depart"):
         if r[nom]:
             r[nom] = Intervalle.lu(r[nom]).plus(corr).json()
-    if r["temoin"]:
-        r["temoin"] = {**r["temoin"], "depart": rendre(exact(r["temoin"]["depart"]) + k), "arrivee": rendre(exact(r["temoin"]["arrivee"]) + k), "correction": rendre(k)}
+    def caler(w):
+        return w and {**w, "depart": rendre(exact(w["depart"]) + k), "arrivee": rendre(exact(w["arrivee"]) + k), "correction": rendre(k)}
+    r["temoin"] = caler(r["temoin"])
+    if "autres_instants" in r:
+        r["autres_instants"] = [{**x, "temoin": caler(x["temoin"])} for x in r["autres_instants"]]
     return r
 
 
+LECTURES = {"debut": "du début de l'événement", "fin_ou_constat": "de la fin de l'événement ou d'un constat fait après"}
+
+
+def _ecart(x: dict) -> str:
+    if x["ecart_necessaire"] is None:
+        return "ne lève pas le conflit"
+    return "lève le conflit dès qu'un écart existe" if x["ecart_strict"] else f"lève le conflit à partir de {temps.afficher_duree(x['ecart_necessaire'])} d'écart"
+
+
+def _phrase_tension(s1: dict, r: dict) -> str:
+    manque = "les fenêtres se touchent sur un instant qu'une borne exclut" if r["frontiere"] else f"il manque {temps.afficher_duree(r['deficit'])}, {SENS[r['sens']]}"
+    essais = " ".join(f"Si l'{HEURE_DE[x['sur']]} est celle {LECTURES[x['lecture']]}, ce décalage {_ecart(x)}." for x in r["autres_instants"] if x["leve_le_conflit"])
+    return f"Tension sous ces hypothèses : {manque}. Ce n'est pas une incompatibilité établie, car {' ; '.join(x['texte'] for x in s1['reserves'] if x['approche'])}. {essais}".strip()
+
+
 def _phrase(s1: dict, r: dict) -> str:
+    if r["verdict"] == TENSION:
+        return _phrase_tension(s1, r)
     if r["verdict"] == "incompatible":
         if r["frontiere"]:
             return "Les fenêtres se touchent sur un instant qu'une borne exclut : incompatible, sans déficit mesurable."
-        return f"Incompatible sous ces bornes : il manque {temps.afficher_duree(r['deficit'])}, {SENS[r['sens']]}."
+        suite = f" Sous réserve : {' ; '.join(_textes(s1))}." if _textes(s1) else ""
+        return f"Incompatible sous ces bornes : il manque {temps.afficher_duree(r['deficit'])}, {SENS[r['sens']]}.{suite}"
     w = r["temoin"]
     exemple = f"Exemple : départ {_heure(s1, w['depart'])}, durée {temps.afficher_duree(w['duree'])}, arrivée {_heure(s1, w['arrivee'])}."
     if r["verdict"] == "non_tranche":
@@ -170,10 +245,10 @@ class Croiser(Entree):
 def croiser(op: Op, e: Croiser) -> Sortie:
     s1 = op.section(1)
     d = _donnees(s1)
-    brut = calculer(trajets.fenetre, d)
-    code = op.calcul("fenetre", trajets.VERSION, {"bornes": d, "repere": s1["repere"]}, brut, "Fenêtre d'arrivée")
+    brut = _fenetre(s1, d)
+    code = op.calcul("fenetre", trajets.VERSION, {"bornes": d, "repere": s1["repere"]}, brut, "Fenêtre d'arrivée", hypotheses=_hypotheses(s1), reserves=_textes(s1))
     r = _vers_reference(s1, brut)
-    return Sortie({"calcul": code, "arrivee_calculee": r["arrivee_calculee"], "arrivee": r["arrivee"], "vide": r["arrivee"] is None,
+    return Sortie({"calcul": code, "arrivee_calculee": r["arrivee_calculee"], "arrivee": r["arrivee"], "vide": r["arrivee"] is None, "reserves": _textes(s1),
                    "hypothese": "horloge commune, décalage compté une fois" if s1["repere"]["type"] != "reference" else "bornes indépendantes",
                    "heures": r["arrivee"] and [_heure(s1, r["arrivee"]["min"]), _heure(s1, r["arrivee"]["max"])]}, *_renvoi(s1))
 
@@ -184,10 +259,10 @@ def croiser(op: Op, e: Croiser) -> Sortie:
 def chiffrer(op: Op, e: Croiser) -> Sortie:
     s1 = op.section(1)
     op.section(2)
-    r = calculer(trajets.fenetre, _donnees(s1))
-    return Sortie({"verdict": r["verdict"], "deficit": r["deficit"], "sens": r["sens"], "duree_disponible": r["duree_disponible"], "instant_frontiere": r["frontiere"], "frontiere_permise": r["frontiere"] and r["verdict"] != "incompatible",
+    r = _vers_reference(s1, _fenetre(s1, _donnees(s1)))
+    return Sortie({"verdict": r["verdict"], "deficit": r["deficit"], "sens": r["sens"], "duree_disponible": r["duree_disponible"], "instant_frontiere": r["frontiere"], "frontiere_permise": r["frontiere"] and r["verdict"] not in ("incompatible", TENSION),
                    "duree_max": "libre, aucune fin imposée" if r["duree_max_libre"] else "inconnue" if "duree.max" in r["bornes_inconnues"] else s1["bornes"]["duree"]["max"],
-                   "bornes_inconnues": r["bornes_inconnues"], "phrase": _phrase(s1, _vers_reference(s1, r))},
+                   "bornes_inconnues": r["bornes_inconnues"], "reserves": _textes(s1), "autres_instants": r.get("autres_instants", []), "phrase": _phrase(s1, r)},
                   "partielle" if r["verdict"] == "non_tranche" or s1["dependances"] else "realisee",
                   f"Bornes inconnues : {', '.join(r['bornes_inconnues'])}." if r["verdict"] == "non_tranche" else _renvoi(s1)[1])
 
@@ -228,8 +303,10 @@ def temoigner(op: Op, e: Temoigner) -> Sortie:
             duree["max"] = None
         avec = {**_essai(s1, {**d, "duree": duree}), "complements": lignes, "duree_totale": duree}
     final = avec or sans
-    op.calcul("fenetre", trajets.VERSION, {"bornes": {**d, "duree": final.get("duree_totale", d["duree"])}, "repere": s1["repere"]}, final["resultat"], "Durées possibles et couple témoin")
-    res = {"sans_complement": _resume(sans), "avec_complement": avec and {**_resume(avec), "complements": avec["complements"]}, "duree": final["resultat"]["duree"],
+    supposes = [f"« {c.libelle} » : durée {PAR_HYPOTHESE}" for c in e.complements if c.hypothese]
+    op.calcul("fenetre", trajets.VERSION, {"bornes": {**d, "duree": final.get("duree_totale", d["duree"])}, "repere": s1["repere"]}, final["resultat"], "Durées possibles et couple témoin",
+              hypotheses=_hypotheses(s1), reserves=[*_textes(s1), *supposes])
+    res = {"reserves": [*_textes(s1), *supposes], "sans_complement": _resume(sans), "avec_complement": avec and {**_resume(avec), "complements": avec["complements"]}, "duree": final["resultat"]["duree"],
            "temoin": final["resultat"]["temoin"], "temoin_verifie": final["resultat"]["temoin"] is not None, "phrase": _phrase(s1, final["resultat"])}
     if not e.complements:
         res["couple_impossible"] = _extreme(s1, d)
@@ -237,7 +314,7 @@ def temoigner(op: Op, e: Temoigner) -> Sortie:
 
 
 def _essai(s1, d) -> dict:
-    return {"resultat": _vers_reference(s1, calculer(trajets.fenetre, d))}
+    return {"resultat": _vers_reference(s1, _fenetre(s1, d))}
 
 
 def _resume(x: dict) -> dict:
@@ -277,18 +354,20 @@ def basculer(op: Op, e: Basculer) -> Sortie:
     s = calculer(trajets.seuil, d, leviers)
     vises = [x for x in (s["bascule_bas"], s["bascule_haut"]) if x is not None]
     autour = {rendre(exact(x) + k) for x in vises for k in (-1, 0, 1)}
-    essais = trajets.sensibilite(d, leviers, sorted({*map(exact, e.essais), *map(exact, autour), exact(0)}))
-    op.calcul("seuil", trajets.VERSION, {"bornes": d, "leviers": leviers}, s, f"Seuil : {LIBELLES[e.parametre]}")
+    sur, calcule = _approches(s1), s["verdict_actuel"]
+    essais = [{**x, "verdict": nuancer(x["verdict"], sur)} for x in trajets.sensibilite(d, leviers, sorted({*map(exact, e.essais), *map(exact, autour), exact(0)}))]
+    s["verdict_actuel"] = nuancer(calcule, sur)
+    op.calcul("seuil", trajets.VERSION, {"bornes": d, "leviers": leviers}, s, f"Seuil : {LIBELLES[e.parametre]}", hypotheses=_hypotheses(s1), reserves=_textes(s1))
     if not vises:
         phrase = f"Aucune variation de ce paramètre seul ({LIBELLES[e.parametre]}) ne change le résultat."
     else:
-        vers = "incompatible" if s["verdict_actuel"] == "compatible" else "compatible"
-        phrase = (f"Le résultat actuel est {s['verdict_actuel']}. Il devient {vers} " + " ou ".join(
-            f"{'à partir de' if s['verdict_actuel'] == 'incompatible' and s['seuil_inclus'] else 'au-delà de'} {lisible(x)} s ajoutées" for x in vises)
+        vers = "compatible" if calcule == "incompatible" else verdict_lisible(nuancer("incompatible", sur))
+        phrase = (f"Résultat actuel : {verdict_lisible(s['verdict_actuel'])}. Il devient : {vers}, " + " ou ".join(
+            f"{'à partir de' if calcule == 'incompatible' and s['seuil_inclus'] else 'au-delà de'} {lisible(x)} s ajoutées" for x in vises)
             + f" ({LIBELLES[e.parametre]}). Un trajet possible n'est pas un trajet réalisé.")
     return Sortie({"parametre": e.parametre, "libelle": LIBELLES[e.parametre], "unite": "s", "verdict_actuel": s["verdict_actuel"], "bascule_haut": s["bascule_haut"],
                    "bascule_bas": s["bascule_bas"], "seuil_inclus": s.get("seuil_inclus"), "plage_compatible": s["possible"], "temoin_au_seuil": s["temoin_au_seuil"], "essais": essais,
-                   "bornes_inconnues": s["bornes_inconnues"], "phrase": phrase},
+                   "bornes_inconnues": s["bornes_inconnues"], "reserves": _textes(s1), "phrase": phrase},
                   "partielle" if s["bornes_inconnues"] or s1["dependances"] else "realisee",
                   f"Seuil calculé sans {', '.join(s['bornes_inconnues'])}." if s["bornes_inconnues"] else _renvoi(s1)[1])
 
@@ -312,18 +391,19 @@ def _vues(art: Artefact) -> list[dict]:
     if s3:
         res.append({"type": "calcul", "titre": "Fenêtre d'arrivée", "code": s2["calcul"],
                     "entrees": {f"{NOMS[n]} {c}": _affiche(b[n][c], n, s1) for n in ("depart", "duree", "arrivee") for c in ("min", "max")},
-                    "resultat": {"verdict": s3["verdict"], "durée disponible": _plage(s3["duree_disponible"]), "arrivée possible": " à ".join(s2["heures"]) if s2["heures"] else "aucune", "déficit (s)": s3["deficit"]}, "phrase": (s4 or s3)["phrase"]})
+                    "resultat": {"verdict": s3["verdict"], **({"réserves": " ; ".join(_textes(s1))} if _textes(s1) else {}), "durée disponible": _plage(s3["duree_disponible"]), "arrivée possible": " à ".join(s2["heures"]) if s2["heures"] else "aucune", "déficit (s)": s3["deficit"]}, "phrase": (s4 or s3)["phrase"]})
+        if s3.get("autres_instants"):
+            res.append({"type": "tableau", "titre": "Si l'heure date un autre instant de l'événement", "colonnes": ["Heure", "Serait celle", "Effet", "Exemple"],
+                        "lignes": [[HEURE_DE[x["sur"]], LECTURES[x["lecture"]], {"etat": "variation" if x["leve_le_conflit"] else TENSION, "texte": _ecart(x)},
+                                    x["temoin"] and f"départ {_heure(s1, x['temoin']['depart'])}, arrivée {_heure(s1, x['temoin']['arrivee'])}"] for x in s3["autres_instants"]]})
     if s5:
         res.append({"type": "tableau", "titre": f"Sensibilité : {s5['libelle']}", "colonnes": ["Variation (s)", "Résultat", "Déficit (s)"],
-                    "lignes": [[x["variation"], {"etat": x["verdict"], "texte": x["verdict"].replace("_", " ")}, x["deficit"]] for x in s5["essais"]]})
+                    "lignes": [[x["variation"], {"etat": x["verdict"], "texte": verdict_lisible(x["verdict"])}, x["deficit"]] for x in s5["essais"]]})
     return res
 
 
 def _plage(d: dict) -> str:
     return " à ".join("borne inconnue" if d[k] is None else temps.afficher_duree(d[k]) for k in ("min", "max"))
-
-
-NOMS = {"depart": "départ", "duree": "durée", "arrivee": "arrivée"}
 
 
 def _affiche(v, nom: str, s1: dict) -> str:

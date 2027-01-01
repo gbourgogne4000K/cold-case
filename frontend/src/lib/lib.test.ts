@@ -39,7 +39,7 @@ describe('CSV', () => {
 describe('libellés', () => {
   it('accentue les codes et respecte les phrases', () => {
     expect(libelle('reponse_etayee')).toBe('Réponse étayée'); expect(libelle('defaut_d_acces')).toBe("Défaut d'accès"); expect(libelle('a_demander')).toBe('À demander'); expect(libelle('Porte A')).toBe('Porte A'); expect(libelle('mesure')).toBe('Mesure')
-    expect(libelleCle('reserve')).toBe('Réserve'); expect(ton('incompatible')).toBe('ecart'); expect(ton('inconnu_du_lot')).toBe('neutre')
+    expect(libelleCle('reserve')).toBe('Réserve'); expect(ton('incompatible')).toBe('ecart'); expect(ton('tension_sous_hypotheses')).toBe('revoir'); expect(libelle('tension_sous_hypotheses')).toBe('Tension sous ces hypothèses'); expect(ton('inconnu_du_lot')).toBe('neutre')
   })
   it('traduit les refus du validateur', () => { expect(traduireValidation('Field required')).toBe('Champ requis.'); expect(traduireValidation('Value error, Heure illisible')).toBe('Heure illisible') })
 })

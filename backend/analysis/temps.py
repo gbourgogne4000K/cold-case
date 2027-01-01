@@ -60,6 +60,38 @@ def heures_du_texte(texte: str) -> list[dict]:
     return res
 
 
+_ENVIRON = r"(?:vers|environ|à peu près|aux (?:alentours|environs)|autour|approximativement|presque|près|sur les|dans les|peu (?:après|avant)|about|around|approximately|circa|towards?)"
+_LETTRES = r"(?:une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt)"
+_AVANT = re.compile(rf"(?<!\w){_ENVIRON}{_ESP}(?:de|d['’]|les|l['’]|à|at)?{_ESP}$", re.I)
+_APRES = re.compile(rf"^{_ESP},?{_ESP}\(?(?:environ|à peu près|ou à peu près|approximativement|or so)(?!\w)", re.I)
+_MOTS_APPROCHES = re.compile(rf"(?<!\w){_ENVIRON}\s+(?:(?:de|d['’]|les|l['’]|à|at)\s*)?(?:{_LETTRES}(?:[\s-](?:et[\s-])?{_LETTRES})*\s+(?:heures?|o['’]clock)|midi|minuit|noon|midnight|\d{{1,2}}(?:[:.]\d{{2}})?\s*(?:[ap]\.?m|o['’]clock))(?!\w)", re.I)
+
+
+def heure_approchee(texte: str, valeurs: Sequence) -> str | None:
+    """Expression du passage qui rend ces bornes approximatives (« vers 20 h »), ou None.
+
+    Une borne écrite telle quelle dans le passage suit ce qui entoure cette heure-là. Une borne que le passage n'écrit pas est une marge
+    choisie par le lecteur : elle reste approximative si le passage l'est.
+    """
+    hs, approches, exactes = heures_du_texte(texte), {}, set()
+    for i, h in enumerate(hs):
+        avant, lie = _AVANT.search(texte[:h["debut"]]), i and re.fullmatch(r"\s*(?:et|ou|à|-|–)\s*", texte[hs[i - 1]["fin"]:h["debut"]]) and hs[i - 1]["debut"] in approches
+        apres = _APRES.search(texte[h["fin"]:])
+        if avant or apres or lie:
+            approches[h["debut"]] = (h["secondes"], texte[avant.start() if avant else h["debut"]:h["fin"] + (apres.end() if apres else 0)].strip())
+        elif h["secondes"] is not None:
+            exactes.add(h["secondes"] % JOUR)
+    bornes = [exact(v) % JOUR for v in valeurs if v is not None]
+    if not bornes:
+        return None
+    if vus := [t for s, t in approches.values() if s is not None and s % JOUR in bornes]:
+        return vus[0]
+    if all(b in exactes for b in bornes):
+        return None
+    lettres = _MOTS_APPROCHES.search(texte)
+    return next((t for _, t in approches.values()), lettres and lettres[0])
+
+
 def afficher_heure(s, jour: bool = True) -> str:
     """Secondes depuis 0 h vers « 21 h 07 min 15 s », avec « (+1 j) » après minuit."""
     s = exact(s)

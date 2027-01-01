@@ -10,6 +10,13 @@ from backend.analysis.exact import Exact, exact, rendre
 from backend.domain.erreurs import Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 from backend.modules.m17_heures import CITATION, Duree, Heure, Justifie, appui, calculer
+from backend.modules.reserves import (
+    PAR_HYPOTHESE,
+    TENSION,
+    lisible,
+    nuancer,
+    raisons_du_passage,
+)
 
 # --- M22.1 -----------------------------------------------------------------------------------------
 
@@ -105,6 +112,11 @@ def _joindre(ps: list[list]) -> list[list]:
     return [rendre(list(x)) for x in union([(exact(a), exact(b)) for a, b in ps], continu=True)]
 
 
+def _supposes(s1: dict) -> list[str]:
+    noms = [p["id"] for p in s1["passages"] if p.get("hypothese") or any(a.get("hypothese") for a in p["acces"])]
+    return [f"passages {PAR_HYPOTHESE} : {', '.join(noms)}"] if noms else []
+
+
 # --- M22.2 -----------------------------------------------------------------------------------------
 
 class Repere(Entree):
@@ -140,7 +152,8 @@ def tracer(op: Op, e: Tracer) -> Sortie:
             raise Invalide(f"Repère de {r.personne} à « {r.lieu} » : bornes inversées.")
         if (r.presence == "regard_depuis_le_seuil") != (r.seuil is not None):
             raise Invalide("Un regard depuis le seuil indique d'où l'on regarde, les autres présences non.")
-        par.setdefault(r.personne, []).append({**r.model_dump(), "citation": op.citer(r.citation)["ref"], "position": r.seuil or r.lieu})
+        c = op.citer(r.citation)
+        par.setdefault(r.personne, []).append({**r.model_dump(), "citation": c["ref"], "position": r.seuil or r.lieu, "non_etablie": raisons_du_passage(c["texte"], [r.au_plus_tot, r.au_plus_tard])})
     attestes: dict[str, dict] = {}
     for a in e.passages_attestes:
         if a.passage not in ids:
@@ -158,8 +171,11 @@ def tracer(op: Op, e: Tracer) -> Sortie:
             chemins = trajets.itineraires(large, a["position"], b["position"], 20)
             prouves = [c["passages"] for c in chemins["itineraires"] if c["passages"] and set(c["passages"]) <= set(attestes.get(qui, {}))]
             nature = "sur_place" if a["position"] == b["position"] else "documente" if prouves else "possible" if ok["strict"] else "possible_si_acces_inconnus" if ok["large"] else "impossible"
+            vagues = [*a["non_etablie"], *b["non_etablie"]]
             if prouves and not ok["large"] or nature == "impossible":
-                alertes.append(f"{qui} : de {a['position']} à {b['position']}, {temps.afficher_duree(dispo)} au plus ne suffisent pas. Repère, identité ou accès à revoir.")
+                alertes.append(f"{qui} : de {a['position']} à {b['position']}, {temps.afficher_duree(dispo)} au plus ne suffisent pas. Repère, identité ou accès à revoir."
+                               + (f" Tension seulement, heure non établie : {', '.join(vagues)}." if vagues else ""))
+            nature = TENSION if nature == "impossible" and vagues else nature
             segments.append({"de": a["position"], "vers": b["position"], "nature": nature, "disponible_max": rendre(dispo), "itineraires": prouves or [c["passages"] for c in chemins["itineraires"]],
                              "autres_possibles": bool(chemins["partiel"]) or len(chemins["itineraires"]) > 1, "refs": [a["citation"], b["citation"], *(attestes[qui][p] for c in prouves for p in c)]})
         entres = [r["lieu"] for r in rs if r["presence"] != "regard_depuis_le_seuil"]
@@ -167,7 +183,7 @@ def tracer(op: Op, e: Tracer) -> Sortie:
                           "examines": [r["lieu"] for r in rs if r["presence"] == "examen_complet"],
                           "vus_sans_entrer": [r["lieu"] for r in rs if r["presence"] == "regard_depuis_le_seuil" and r["lieu"] not in entres]})
     op.calcul("parcours", trajets.VERSION, {"passages": strict, "larges": large, "reperes": par}, {"segments": {p["personne"]: [s["nature"] for s in p["segments"]] for p in personnes}},
-              "Segments entre repères")
+              "Segments entre repères", reserves=[*[f"heure non établie pour {q} à « {r['lieu']} » ({', '.join(r['non_etablie'])})" for q, rs in par.items() for r in rs if r["non_etablie"]], *_supposes(s1)])
     return Sortie({"personnes": personnes}, alertes=alertes)
 
 
@@ -264,16 +280,20 @@ def eprouver(op: Op, e: Eprouver) -> Sortie:
     if exact(e.arrivee_max) < exact(e.depart_min):
         raise Invalide("L'arrivée au plus tard précède le départ au plus tôt.")
     source, lignes = appui(op, e, "Repères avant et après"), []
+    vagues = ([PAR_HYPOTHESE] if e.hypothese else []) + (raisons_du_passage(op.citer(e.citation)["texte"], [e.depart_min, e.arrivee_max]) if e.citation else [])
+    taches = [f"« {t['nom']} »" for r in s3["parcours"] for t in r["taches"] if t["hypothese"]]
+    reserves = [*([f"heures de départ et d'arrivée non établies ({', '.join(vagues)})"] if vagues else []), *_supposes(s1),
+                *([f"arrêts et tâches {PAR_HYPOTHESE} : {', '.join(dict.fromkeys(taches))}"] if taches else [])]
     for r in s3["parcours"]:
         for nom, duree in [("sans interruption", 0), *((i.nom, i.duree) for i in e.interruptions)]:
             x = _rejouer(s1, r, e.depart_min, e.arrivee_max, duree)
-            lignes.append({"parcours": r["nom"], "interruption": nom, "compatible": x["compatible"], "sous_reserve_d_acces": x["sous_reserve_d_acces"], "fin_au_plus_tot": x["fin"],
+            lignes.append({"parcours": r["nom"], "interruption": nom, "compatible": x["compatible"], "verdict": "compatible" if x["compatible"] else nuancer("incompatible", vagues), "sous_reserve_d_acces": x["sous_reserve_d_acces"], "fin_au_plus_tot": x["fin"],
                            "marge": rendre(exact(e.arrivee_max) - exact(x["fin"])) if x["compatible"] else None, "violation": x["violation"], "segments": x["segments"]})
     op.calcul("parcours", trajets.VERSION, {"passages": _passages(s1, False), "parcours": s3["parcours"], "depart": e.depart_min, "fin": e.arrivee_max,
                                             "interruptions": [i.model_dump() for i in e.interruptions]},
-              {"essais": [[x["parcours"], x["interruption"], x["compatible"], x["fin_au_plus_tot"]] for x in lignes]}, "Itinéraires dans la fenêtre")
+              {"essais": [[x["parcours"], x["interruption"], x["compatible"], x["fin_au_plus_tot"]] for x in lignes]}, "Itinéraires dans la fenêtre", reserves=reserves)
     bons = sorted({x["parcours"] for x in lignes if x["compatible"]})
-    return Sortie({"fenetre": [e.depart_min, e.arrivee_max], "disponible": rendre(exact(e.arrivee_max) - exact(e.depart_min)), "source": source, "essais": lignes, "parcours_compatibles": bons,
+    return Sortie({"fenetre": [e.depart_min, e.arrivee_max], "disponible": rendre(exact(e.arrivee_max) - exact(e.depart_min)), "source": source, "reserves": reserves, "essais": lignes, "parcours_compatibles": bons,
                    "itineraire_realise": None, "portee": "Compatible avec la fenêtre ne veut pas dire suivi, même si un seul itinéraire reste."})
 
 
@@ -306,7 +326,8 @@ def obliger(op: Op, e: Obliger) -> Sortie:
         rejet = next((x for x in s4["essais"] if not x["compatible"]), None)
         echec = rejet and {"passages": [s["passage"] for s in rejet["segments"] if s["type"] == "passage"], "lieux": None, "violation": rejet["violation"], "fin": rejet["fin_au_plus_tot"],
                            "depuis": f"{rejet['parcours']}, {rejet['interruption']}"}
-    op.calcul("points_obliges", trajets.VERSION, {"passages": large, "de": e.de, "vers": e.vers, "depart": depart, "fin": fin}, o, "Lieux obligés et facultatifs")
+    op.calcul("points_obliges", trajets.VERSION, {"passages": large, "de": e.de, "vers": e.vers, "depart": depart, "fin": fin}, o, "Lieux obligés et facultatifs",
+              reserves=s4.get("reserves", []))
     certains = trajets.points_obliges(strict, e.de, e.vers, depart, fin)["possible"]
     motifs = (["Aucune variante essayée n'échoue : élargissez le graphe ou ajoutez des interruptions en M22.4"] if echec is None else []) + (["Énumération des itinéraires limitée"] if tous["partiel"] else [])
     return Sortie({"de": e.de, "vers": e.vers, "obliges": o["obliges"], "facultatifs": o["facultatifs"], "hors_atteinte": o["hors_atteinte"], "variante_retenue": bon, "variante_rejetee": echec,
@@ -335,8 +356,10 @@ def _vues(art: Artefact) -> list[dict]:
                     "lignes": [[r["nom"], temps.afficher_duree(r["marche"]), temps.afficher_duree(r["arrets"]["min"]), temps.afficher_duree(r["total_min"])] for r in s3["parcours"]]})
     if s4:
         res.append({"type": "tableau", "titre": "Essais dans la fenêtre", "colonnes": ["Itinéraire", "Interruption", "Résultat", "Contrainte violée"], "lignes": [
-            [x["parcours"], x["interruption"], {"etat": "compatible" if x["compatible"] else "incompatible", "texte": ("compatible si accès ouverts" if x["sous_reserve_d_acces"] else "compatible")
-                                                if x["compatible"] else "incompatible"}, x["violation"] and x["violation"]["texte"]] for x in s4["essais"]]})
+            [x["parcours"], x["interruption"], {"etat": (v := x.get("verdict") or ("compatible" if x["compatible"] else "incompatible")), "texte": "compatible si accès ouverts" if x["sous_reserve_d_acces"] and x["compatible"]
+                                                else lisible(v)}, x["violation"] and x["violation"]["texte"]] for x in s4["essais"]]})
+        if s4.get("reserves"):
+            res.append({"type": "liste", "titre": "Réserves de ce calcul", "elements": s4["reserves"]})
         pire = next((x for x in s4["essais"] if x["compatible"]), None)
         if pire:
             res.append({"type": "frise", "titre": f"Un déroulement possible : {pire['parcours']}", "origine": None, "unite": "s", "pistes": [{"nom": pire["parcours"], "elements": [

@@ -135,3 +135,15 @@ def test_horloge_commune_dans_le_reseau(client):
     assert (s["statut"], s["deficit"]) == ("conflit", 1)
     client.op("M18.5", {"evenements": [{"evenement": x} for x in r["crees"]]}, h)                # correction posée : même résultat
     assert client.op("M19.5", {}, f)["sections"]["5"]["sortie"]["deficit"] == 1
+
+
+def test_conflit_fonde_sur_une_heure_approchee_garde_sa_reserve(client):
+    client.importer("h.txt", "L01 - Départ vers 20 h.\nL02 - Arrivée à 20 h 05.\nL03 - Il faut 10 min.\nL04 - Départ à 20 h.")
+    for ref, attendu in (("S001@1:L01", ["heures non établies : Départ"]), ("S001@1:L04", [])):
+        f = client.op("M19.1", {"origine": "2026-02-10T00:00:00+01:00", "actions": [{"cle": "d", "libelle": "Départ", "debut_min": "20 h", "debut_max": "20 h", "citation": ref},
+                                                                                {"cle": "a", "libelle": "Arrivée", "debut_min": "20 h 05", "debut_max": "20 h 05", "citation": "S001@1:L02"}]})["code"]
+        client.op("M19.2", {"ecarts": [{"de": "d", "vers": "a", "min": "10 min", "citation": "S001@1:L03"}]}, f)
+        r = client.op("M19.5", {}, f)
+        s = r["sections"]["5"]["sortie"]
+        assert s["statut"] == "conflit" and s["reserves"] == attendu and client.get(f"/objects/{r['calculs'][0]}")["donnees"].get("reserves", []) == attendu
+        assert any("sous ces hypothèses" in a for a in r["alertes"]) == bool(attendu)

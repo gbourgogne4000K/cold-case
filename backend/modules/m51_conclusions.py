@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
+from backend.modules.reserves import Levee, contient, exiger
 from backend.storage import depot
 from backend.storage.models import Couverture, Source
 
@@ -25,7 +26,8 @@ class Proposition(Entree):
     texte: str = Field(min_length=10, title="Proposition")
     marque: Marque = Field(title="Nature")
     appuis: list[str] = Field(default=[], title="Passages, assertions ou calculs", json_schema_extra={"widget": "citation", "objets": ["A", "E", "CALC"], "fiches": ["M20", "M28", "M40"]})
-    conditions: list[str] = Field(default=[], title="Conditions dont elle dépend")
+    conditions: list[str] = Field(default=[], title="Conditions dont elle dépend", description="Recopiez ici, telle quelle, chaque réserve portée par un calcul cité")
+    reserves_levees: list[Levee] = Field(default=[], title="Réserves de calcul levées", description="Celles qui ne tiennent plus, avec le motif. Toute autre réserve d'un calcul cité se reprend dans les conditions")
     objection: str = Field(min_length=3, title="Meilleure objection")
 
 
@@ -47,7 +49,8 @@ def _proposition(op: Op, p: Proposition) -> dict:
         raise Invalide("La marque [Pièce] exige un passage ou une assertion.")
     if p.marque == "Calcul" and "CALC" not in cats:
         raise Invalide("La marque [Calcul] exige un résultat de calcul enregistré.")
-    return {**p.model_dump(), "appuis": refs, "sans_repere": not refs}
+    suivies = exiger(op, f"« {p.texte} »", refs, [p.texte, *p.conditions], p.reserves_levees)
+    return {**p.model_dump(), "appuis": refs, "sans_repere": not refs, "reserves": suivies}
 
 
 class Mecanisme(Entree):
@@ -162,8 +165,8 @@ def synthese(op: Op, e: Synthese) -> Sortie:
     s1, s2, s3 = op.section(1), op.section(2), op.section(3)
     op.section(4)
     _controle(e.resume)
-    conds = list(dict.fromkeys(c for p in s1["propositions"] for c in p["conditions"]))
-    perdues = [c for c in conds if c.casefold() not in e.resume.casefold()]
+    conds = list(dict.fromkeys(c for p in s1["propositions"] for c in [*p["conditions"], *(r["reserve"] for r in p.get("reserves", []) if r["etat"] == "reprise" and not any(contient(x, r["reserve"]) for x in p["conditions"]))]))
+    perdues = [c for c in conds if not contient(e.resume, c)]
     ouverts = [a["acte"] for a in s3["attributions"] if a["statut"] == "indeterminee"]
     if ouverts and not re.search(r"indétermin|inconnu|non établi", e.resume, re.I):
         perdues.append("identité indéterminée")
@@ -179,7 +182,7 @@ def _vues(art: Artefact) -> list[dict]:
         res.append({"type": "texte", "titre": "Synthèse", "paragraphes": [s5["resume"]]})
     if s1 := art.sortie(1):
         res.append({"type": "tableau", "titre": "1. Mécanisme", "colonnes": ["Proposition", "Appuis", "Conditions", "Objection"],
-                    "lignes": [[f"[{p['marque']}] {p['texte']}", {"ref": p["appuis"][0]} if len(p["appuis"]) == 1 else ", ".join(p["appuis"]) or {"etat": "a_revoir", "texte": "sans repère"}, ", ".join(p["conditions"]), p["objection"]] for p in s1["propositions"]]})
+                    "lignes": [[f"[{p['marque']}] {p['texte']}", {"ref": p["appuis"][0]} if len(p["appuis"]) == 1 else ", ".join(p["appuis"]) or {"etat": "a_revoir", "texte": "sans repère"}, " ; ".join([*p["conditions"], *(f"réserve levée, {r['reserve']} : {r['motif']}" for r in p.get("reserves", []) if r["etat"] == "levee")]), p["objection"]] for p in s1["propositions"]]})
     if s2 := art.sortie(2):
         res.append({"type": "tableau", "titre": "2. Prochaine vérification", "colonnes": ["Action", "Document", "Responsable", "Changerait", "Limite"], "lignes": [[s2["action"], s2["document"], s2["responsable"], s2["changerait"], s2["limite"]]]})
     if s3 := art.sortie(3):

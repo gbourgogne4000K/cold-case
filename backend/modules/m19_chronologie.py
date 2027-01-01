@@ -21,6 +21,11 @@ from backend.modules.m17_heures import (
     heure_interdite,
 )
 from backend.modules.m18_horloges import decalage_origines, lire_evenement
+from backend.modules.reserves import (
+    PAR_HYPOTHESE,
+    SANS_PIECE,
+    raisons_de_l_evenement,
+)
 
 REF_E = {"widget": "ref:E"}
 MAX_EVENEMENTS = 30
@@ -110,7 +115,7 @@ def _nouvel_evenement(op: Op, origine: str | None, a: Action) -> str:
     op.alertes += [f"{a.libelle} : {n}" for n in notes]
     d = {"libelle": a.libelle, "lieu": a.lieu, "acteurs": a.acteurs, "origine": origine, "horloge": a.horloge, "assertions": a.assertions,
          "min_s": bornes["min"], "max_s": bornes["max"],
-         "reserves": " ".join([*([] if a.assertions or a.citation else ["Hypothèse sans pièce"]), *notes]) or None}
+         "reserves": " ".join([*([f"{SANS_PIECE}."] if not (a.assertions or a.citation) else [f"Heure {PAR_HYPOTHESE}."] if a.hypothese and (iv.min, iv.max) != (None, None) else []), *notes]) or None}
     return op.creer("E", d, titre=a.libelle[:200], etat="a_examiner" if a.assertions or a.citation else "suppose", deps=deps).code
 
 
@@ -223,7 +228,18 @@ def _reseau(op: Op) -> dict:
     for x in s2["ecarts"]:
         poser({"id": x["id"], "de": fin(x["de"]) if x["depuis_fin"] else x["de"], "vers": x["vers"], "min": x["min"], "max": x["max"]}, x["ref"], x["hypothese"],
               f"Écart de {x['de']} à {x['vers']}")
-    return {"contraintes": rendre(cs), "sources": sources, "origine": origine, "codes": [ev["code"] for ev in evs], "evenements": evs, "fin": {c: fin(c) for c in (ev["code"] for ev in evs)}}
+    suites = {ev["code"]: raisons_de_l_evenement(op, ev) for ev in evs}
+    return {"contraintes": rendre(cs), "sources": sources, "raisons": suites, "origine": origine, "codes": [ev["code"] for ev in evs], "evenements": evs, "fin": {c: fin(c) for c in (ev["code"] for ev in evs)}}
+
+
+def _reserves(r: dict, seules: list[str] | None = None) -> list[str]:
+    """Réserves du réseau, ou des seules contraintes en cause dans un conflit. Une par nature, pour rester reprenables dans une conclusion."""
+    ids = [c["id"] for c in r["contraintes"] if seules is None or c["id"] in seules]
+    evs = [ev for ev in r["evenements"] if f"B:{ev['code']}" in ids]
+    heures = [ev["libelle"] for ev in evs if r["raisons"][ev["code"]][0]]
+    supposees = [i for i in ids if r["sources"][i]["hypothese"] and not i.startswith("B:")]
+    return [*([f"heures non établies : {', '.join(heures)}"] if heures else []), *([f"contraintes {PAR_HYPOTHESE} : {', '.join(supposees)}"] if supposees else []),
+            *dict.fromkeys(t for ev in evs for t in r["raisons"][ev["code"]][1])]
 
 
 def _mm(d: dict) -> dict:
@@ -252,7 +268,7 @@ def sequencer(op: Op, e: Sequencer) -> Sortie:
         for y in codes[i + 1:]:
             paires.append({"de": x, "vers": y, "relation": ct.relation(cs, x, y), "par_les_pieces": ct.relation(documentees, x, y)})
     o = ct.ordres(cs, codes, e.maximum)
-    op.calcul("ordres", ct.VERSION, {"contraintes": cs, "evenements": codes, "maximum": e.maximum}, {"paires": paires, **o}, "Ordres compatibles")
+    op.calcul("ordres", ct.VERSION, {"contraintes": cs, "evenements": codes, "maximum": e.maximum}, {"paires": paires, **o}, "Ordres compatibles", reserves=_reserves(r))
     return Sortie({"statut": "coherent", "paires": paires, "imposees": [p for p in paires if p["par_les_pieces"] not in ("libre", "conflit", "calcul_partiel")],
                    "libres": [[p["de"], p["vers"]] for p in paires if p["relation"] == "libre"], "ordres": o["ordres"], "partiel": o["partiel"]},
                   "partielle" if o["partiel"] else "realisee", f"Plus de {e.maximum} ordres compatibles : liste partielle." if o["partiel"] else "")
@@ -268,7 +284,7 @@ class Propager(Entree):
 def propager(op: Op, e: Propager) -> Sortie:
     r = _reseau(op)
     res = ct.resoudre(r["contraintes"])
-    op.calcul("reseau_temporel", ct.VERSION, {"contraintes": r["contraintes"]}, res, "Propagation des contraintes")
+    op.calcul("reseau_temporel", ct.VERSION, {"contraintes": r["contraintes"]}, res, "Propagation des contraintes", reserves=_reserves(r, res.get("conflit")))
     if res["statut"] != "coherent":
         return Sortie({"statut": res["statut"], "origine": r["origine"], "evenements": [], "vides": []}, "partielle",
                       f"Conflit entre {', '.join(res['conflit'])} : aucune fenêtre ne tient, voir M19.5." if res["statut"] == "conflit" else res["motif"])
@@ -313,9 +329,9 @@ def isoler(op: Op, e: Isoler) -> Sortie:
     for c in res.get("conflit", []):
         variantes.setdefault(f"sans {c}", [c])
     comparees = calculer(ct.comparer, cs, variantes, e.limite)
-    op.calcul("reseau_temporel", ct.VERSION, {"contraintes": cs, "variantes": variantes, "limite": e.limite}, {"reference": res, "variantes": comparees}, "Cohérence de la chronologie")
+    op.calcul("reseau_temporel", ct.VERSION, {"contraintes": cs, "variantes": variantes, "limite": e.limite}, {"reference": res, "variantes": comparees}, "Cohérence de la chronologie", reserves=_reserves(r, res.get("conflit")))
     sortie = {"statut": res["statut"], "origine": r["origine"], "contraintes": [{**c, **src[c["id"]]} for c in cs], "variantes": comparees, "deficit": res.get("deficit"),
-              "conflit": [{"id": c, **src[c]} for c in res.get("conflit", [])], "minimal": res.get("minimal"), "temoin": _sequence(r, res), "compatibles_deux_a_deux": None}
+              "conflit": [{"id": c, **src[c]} for c in res.get("conflit", [])], "minimal": res.get("minimal"), "reserves": _reserves(r, res.get("conflit")), "temoin": _sequence(r, res), "compatibles_deux_a_deux": None}
     if res["statut"] == "calcul_partiel":
         return Sortie(sortie, "partielle", res["motif"])
     alertes = []
@@ -323,6 +339,8 @@ def isoler(op: Op, e: Isoler) -> Sortie:
         en_cause = [c for c in cs if c["id"] in res["conflit"]]
         sortie["compatibles_deux_a_deux"] = ct.paires_compatibles(en_cause)
         alertes.append(f"Il manque {temps.afficher_duree(res['deficit'])}." + ("" if res["minimal"] else " L'ensemble affiché suffit au conflit, sa minimalité n'est pas vérifiée."))
+        if sortie["reserves"]:
+            alertes.append(f"Conflit sous ces hypothèses, à ne pas lire comme une impossibilité : {' ; '.join(sortie['reserves'])}.")
         if sortie["compatibles_deux_a_deux"]:
             alertes.append("Ces contraintes sont compatibles deux à deux, pas ensemble.")
     return Sortie(sortie, alertes=alertes)
@@ -362,8 +380,10 @@ def _vues(art: Artefact) -> list[dict]:
             res.append({"type": "tableau", "titre": "Un déroulement possible, pas un déroulement établi", "colonnes": ["Événement", "Libellé", "Début"],
                         "lignes": [[{"ref": x["evenement"]}, x["libelle"], x["heure"]] for x in s5["temoin"]]})
         if s5["conflit"]:
-            res.append({"type": "tableau", "titre": f"Conflit, déficit de {temps.afficher_duree(s5['deficit'])}" + (", ensemble minimal vérifié" if s5["minimal"] else ""),
+            res.append({"type": "tableau", "titre": f"Conflit{' sous ces hypothèses' if s5.get('reserves') else ''}, déficit de {temps.afficher_duree(s5['deficit'])}" + (", ensemble minimal vérifié" if s5["minimal"] else ""),
                         "colonnes": ["Contrainte", "Contenu", "Source"], "lignes": [[c["id"], c["texte"], {"ref": c["ref"]} if c["ref"] else "hypothèse"] for c in s5["conflit"]]})
+        if s5.get("reserves"):
+            res.append({"type": "liste", "titre": "Réserves de ce calcul", "elements": s5["reserves"]})
         if s5["variantes"]:
             res.append({"type": "tableau", "titre": "Variantes sans modifier les sources", "colonnes": ["Variante", "Contraintes retirées", "Résultat", "Déficit (s)"],
                         "lignes": [[v["variante"], ", ".join(v["desactivees"]), {"etat": v["statut"], "texte": v["statut"].replace("_", " ")}, v.get("deficit")] for v in s5["variantes"]]})
