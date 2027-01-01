@@ -1,0 +1,116 @@
+[
+ {
+  "le": "2027-01-01T18:38:48+01:00",
+  "machine": {
+   "processeur": "inconnu",
+   "coeurs": 16,
+   "memoire_go": 14.4,
+   "charge": 7.1064453125,
+   "python": "3.14.4"
+  },
+  "configuration": {
+   "pages": 1245,
+   "repetitions": 15,
+   "fournisseur": "aucun"
+  },
+  "mesures": {
+   "import_pdf_natif": {
+    "pages": 1245,
+    "secondes": 22.72,
+    "pages_par_seconde": 54.8,
+    "octets": 1965170,
+    "etat": "pret"
+   },
+   "recherche_mot_rare": {
+    "n": 15,
+    "mediane_ms": 24.3,
+    "p95_ms": 64.0,
+    "max_ms": 64.0
+   },
+   "recherche_mot_frequent": {
+    "n": 15,
+    "mediane_ms": 197.7,
+    "p95_ms": 238.8,
+    "max_ms": 238.8
+   },
+   "retour_au_passage": {
+    "n": 15,
+    "mediane_ms": 4.0,
+    "p95_ms": 6.1,
+    "max_ms": 6.1
+   },
+   "localisateurs_justes": {
+    "numerateur": 15,
+    "denominateur": 15
+   },
+   "creation_assertions": {
+    "nombre": 3000,
+    "secondes": 47.18,
+    "par_seconde": 63.6
+   },
+   "liste_assertions": {
+    "n": 15,
+    "mediane_ms": 64.8,
+    "p95_ms": 271.7,
+    "max_ms": 271.7
+   },
+   "objets_masques": {
+    "n": 15,
+    "mediane_ms": 0.3,
+    "p95_ms": 0.9,
+    "max_ms": 0.9
+   },
+   "retrait_impacts_d_une_famille": {
+    "n": 15,
+    "mediane_ms": 101.4,
+    "p95_ms": 175.0,
+    "max_ms": 175.0,
+    "elements_touches": 150
+   },
+   "calcul_fenetre": {
+    "n": 200,
+    "mediane_ms": 0.1,
+    "p95_ms": 0.1,
+    "max_ms": 0.3
+   },
+   "reseau_100_evenements": {
+    "n": 5,
+    "mediane_ms": 5.9,
+    "p95_ms": null,
+    "max_ms": 7.1,
+    "statut": "coherent"
+   },
+   "travailleurs": {
+    "fournisseur": "simulé",
+    "retard_impose_s": 1.0,
+    "un": {
+     "secondes": 14.56,
+     "taches": 9,
+     "etats": [
+      "partiel"
+     ]
+    },
+    "deux": {
+     "secondes": 8.98,
+     "taches": 9,
+     "etats": [
+      "partiel"
+     ]
+    },
+    "gain": 1.62
+   }
+  },
+  "pic_memoire_mo": {
+   "principal": 393,
+   "lecture_isolee": 393
+  },
+  "disque_mo": {
+   "base": 34.3,
+   "originaux": 1.9
+  },
+  "non_mesure": [
+   "inférence d'un modèle réel",
+   "OCR à grande échelle"
+  ]
+ }
+]
