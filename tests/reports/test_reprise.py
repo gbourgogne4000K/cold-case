@@ -216,7 +216,7 @@ def test_expurgation_emploie_la_concordance_et_les_motifs(client):
         assert "p-01" in lu and "[detail intime masque]" in lu and "quervaz" not in str(r).lower()
 
 
-@pytest.mark.parametrize("texte", ["1 61 03 70 285 012 44", "161037028501244", "AB-123-CD", "1234 AB 70", "née le 03/05/1970", "Naissance : 1970-05-03", "né le 1er mars 1961", "FR76 3000 6000 0112 3456 7890 189"])
+@pytest.mark.parametrize("texte", ["1 61 03 70 285 012 44", "161037028501244", "AB-123-CD", "1234 AB 70", "née le 03/05/1970", "nee le 12/03/1970", "Naissance : 1970-05-03", "né le 1er mars 1961", "FR76 3000 6000 0112 3456 7890 189"])
 def test_motifs_personnels(texte):
     from backend.reports import expurgation
     assert expurgation.controler("x.md", f"Vu {texte} ce jour".encode(), [])

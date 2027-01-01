@@ -169,7 +169,8 @@ def test_aucune_sortie_du_gel(client, compte):
     o = a.get(f"/objects/{t}")
     for u in (a, c):
         for etat in ("brouillon", "en_attente", "realise", "n_importe_quoi"):
-            u.post(f"/objects/{t}/revisions", {"donnees": {**o["donnees"], "critere_lecture": "réécrit"}, "rev_base": o["rev"], "etat": etat, "motif": "réécrit"}, statut=422)
+            u.post(f"/objects/{t}/revisions", {"donnees": {**o["donnees"], "critere_lecture": "réécrit"}, "rev_base": o["rev"], "etat": etat, "motif": "réécrit"}, statut=422 if u is c else 403)
+    a.post(f"/objects/{t}/revisions", {"donnees": {**o["donnees"], "qualification": "retrospective", "critere_lecture": "réécrit"}, "rev_base": o["rev"], "motif": "réécrit"}, statut=403)
     assert a.get(f"/objects/{t}")["rev"] == o["rev"]
     a.post(f"/tests/{t}/resultat", {"issue": "favorable", "retour": "S001@1:L01"}, statut=403)
     r = c.post(f"/tests/{t}/resultat", {"issue": "favorable", "retour": "S001@1:L01, retard de 180 s"})

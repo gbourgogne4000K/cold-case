@@ -22,7 +22,7 @@ MOTIFS = {
     "coordonnées": re.compile(r"(?<!\d)-?\d{1,3}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}"),
     "numéro d'identité": re.compile(r"(?<!\d)[12]\s?\d{2}\s?(?:0[1-9]|1[0-2]|[2-9]\d)\s?(?:\d{2}|2[AB])\s?\d{3}\s?\d{3}(?:\s?\d{2})?(?!\d)"),
     "plaque d'immatriculation": re.compile(r"(?<![\w-])(?:[A-HJ-NP-TV-Z]{2}[- ]?\d{3}[- ]?[A-HJ-NP-TV-Z]{2}|\d{1,4} ?[A-HJ-NP-TV-Z]{2,3} ?(?:\d{2}|2[AB]))(?![\w-])"),
-    "date de naissance": re.compile(r"\b(?:né(?:e|\(e\))?\s+le|naissance\s*(?::|le|du)?|ddn\s*:?)\s*(?:\d{1,2}(?:er)?[\s/.-]+(?:\d{1,2}|[a-zéû]+)[\s/.-]+\d{2,4}|\d{4}-\d{2}-\d{2})", re.I),
+    "date de naissance": re.compile(r"\b(?:n[ée](?:e|\(e\))?\s+le|naissance\s*(?::|le|du)?|ddn\s*:?)\s*(?:\d{1,2}(?:er)?[\s/.-]+(?:\d{1,2}|[a-zéû]+)[\s/.-]+\d{2,4}|\d{4}-\d{2}-\d{2})", re.I),
     "compte bancaire": re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b"),
     "adresse postale": re.compile(r"\b\d{1,4}\s?(?:bis|ter)?,?\s(?:rue|avenue|boulevard|impasse|chemin|place|route|allée)\s", re.I),
 }

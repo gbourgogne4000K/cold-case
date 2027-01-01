@@ -16,7 +16,7 @@ from backend.documents import importer as imp
 from backend.documents import pieces
 from backend.domain import droits, tests_geles
 from backend.domain.contexte import Ctx
-from backend.domain.erreurs import CitationInvalide, Conflit, Introuvable, Invalide
+from backend.domain.erreurs import CitationInvalide, Conflit, Interdit, Introuvable, Invalide
 from backend.domain.objets import etat_direct
 from backend.reports import exports
 from backend.storage import depot, fichiers
@@ -385,6 +385,8 @@ def reviser(code: str, r: RevisionObjet, ctx: Ecriture) -> dict:
     if cat == "T" and courant["qualification"] == "retrospective":
         d["qualification"] = "retrospective"
     decideur = droits.DECIDER in droits.PERMISSIONS[ctx.role]
+    if v.objet.etat == "gele" and not decideur:
+        raise Interdit("Une prédiction gelée ne se retouche que par le responsable, et la retouche est rétrospective.")
     etat = etat_direct(cat, v.objet.etat, r.etat, decideur, d != courant) if v.objet.etat != "gele" else r.etat
     deps, avant, apres = None, _appuis(cat, courant), _appuis(cat, d)
     if avant != apres:
