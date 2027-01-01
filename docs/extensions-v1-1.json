@@ -1,6 +1,6 @@
 {
  "version": "1.1",
- "code": "78ef4324bb38bab8",
+ "code": "9ecbd81d01ef1522",
  "extensions": [
   {
    "id": "X01",
@@ -456,6 +456,7 @@
     "tests/evaluation/test_contamination.py::test_evaluateur_ignore_la_production",
     "tests/evaluation/test_contamination.py::test_marqueurs_absents_partout_avant_revelation",
     "tests/evaluation/test_droits.py::test_extensions_reglees_par_la_condition",
+    "tests/evaluation/test_droits.py::test_la_forme_d_une_citation_ne_trahit_pas_la_condition",
     "tests/evaluation/test_droits.py::test_recherche_seule_limitee_cote_serveur",
     "tests/evaluation/test_droits.py::test_roles_et_absence_de_passe_droit",
     "tests/evaluation/test_mesures.py::test_comparaison_a_dossier_identique",
@@ -496,6 +497,53 @@
     "tests/evaluation/test_sans_anomalie.py::test_x05_aucun_test_ne_separe"
    ],
    "operations": []
+  },
+  {
+   "id": "X07",
+   "titre": "Couvrir toute l'affaire avant les scénarios",
+   "rattachement": [
+    "M01",
+    "M05",
+    "M33",
+    "M37",
+    "M50",
+    "M51"
+   ],
+   "roles": [
+    "R01",
+    "R02",
+    "R13"
+   ],
+   "statut": "verifie",
+   "recette": [
+    "tests/extensions/test_x07.py::test_chaque_sujet_a_une_question_ou_un_motif"
+   ],
+   "operations": [
+    {
+     "id": "X07.1",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X07.2",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X07.3",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X07.4",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    }
+   ]
   }
  ],
  "non_verifie": [
