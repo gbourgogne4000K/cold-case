@@ -82,6 +82,9 @@ def test_relations_et_ordres():
     assert ct.relation(cs, "b", "a") == "apres"
     assert ct.relation(cs, "c", "b") == "libre"
     assert ct.relation(cs, "a", "d") == "simultane"
+    assert ct.relation([c("x", "a", "b", 0)], "a", "b") == "avant_ou_ensemble"
+    assert ct.relation([c("x", "a", "b", 0)], "b", "a") == "apres_ou_ensemble"
+    assert ct.relation([c("x", "a", "b", 2, 1)], "b", "a") == "conflit"
     r = ct.ordres(cs, ["c", "b", "a"])
     assert sorted("".join(o["ordre"]) for o in r["ordres"]) == ["abc", "acb", "cab"]
     for o in r["ordres"]:

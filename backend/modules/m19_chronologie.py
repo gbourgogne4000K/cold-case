@@ -238,7 +238,7 @@ def sequencer(op: Op, e: Sequencer) -> Sortie:
             paires.append({"de": x, "vers": y, "relation": ct.relation(cs, x, y), "par_les_pieces": ct.relation(documentees, x, y)})
     o = ct.ordres(cs, codes, e.maximum)
     op.calcul("ordres", ct.VERSION, {"contraintes": cs, "evenements": codes, "maximum": e.maximum}, {"paires": paires, **o}, "Ordres compatibles")
-    return Sortie({"statut": "coherent", "paires": paires, "imposees": [p for p in paires if p["par_les_pieces"] in ("avant", "apres", "simultane")],
+    return Sortie({"statut": "coherent", "paires": paires, "imposees": [p for p in paires if p["par_les_pieces"] not in ("libre", "conflit", "calcul_partiel")],
                    "libres": [[p["de"], p["vers"]] for p in paires if p["relation"] == "libre"], "ordres": o["ordres"], "partiel": o["partiel"]},
                   "partielle" if o["partiel"] else "realisee", f"Plus de {e.maximum} ordres compatibles : liste partielle." if o["partiel"] else "")
 

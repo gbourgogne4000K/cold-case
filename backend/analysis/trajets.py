@@ -260,7 +260,9 @@ def evaluer(passages: Sequence[Mapping], itineraire: Sequence[str], de: str, dep
     if violation is None and reste:
         violation = {"type": "etape_absente", "lieux": sorted(reste), "texte": f"Arrêt prévu hors de l'itinéraire : {', '.join(sorted(reste))}."}
     if violation is None and arrivee_max is not None and t > exact(arrivee_max):
-        violation = {"type": "echeance", "depassement": t - exact(arrivee_max), "texte": "L'arrivée dépasse l'échéance."}
+        fermes = [x["passage"] for x in seg if x["type"] == "passage" and x["attente"]]
+        violation = {"type": "echeance", "depassement": t - exact(arrivee_max), "attente_devant": fermes,
+                     "texte": "L'arrivée dépasse l'échéance" + (f", après attente de l'ouverture de {', '.join(fermes)}." if fermes else ".")}
     return {"compatible": violation is None, "violation": rendre(violation), "segments": rendre(seg), "lieu_final": lieu, "fin": rendre(t),
             "duree": rendre(t - exact(depart))}
 
@@ -311,19 +313,19 @@ def duree_taches(taches: Sequence[Mapping]) -> dict:
     Tâche : {nom, personne, min, max (None inconnu, « libre »), parallele?: groupe}. Personnes différentes : temps séparés.
     """
     personnes: dict[str, dict] = {}
-    for t in taches:
+    for i, t in enumerate(taches):
         mi, ma = exact(t["min"]), t.get("max")
         iv = _duree(mi, ma)
         if iv.vide or mi < 0:
             raise ValueError(f"Durée impossible pour {t['nom']}.")
-        personnes.setdefault(t["personne"], {}).setdefault(t.get("parallele") or f"seule:{t['nom']}", []).append((t["nom"], iv))
+        personnes.setdefault(t["personne"], {}).setdefault((True, t["parallele"]) if t.get("parallele") else (False, i), []).append((t["nom"], iv))
     res = {}
     for qui, groupes in personnes.items():
         total, blocs = Intervalle(Fraction(0), Fraction(0)), []
         for g, ts in groupes.items():
             maxis = [iv.max for _, iv in ts]
             bloc = replace(total, min=max(iv.min for _, iv in ts), max=None if None in maxis else max(maxis))
-            blocs.append({"taches": [n for n, _ in ts], "parallele": not g.startswith("seule:"), "min": bloc.min, "max": bloc.max})
+            blocs.append({"taches": [n for n, _ in ts], "parallele": g[0], "min": bloc.min, "max": bloc.max})
             total = total.plus(bloc)
         res[qui] = {"min": total.min, "max": total.max, "blocs": blocs}
     return rendre(res)

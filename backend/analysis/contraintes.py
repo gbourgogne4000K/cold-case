@@ -200,17 +200,24 @@ def comparer(contraintes: Sequence[Mapping], variantes: Mapping[str, Collection[
 
 
 def relation(contraintes: Sequence[Mapping], x: str, y: str, limite: int = LIMITE) -> str:
-    """Ordre imposé entre deux instants : « avant », « apres », « simultane », « libre » ou « calcul_partiel »."""
-    b = _Budget(limite)
+    """Ordre imposé entre deux instants.
+
+    « avant » et « apres » : jamais ensemble. « avant_ou_ensemble » et « apres_ou_ensemble » : l'égalité reste possible.
+    « simultane », « libre » (les deux sens sont possibles), « conflit » ou « calcul_partiel ».
+    """
+    budget = _Budget(limite)
+
+    def tient(p, q, **kw):
+        return _cycle([*contraintes, {"id": "?", "de": p, "vers": q, "min": 0, **kw}], budget) is None
     try:
-        xy = _cycle([*contraintes, {"id": "?", "de": x, "vers": y, "min": 0}], b) is None       # x ≤ y possible
-        yx = _cycle([*contraintes, {"id": "?", "de": y, "vers": x, "min": 0}], b) is None
-        if xy and yx:
-            distincts = any(_cycle([*contraintes, {"id": "?", "de": p, "vers": q, "min": 0, "min_inclus": False}], b) is None for p, q in ((x, y), (y, x)))
-            return "libre" if distincts else "simultane"
+        xy, yx, ensemble = tient(x, y, min_inclus=False), tient(y, x, min_inclus=False), tient(x, y, max=0)
     except LimiteAtteinte:
         return "calcul_partiel"
-    return "avant" if xy else "apres" if yx else "conflit"
+    if xy and yx:
+        return "libre"
+    if not (xy or yx):
+        return "simultane" if ensemble else "conflit"
+    return ("avant" if xy else "apres") + ("_ou_ensemble" if ensemble else "")
 
 
 def ordres(contraintes: Sequence[Mapping], evenements: Sequence[str], maximum: int = 20, limite: int = LIMITE) -> dict:
