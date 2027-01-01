@@ -11,7 +11,14 @@ from backend.domain import droits
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import Invalide
 from backend.storage import depot, fichiers
-from backend.storage.models import Acquisition, Contenu, Couverture, Reserve, Source, Unite
+from backend.storage.models import (
+    Acquisition,
+    Contenu,
+    Couverture,
+    Reserve,
+    Source,
+    Unite,
+)
 
 from .extraction import EXTRACTEURS, Extraction
 
@@ -36,12 +43,54 @@ class Depot:
     cle: str | None = None
 
 
+_OOXML = "application/vnd.openxmlformats-officedocument."
+_BUREAUTIQUE = {
+    b"word/document.xml": (_OOXML + "wordprocessingml.document", "application/vnd.ms-word.document.macroenabled.12"),
+    b"xl/workbook.xml": (_OOXML + "spreadsheetml.sheet", "application/vnd.ms-excel.sheet.macroenabled.12"),
+}
+_EXTENSIONS = {"pdf": ("application/pdf",), "png": ("image/png",), "jpg": ("image/jpeg",), "jpeg": ("image/jpeg",),
+               "docx": (_BUREAUTIQUE[b"word/document.xml"][0],), "xlsx": (_BUREAUTIQUE[b"xl/workbook.xml"][0],), "wav": ("audio/x-wav", "audio/wav"),
+               "mp4": ("video/mp4", "audio/mp4", "video/x-m4v", "video/quicktime")}
+_DROITS = ("public", "autorise", "restreint", "extrait", "mention", "indetermine")
+NATURES = ("original_recu", "original", "reproduction", "scan", "transcription", "traduction", "extrait", "resume", "edition")
+
+
+def _controler(d: Depot) -> None:
+    for champ, type_ in (("droit", str), ("nature_version", str), ("transmissible", bool), ("reserver", bool), ("motif_reserve", str)):
+        if not isinstance(getattr(d, champ), type_):
+            raise Invalide("Métadonnées d'import invalides.", champ=champ)
+    for champ in ("titre", "detenteur", "provenance", "cote", "producteur", "date_document", "langue", "parent", "precedente"):
+        if not isinstance(getattr(d, champ), (str, type(None))):
+            raise Invalide("Métadonnées d'import invalides.", champ=champ)
+    if d.droit not in _DROITS:
+        raise Invalide("Droit d'usage inconnu.", champ="droit", admis=list(_DROITS))
+    if d.nature_version not in NATURES:
+        raise Invalide("Nature de version inconnue.", champ="nature_version", admis=list(NATURES))
+    for champ, n in (("date_document", 60), ("langue", 20)):
+        if len(getattr(d, champ) or "") > n:
+            raise Invalide(f"Champ trop long : {n} caractères au plus.", champ=champ)
+    # Le nom d'origine n'est qu'une information : il ne sert jamais de chemin.
+    d.nom = d.nom.replace("\\", "/").rsplit("/", 1)[-1].replace("\x00", "")[:300] or "sans nom"
+
+
 def detecter(chemin, nom: str) -> str:
     """Type réel d'après les octets ; l'extension ne départage que les formats texte."""
-    k = filetype.guess(str(chemin))
+    with chemin.open("rb") as f:
+        tete = f.read(8192)
+        f.seek(max(0, chemin.stat().st_size - (1 << 20)))
+        queue = f.read()
+    if tete.startswith(b"PK\x03\x04"):
+        # Le sommaire du zip est en fin de fichier : on y lit le genre du document sans rien décompresser.
+        for cle, mime in _BUREAUTIQUE.items():
+            if cle in queue:
+                macros = b"vbaProject.bin" in queue
+                return mime[1] if macros else mime[0]
+        return "application/zip"
+    if b"%PDF-" in tete[:1024]:
+        return "application/pdf"
+    k = filetype.guess(tete)
     if k is not None:
         return k.mime
-    tete = chemin.open("rb").read(8192)
     if b"\x00" in tete:
         return "application/octet-stream"
     ext = nom.rsplit(".", 1)[-1].lower() if "." in nom else ""
@@ -50,6 +99,7 @@ def detecter(chemin, nom: str) -> str:
 
 def importer(ctx: Ctx, flux: BinaryIO, d: Depot) -> dict:
     ctx.exiger(droits.ECRIRE)
+    _controler(d)
     attente, sha, taille = fichiers.recevoir(ctx.case.id, flux)
     try:
         depot.verrouiller(ctx.db, ctx.case)
@@ -67,7 +117,11 @@ def importer(ctx: Ctx, flux: BinaryIO, d: Depot) -> dict:
             depot.evenement(ctx, "acquisition", {"source": s.code, "doublon": True})
             visible = s.id in depot.sources_visibles(ctx)
             # Un doublon d'une pièce réservée ne révèle rien de plus que sa réserve.
-            return {"source": s.code, "nouveau": False, "rejoue": False, "etat": s.etat if visible else "reserve"}
+            etat = s.etat if visible or s.etat == "quarantaine" else "reserve"
+            r = {"source": s.code, "nouveau": False, "rejoue": False, "etat": etat}
+            if d.reserver and visible:
+                r["avertissements"] = [f"Ces octets sont déjà lisibles dans {s.code} : la réserve demandée n'a pas d'effet."]
+            return r
         mime = detecter(attente, d.nom)
         c = Contenu(case_id=ctx.case.id, sha256=sha, taille=taille, mime=mime, chemin=fichiers.finaliser(ctx.case.id, attente))
         ctx.db.add(c)
@@ -97,7 +151,8 @@ def importer(ctx: Ctx, flux: BinaryIO, d: Depot) -> dict:
         touches = []
         if s.precedente_id:
             touches = depot.propager(ctx, source_id=s.precedente_id, motif=f"{d.precedente} remplacée par {code}")
-        return {"source": code, "nouveau": True, "rejoue": False, "etat": s.etat, "impacts": touches}
+        return {"source": code, "nouveau": True, "rejoue": False, "etat": s.etat, "impacts": touches,
+                "avertissements": s.meta.get("avertissements", [])}
     finally:
         attente.unlink(missing_ok=True)
 
@@ -112,6 +167,10 @@ def indexer(ctx: Ctx, s: Source) -> None:
     c = ctx.db.get(Contenu, s.contenu_id)
     f = EXTRACTEURS.get(c.mime)
     x = f(fichiers.ouvrir(c.chemin)) if f else Extraction("inconnu", [], "non_reconnu", avertissements=[f"Format non pris en charge : {c.mime}."])
+    nom = ctx.db.scalar(select(Acquisition.nom_fichier).where(Acquisition.source_id == s.id).order_by(Acquisition.cree_le).limit(1)) or ""
+    ext = nom.rsplit(".", 1)[-1].lower() if "." in nom else ""
+    if c.mime not in _EXTENSIONS.get(ext, (c.mime,)):
+        x.avertissements.append(f"Le nom annonce « .{ext} », les octets sont de type {c.mime}. Le type réel a été retenu.")
     enregistrer(ctx, s, x)
 
 
@@ -120,17 +179,24 @@ def enregistrer(ctx: Ctx, s: Source, x: Extraction, *, rev: int | None = None) -
     rev = rev or s.transcription_rev
     for u in x.unites:
         ctx.db.add(Unite(case_id=ctx.case.id, source_id=s.id, transcription_rev=rev, type=u.type, numero=u.numero, repere=u.repere,
-                         texte=u.texte, brut=u.brut, moteur=u.moteur, confiance=u.confiance, geometrie=u.geometrie, illisible=u.illisible))
+                         texte=_propre(u.texte), brut=_propre(u.brut), moteur=u.moteur, confiance=u.confiance, geometrie=u.geometrie, illisible=u.illisible))
     s.support, s.etat, s.transcription_rev = x.support, x.etat, rev
+    if x.etat == "quarantaine":
+        ctx.oublier_droits()
     s.meta = {**s.meta, **x.meta, "attendu": x.attendu, "avertissements": x.avertissements}
     for type_ in {u.type for u in x.unites}:
         nums = sorted(u.numero for u in x.unites if u.type == type_)
-        lisibles = sorted(u.numero for u in x.unites if u.type == type_ and not u.illisible)
+        lisibles = sorted(u.numero for u in x.unites if u.type == type_ and not u.illisible and u.moteur != "aucun")
         for etat, ns in (("recu", nums), ("indexe", lisibles)):
             for a, b in _plages(ns):
                 ctx.db.add(Couverture(case_id=ctx.case.id, source_id=s.id, unite=type_, etat=etat, debut=a, fin=b,
                                       operateur="extraction", automatique=True))
     ctx.db.flush()
+
+
+def _propre(t: str | None) -> str | None:
+    """PostgreSQL refuse le caractère nul et les demi-codets isolés. Ils deviennent visibles au lieu de faire échouer l'import."""
+    return t if t is None else t.replace("\x00", "\ufffd").encode("utf-8", "replace").decode()
 
 
 def _plages(ns: list[int]) -> list[tuple[int, int]]:
@@ -146,6 +212,7 @@ def _plages(ns: list[int]) -> list[tuple[int, int]]:
 def reveler(ctx: Ctx, code_reserve: str) -> dict:
     """Ouverture explicite d'une pièce réservée. Exige que le test lié, s'il existe, soit gelé."""
     from sqlalchemy import func
+
     from backend.domain.erreurs import EnAttente, Introuvable
     ctx.exiger(droits.DECIDER)
     depot.verrouiller(ctx.db, ctx.case)
