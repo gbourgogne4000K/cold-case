@@ -515,7 +515,9 @@ def propager(ctx: Ctx, *, objet_id=None, source_id=None, motif: str) -> list[str
         if o.categorie == "J" or o.code == ctx.fiche:
             continue
         # La fiche qui a fait naître l'objet décrit sa naissance : la suite de sa vie ne la remet pas en cause.
-        if parti is not None and o.categorie == "MOD" and o.module == parti.module and parti.code in _crees(ctx, o):
+        # Sauf le résultat d'une prédiction : c'est le moment de relire ce qu'on en attendait.
+        recu = parti is not None and parti.categorie == "T" and parti.etat in ("realise", "inexploitable")
+        if parti is not None and not recu and o.categorie == "MOD" and o.module == parti.module and parti.code in _crees(ctx, o):
             continue
         o.a_reexaminer, o.motif_reexamen = True, motif
         codes.append(o.code)

@@ -102,3 +102,13 @@ def test_resultat_saisi_dans_un_brouillon(client):
     reviser(client, t, retour="180 s")
     reviser(client, t, retour=None)
     assert client.post(f"/tests/{t}/freeze")["qualification"] == "retrospective"
+
+
+def test_un_resultat_signale_la_fiche_a_relire(client):
+    """Geler ne remet rien en cause. Recevoir la réponse, si : la fiche qui portait l'attente est à relire."""
+    f, t = prediction(client)
+    client.op("M39.3", ISSUES, f)
+    geler(client, f)
+    assert not client.get(f"/objects/{f}")["a_reexaminer"]
+    client.post(f"/tests/{t}/resultat", {"issue": "favorable", "retour": "le registre montre 180 s"})
+    assert client.get(f"/objects/{f}")["a_reexaminer"]

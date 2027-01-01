@@ -96,6 +96,7 @@ function Appuis({ fiche }: { fiche: Fiche }) {
 function LigneOperation({ m, k, op, fiche, modele, ouverte, basculer, apres }: { m: Module; k: string; op: Operation; fiche?: Fiche; modele?: Fiche; ouverte: boolean; basculer: () => void; apres: (r: ResultatOperation) => void }) {
   const def = m.operations[Number(k) - 1], section = fiche?.sections[k]
   const { peut, case_ } = useDossier()
+  const autorise = peut((def.droit ?? 'ecrire') as 'ecrire')
   const [corrige, corriger] = useState(false)
   const [horsObjet, ecarter] = useState(false)
   const ref = useRef<HTMLLIElement>(null)
@@ -122,9 +123,9 @@ function LigneOperation({ m, k, op, fiche, modele, ouverte, basculer, apres }: {
                 <>
                   <details className="detail-section" open={!fiche!.vues.length}><summary>Valeurs enregistrées</summary><Donnees d={section.sortie} /></details>
                   {section.crees.length > 0 && <p>A créé : <span className="suite-refs">{section.crees.map((r) => <Ref key={r} r={r} />)}</span></p>}
-                  {(def.droit ? peut(def.droit as 'ecrire') : peut('ecrire')) && <div className="actions gauche"><button type="button" onClick={() => corriger(true)}>Corriger la saisie</button></div>}
+                  {autorise && <div className="actions gauche"><button type="button" onClick={() => corriger(true)}>Corriger la saisie</button></div>}
                 </>)}
-              {(!section || corrige) && (def.droit ? peut(def.droit as 'ecrire') : peut('ecrire')
+              {(!section || corrige) && (autorise
                 ? <Saisir def={def} k={k} fiche={fiche} modele={modele} annuler={section ? () => corriger(false) : undefined} apres={(r) => { corriger(false); apres(r) }} sansObjet={!section && etat !== 'sans_objet' && peut('ecrire') ? () => ecarter(true) : undefined} />
                 : <p className="absent">{def.droit === 'decider' ? 'Cette décision revient à un responsable du dossier.' : def.droit === 'exporter' ? 'Cet export revient à un responsable du dossier.' : 'Votre rôle permet la consultation, pas la saisie.'}</p>)}
             </>)}
