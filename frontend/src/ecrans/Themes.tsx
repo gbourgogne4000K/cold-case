@@ -3,7 +3,7 @@ import { useLire } from '../api/requetes'
 import { Lecture, Onglets, Vide } from '../composants/base'
 import { useDossier } from '../composants/contextes'
 import { Tableau } from '../composants/Tableau'
-import { categorie, libelle } from '../lib/libelles'
+import { categorie, libelle, mentionIA } from '../lib/libelles'
 import { afficherDate } from '../lib/nombres'
 import { FichesModules, PageTitre } from './commun'
 
@@ -20,7 +20,7 @@ function Theme({ titre, chapo, cle, groupes, categories, vide }: { titre: string
       <Onglets nom={titre} actif={vue} choisir={(v) => changer(v === groupes[0].cle ? {} : { vue: v }, { replace: true })} onglets={[...groupes.map((x) => ({ cle: x.cle, titre: x.titre })), { cle: 'objets', titre: 'Objets du dossier', compte: q.data?.total }]} />
       {g ? <FichesModules key={g.cle} cle={`${cle}-${g.cle}`} modules={g.modules} vide={vide} /> : (
         <Lecture q={q}>{(d) => d.total === 0 ? <Vide titre={`Aucun objet : ${categories.map((c) => categorie(c, 2).toLowerCase()).join(', ')}`}>Ils se créent depuis les fiches des modules de cet écran.</Vide>
-          : <Tableau titre={titre} colonnes={['Code', 'Type', 'Titre', 'État', 'Module', 'Modifié']} lignes={d.elements.map((o) => [{ ref: o.code }, categorie(o.categorie), o.titre || null, { etat: o.a_reexaminer ? 'a_reexaminer' : o.etat, texte: o.a_reexaminer ? 'À réexaminer' : libelle(o.etat) }, o.module, afficherDate(o.modifie_le)])} />}</Lecture>)}
+          : <Tableau titre={titre} colonnes={['Code', 'Type', 'Titre', 'État', 'Origine', 'Module', 'Modifié']} lignes={d.elements.map((o) => [{ ref: o.code }, categorie(o.categorie), o.titre || null, { etat: o.a_reexaminer ? 'a_reexaminer' : o.etat, texte: o.a_reexaminer ? 'À réexaminer' : libelle(o.etat) }, mentionIA(o.ia) ?? libelle(o.origine), o.module, afficherDate(o.modifie_le)])} />}</Lecture>)}
     </div>
   )
 }

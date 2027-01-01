@@ -41,7 +41,7 @@ from backend.domain.contexte import Ctx
 from backend.domain.erreurs import EnAttente, ErreurMetier, Interdit, Introuvable, Invalide
 from backend.storage import depot
 from backend.storage.depot import Dep, Vue
-from backend.storage.models import Objet, OperationMethode, Unite
+from backend.storage.models import Objet, OperationMethode, Revision, Unite
 
 
 _REPERE = re.compile(r"^S\d+(@\d+)?:\S")
@@ -313,6 +313,7 @@ def presenter(art: Artefact) -> dict:
     f = VUES.get(art.module)
     return {"code": art.code, "module": art.module, "titre": o.titre, "etat": o.etat, "rev": art.vue.revision.rev, "rev_courante": o.rev,
             "a_reexaminer": o.a_reexaminer, "motif_reexamen": o.motif_reexamen, "modifie_le": art.vue.revision.cree_le.isoformat(),
+            "origine": art.vue.revision.origine, "ia": art.vue.ia,
             "sections": art.sections, "perimees": {k: f"{art.module}.{c[0]}" for k, c in art.perimees().items()}, "vues": f(art) if f else []}
 
 
@@ -467,10 +468,19 @@ def _toutes_operations() -> frozenset[str]:
     return frozenset(o["id"] for m in [*catalogue().values(), *extensions().values()] for o in m["operations"])
 
 
+def _sans_objet_ia(ctx: Ctx) -> set[str]:
+    """Opérations dont la dernière déclaration « sans objet » vient d'une IA. Une personne qui la refait la reprend à son compte."""
+    d, res = Revision.donnees, {}
+    for op_id, origine in ctx.db.execute(select(d["objet"].astext, Revision.origine).join(Objet, Objet.id == Revision.objet_id)
+                                         .where(Objet.case_id == ctx.case.id, Objet.categorie == "J", d["apres"].astext == "sans_objet").order_by(Revision.cree_le, func.length(Objet.code), Objet.code)):
+        res[op_id] = origine
+    return {k for k, v in res.items() if v == "ia"}
+
+
 def etats(ctx: Ctx, annexe: bool = False) -> dict[str, dict]:
     """Les 260 états réels du dossier, ou ceux des extensions si `annexe`. Ni code ni motif d'une fiche que ce lecteur ne voit pas. Aucune ligne enregistrée = « à traiter »."""
     lus = {e.operation: e for e in ctx.db.scalars(select(OperationMethode).where(OperationMethode.case_id == ctx.case.id))}
-    caches = depot.codes_masques(ctx)
+    caches, declarees = depot.codes_masques(ctx), _sans_objet_ia(ctx)
     res = {}
     for m in (extensions() if annexe else catalogue()).values():
         for o in m["operations"]:
@@ -480,5 +490,5 @@ def etats(ctx: Ctx, annexe: bool = False) -> dict[str, dict]:
             if e and (len(sorties) < len(e.sorties) and motif or depot.nomme_masque(motif, caches)):
                 motif = "Motif non accessible : il porte sur un élément que vous ne pouvez pas voir."
             res[o["id"]] = {"operation": o["id"], "module": m["id"], "etat": e.etat if e else "a_traiter", "motif": motif,
-                            "sorties": sorties, "disponible": o["id"] in OPERATIONS}
+                            "sorties": sorties, "disponible": o["id"] in OPERATIONS, "ia": "non_relu" if e and e.etat == "sans_objet" and o["id"] in declarees else None}
     return res

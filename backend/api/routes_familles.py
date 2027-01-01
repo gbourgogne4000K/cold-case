@@ -35,7 +35,7 @@ def _lecture(chemin: str):
         retenus = [m for m in modules if module is None or m == module]
         fiches = [{k: x for k, x in cadre.presenter(a).items() if k not in ("sections", "vues")} | {"operations": sorted(a.sections)} for m in retenus for a in cadre.artefacts(ctx, m)]
         # Les exports restent réservés à qui peut exporter.
-        permises = [c for c in categories if c != "EXP" or droits.EXPORTER in droits.PERMISSIONS[ctx.role]]
+        permises = [c for c in categories if c != "EXP" or ctx.peut(droits.EXPORTER)]
         objets = [v for c in permises for v in depot.lister(ctx, c) if c != "CALC" or v.objet.module in modules]
         if module:
             objets = [v for v in objets if v.objet.module == module]

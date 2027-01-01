@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { appeler } from '../api/client'
 import type { Piste } from '../api/modeles'
 import { useEcrire, useLire } from '../api/requetes'
-import { Bouton, Champ, Etat, Lecture, Ref, Texte, Vide, VueErreur } from '../composants/base'
+import { Bouton, Champ, Etat, EtiquetteIA, Lecture, Ref, Texte, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier } from '../composants/contextes'
 import { Modale } from '../composants/Modale'
 import { useMemoire } from '../lib/memoire'
@@ -69,7 +69,7 @@ function FichePiste({ p, ouverte = false }: { p: Piste; ouverte?: boolean }) {
   const [geste, choisir] = useState<string | null>(null)
   return (
     <li className="test piste">
-      <header><Ref r={p.code} /><strong>{p.question}</strong><Etat etat={p.etat} texte={ETATS[p.etat]} ton={p.etat === 'a_revoir' ? 'revoir' : p.etat === 'rejetee' || p.etat === 'close' ? 'neutre' : 'info'} /><Etat etat={p.nouveaute.etat} texte={NOUVEAUTE[p.nouveaute.etat]} ton={p.nouveaute.etat === 'nouveau_depuis_la_decision' ? 'revoir' : 'neutre'} />{p.a_reexaminer && <Etat etat="a_reexaminer" />}</header>
+      <header><Ref r={p.code} /><strong>{p.question}</strong><Etat etat={p.etat} texte={ETATS[p.etat]} ton={p.etat === 'a_revoir' ? 'revoir' : p.etat === 'rejetee' || p.etat === 'close' ? 'neutre' : 'info'} /><Etat etat={p.nouveaute.etat} texte={NOUVEAUTE[p.nouveaute.etat]} ton={p.nouveaute.etat === 'nouveau_depuis_la_decision' ? 'revoir' : 'neutre'} />{p.a_reexaminer && <Etat etat="a_reexaminer" />}<EtiquetteIA ia={p.ia} /></header>
       {p.pourquoi && <p><strong>Pourquoi maintenant.</strong> <Texte t={`${p.pourquoi.join(', ')}.`} /></p>}
       <p><strong>{p.action.libelle}</strong>{p.action.depositaire && <>, auprès de : {p.action.depositaire}</>}. <span className="secondaire">{ACCES[p.accessibilite]}. Coût : {p.action.cout ?? 'inconnu'}. Délai : {p.action.delai ?? 'inconnu'}.</span></p>
       {p.comblee_par.length > 0 && <p className="bandeau ton-revoir">Réponse arrivée : {p.comblee_par.map((r) => <Ref key={r} r={r} />)} La lacune d'origine reste dans les révisions de la piste.</p>}

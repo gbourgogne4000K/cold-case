@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select, text
 
 from backend.api.commun import COOKIE, Db, Utilisateur, verifier_origine
@@ -23,10 +23,11 @@ class Identifiants(BaseModel):
 class NouveauCompte(Identifiants):
     nom: str = ""
     admin_technique: bool = False
+    automate: bool = Field(False, title="Ce compte est utilisé par une IA")
 
 
 def _profil(u: User, csrf: str | None = None) -> dict:
-    return {"id": str(u.id), "login": u.login, "nom": u.nom, "admin_technique": u.admin_technique, "csrf": csrf}
+    return {"id": str(u.id), "login": u.login, "nom": u.nom, "admin_technique": u.admin_technique, "automate": u.automate, "csrf": csrf}
 
 
 def _cookie(r: Response, jeton: str) -> None:
@@ -42,6 +43,8 @@ def sante(db: Db) -> dict:
 @router.post("/initialisation", status_code=201)
 def initialisation(c: NouveauCompte, request: Request, r: Response, db: Db) -> dict:
     verifier_origine(request)
+    if c.automate:
+        raise Invalide(comptes.ADMIN_IA)
     comptes.initialiser(db, c.login, c.nom, c.mot_de_passe)
     u, jeton, csrf = comptes.connecter(db, c.login, c.mot_de_passe)
     auditer(db, "initialisation", user=u)
@@ -73,7 +76,7 @@ def deconnexion(request: Request, r: Response, db: Db, _: Utilisateur) -> dict:
 
 @router.get("/utilisateurs")
 def utilisateurs(db: Db, _: Utilisateur) -> list[dict]:
-    return [{"id": str(u.id), "login": u.login, "nom": u.nom, "actif": u.actif, "admin_technique": u.admin_technique}
+    return [{"id": str(u.id), "login": u.login, "nom": u.nom, "actif": u.actif, "admin_technique": u.admin_technique, "automate": u.automate}
             for u in db.scalars(select(User).order_by(User.login))]
 
 
@@ -81,22 +84,30 @@ def utilisateurs(db: Db, _: Utilisateur) -> list[dict]:
 def ajouter(c: NouveauCompte, db: Db, user: Utilisateur) -> dict:
     if not user.admin_technique:
         raise Interdit("Réservé à l'administrateur technique.")
-    u = comptes.creer_utilisateur(db, c.login, c.nom, c.mot_de_passe, admin=c.admin_technique)
-    auditer(db, "compte_cree", user=user, objet=u.login)
+    u = comptes.creer_utilisateur(db, c.login, c.nom, c.mot_de_passe, admin=c.admin_technique, automate=c.automate)
+    auditer(db, "compte_cree_ia" if u.automate else "compte_cree", user=user, objet=u.login)
     return _profil(u)
 
 
-class Activation(BaseModel):
-    actif: bool
+class ReglageCompte(BaseModel):
+    """Seul ce qui est donné change."""
+    model_config = ConfigDict(extra="forbid")
+    actif: bool | None = None
+    automate: bool | None = Field(None, title="Ce compte est utilisé par une IA")
 
 
 @router.patch("/utilisateurs/{uid}")
-def activer(uid: str, a: Activation, db: Db, user: Utilisateur) -> dict:
+def regler(uid: str, a: ReglageCompte, db: Db, user: Utilisateur) -> dict:
     if not user.admin_technique:
         raise Interdit("Réservé à l'administrateur technique.")
     u = next((x for x in db.scalars(select(User)) if str(x.id) == uid), None)
     if u is None:
         raise Introuvable("Compte introuvable.")
+    if a.automate is not None and a.automate != u.automate:
+        comptes.regler_automate(db, u, a.automate, user)
+        auditer(db, "compte_declare_ia" if a.automate else "compte_declare_personne", user=user, objet=u.login)
+    if a.actif is None:
+        return _profil(u)
     if not a.actif and u.admin_technique:
         db.execute(text("select pg_advisory_xact_lock(730)"))
         if not db.scalar(select(func.count()).select_from(User).where(User.admin_technique, User.actif, User.id != u.id)):

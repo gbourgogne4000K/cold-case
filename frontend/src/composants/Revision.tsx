@@ -5,7 +5,7 @@ import { useEcrire, useLire } from '../api/requetes'
 import { Formulaire } from '../formulaire/Formulaire'
 import { charger, lireSchema, nettoyer, placerErreurs, verifier, type Champ, type Erreurs, type Saisie } from '../formulaire/schema'
 import { libelle } from '../lib/libelles'
-import { Bouton, Champ as Ligne, Lecture, VueErreur } from './base'
+import { Bouton, Champ as Ligne, EtiquetteIA, Lecture, VueErreur } from './base'
 import { useAnnoncer, useDossier } from './contextes'
 import { Modale } from './Modale'
 import { Conflit } from './Volet'
@@ -44,6 +44,7 @@ function Edition({ o, schema, fermer }: { o: Objet; schema: Champ | null; fermer
   return (
     <form onSubmit={(e) => { e.preventDefault(); envoyer(o.rev_courante) }}>
       <p className="secondaire">La version actuelle reste lisible. Ce qui dépend de {o.code} sera marqué à réexaminer.</p>
+      {o.ia === 'non_relu' && <p className="bandeau ton-revoir"><EtiquetteIA ia={o.ia} /><span>Relisez tout le contenu : enregistrer vaut relecture de ce que l'IA a écrit.</span></p>}
       {schema ? <Formulaire racine={schema} valeur={v} changer={(f) => poser(f)} erreurs={{ ...serveur, ...locales }} verrouilles={FIGES[o.categorie]} /> : <p className="bandeau ton-info">Le contenu de cet élément se corrige depuis la fiche de module qui l'a produit. Seul son état se révise ici.</p>}
       {etats && o.etat !== 'gele' && <Ligne titre="État">{(p) => <select {...p} value={etat} onChange={(e) => poserEtat(e.target.value)}>{[...new Set([o.etat, ...etats])].map((e) => <option key={e} value={e}>{libelle(e)}</option>)}</select>}</Ligne>}
       <Ligne titre="Motif de la révision" requis>{(p) => <textarea {...p} rows={2} value={motif} onChange={(e) => poserMotif(e.target.value)} />}</Ligne>

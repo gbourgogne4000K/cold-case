@@ -116,7 +116,7 @@ def corriger(ctx: Ctx, source: str, repere: str, texte: str, motif: str, rev_bas
         raise Invalide("Le texte proposé est identique et rien n'était à confirmer.")
     # Les rectangles de mots ne valent que pour le texte lu : ils tombent dès que le texte change.
     geo = {k: v for k, v in u.geometrie.items() if k not in ("revue_visuelle", "incertains", "ocr", "transcription", *(() if identique else ("mots", "cellules")))}
-    geo["revue"] = {"par": ctx.user.nom if ctx.user else ctx.origine, "motif": motif, "confirme": identique, "moteur_precedent": u.moteur,
+    geo["revue"] = {"par": ctx.signature, "motif": motif, "confirme": identique, "moteur_precedent": u.moteur,
                     "depuis_rev": s.transcription_rev}
     r = nouvelle_revision(ctx, s, {(u.type, u.numero): {"texte": texte, "moteur": "correction", "confiance": None, "geometrie": geo,
                                                        "illisible": not texte, "brut": u.texte}}, motif=f"correction de {repere} : {motif}"[:200])

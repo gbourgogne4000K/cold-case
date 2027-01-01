@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field
 from sqlalchemy import func, select
 
-from backend.domain.erreurs import Invalide
+from backend.domain.erreurs import Interdit, Invalide
 from backend.modules import cadre
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 from backend.storage import depot
@@ -165,6 +165,8 @@ class Inscrire(Entree):
 
 @operation("M49.5", Inscrire, rejouable=False)
 def inscrire(op: Op, e: Inscrire) -> Sortie:
+    if e.valide_par_humain and op.ctx.automate:
+        raise Interdit("Une IA ne peut pas déclarer une relecture faite par une personne. Laissez ce point à valider.")
     s1, s3 = op.section(1), op.section(3)
     s4 = op.art.sortie(4) or {"recalculs": []}
     attendu = {"inedit": "decouverte", "corrige": "revision"}.get(s1["statut"], "rejeu_identique")

@@ -4,7 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import type { Bloc as TBloc, BlocFrise, Dossier, EvenementDate } from '../api/modeles'
+import { EtiquetteIA } from '../composants/base'
 import { CtxDossier, FournisseurPreuve } from '../composants/contextes'
+import { Relire } from '../composants/Volet'
 import { differences } from '../composants/Donnees'
 import { versFrise } from '../ecrans/Chronologie'
 import { Bloc } from './Bloc'
@@ -28,6 +30,19 @@ describe('blocs de vue', () => {
     if (['frise', 'plan', 'coupe', 'bandes'].includes(b.type) || (b.type === 'graphe' && b.noeuds.length)) { expect(h).toContain('>Tableau</button>'); expect(h).toContain('CSV') }
   })
   it('un type inconnu se dit, sans casser la fiche', () => { expect(rendre(<Bloc b={{ type: 'hologramme', titre: 'X' } as unknown as TBloc} />)).toContain('ne sait pas afficher') })
+})
+describe('mention de ce qu’une IA a écrit', () => {
+  const avec = (role: string, ia: 'non_relu' | 'relu' | null) => renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><CtxDossier.Provider value={{ id: 'x', role } as Dossier}><Relire code="A001" rev={2} ia={ia} categorie="A" /></CtxDossier.Provider></QueryClientProvider>)
+  it('dit « IA, non relu », puis « IA, relu », et rien pour une personne', () => {
+    expect(rendre(<EtiquetteIA ia="non_relu" />)).toContain('IA, non relu'); expect(rendre(<EtiquetteIA ia="relu" />)).toContain('IA, relu'); expect(rendre(<EtiquetteIA ia={null} />)).toBe('')
+  })
+  it('ne propose de relire qu’à une personne qui en a le droit', () => {
+    expect(avec('relecteur', 'non_relu')).toContain('J&#x27;ai relu'); expect(avec('analyste', 'non_relu')).not.toContain('J&#x27;ai relu'); expect(avec('analyste', 'non_relu')).toContain('Écrit par une IA'); expect(avec('responsable', 'relu')).toBe('')
+  })
+  it('suit l’événement dans la frise', () => {
+    const e = { code: 'E001', libelle: 'Porte', lieu: null, acteurs: [], horloge: null, corrige: { min: 0, max: 1 }, brut: null, etat: 'a_examiner', ia: 'non_relu' } as unknown as EvenementDate
+    expect(versFrise([e], null, 'acteur').pistes[0].elements[0].libelle).toBe('Porte (IA, non relu)')
+  })
 })
 describe('frise', () => {
   const b: BlocFrise = { type: 'frise', titre: 'T', origine: '2026-03-02T20:00:00+01:00', unite: 's', pistes: [{ nom: 'P', elements: [{ libelle: 'a', min: null, max: 60, suppose: true }, { libelle: 'b', min: 30, max: 90, brut: { min: 0, max: 60 } }] }] }

@@ -11,10 +11,10 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select
 
-from backend.api.commun import Administration, Cle, Db, Decision, Ecriture, Lecture, Utilisateur, idempotent
+from backend.api.commun import Administration, Cle, Db, Decision, Ecriture, Lecture, Revue, Utilisateur, idempotent
 from backend.documents import importer as imp
 from backend.documents import pieces
-from backend.domain import droits, politiques, tests_geles
+from backend.domain import comptes, droits, politiques, tests_geles
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import CitationInvalide, Conflit, Interdit, Introuvable, Invalide
 from backend.domain.objets import etat_direct
@@ -65,14 +65,18 @@ def _fuseau(f: str | None) -> None:
         raise Invalide("Fuseau horaire inconnu.", champ="fuseau")
 
 
+SANS_RESPONSABLE = "Ce compte est utilisé par une IA : il ne peut pas ouvrir de dossier, car il en deviendrait responsable. Une personne l'ouvre, puis lui donne le rôle d'analyste."
+
+
 @router.get("/cases")
 def dossiers(db: Db, user: Utilisateur) -> list[dict]:
     q = select(Case, CaseMember.role).join(CaseMember, CaseMember.case_id == Case.id).where(CaseMember.user_id == user.id).order_by(Case.cree_le.desc())
-    return [_dossier(c, r) for c, r in db.execute(q)]
+    return [_dossier(c, droits.role_effectif(r, user.automate)) for c, r in db.execute(q)]
 
 
 @router.post("/cases", status_code=201)
 def creer(d: DossierNouveau, db: Db, user: Utilisateur) -> dict:
+    comptes.exiger_personne(db, user, SANS_RESPONSABLE)
     _fuseau(d.fuseau)
     from sqlalchemy import text
     db.execute(text("select pg_advisory_xact_lock(731)"))
@@ -120,14 +124,16 @@ class Membre(BaseModel):
 @router.get("/cases/{case}/members")
 def membres(ctx: Lecture) -> list[dict]:
     q = select(User, CaseMember.role).join(CaseMember, CaseMember.user_id == User.id).where(CaseMember.case_id == ctx.case.id).order_by(User.login)
-    return [{"id": str(u.id), "login": u.login, "nom": u.nom, "role": r} for u, r in ctx.db.execute(q)]
+    return [{"id": str(u.id), "login": u.login, "nom": u.nom, "role": r, "automate": u.automate} for u, r in ctx.db.execute(q)]
 
 
 @router.put("/cases/{case}/members")
 def attribuer(m: Membre, ctx: Administration) -> list[dict]:
-    u = ctx.db.scalar(select(User).where(User.login == m.login.strip().lower()))
+    u = ctx.db.scalar(select(User).where(User.login == m.login.strip().lower()).with_for_update(read=True).execution_options(populate_existing=True))
     if u is None:
         raise Introuvable("Compte introuvable.")
+    if u.automate and m.role in droits.ROLES_DE_PERSONNE:
+        raise Invalide(f"{u.nom} est un compte utilisé par une IA : il ne peut pas être {m.role}. Donnez-lui le rôle analyste, consultation ou service.", champ="role")
     x = ctx.db.get(CaseMember, (ctx.case.id, u.id))
     _garder_un_responsable(ctx, u, m.role)
     if x:
@@ -168,7 +174,7 @@ def presenter_source(ctx: Ctx, s: Source) -> dict:
     return {"code": s.code, "titre": s.titre, "support": s.support, "etat": s.etat, "cote": s.cote, "producteur": s.producteur,
             "date_document": s.date_document, "langue": s.langue, "droit": s.droit, "transmissible": s.transmissible,
             "nature_version": s.nature_version, "parent": codes.get(s.parent_id), "precedente": codes.get(s.precedente_id),
-            "transcription_rev": s.transcription_rev, "meta": s.meta, "restreinte": s.restreinte_a is not None,
+            "transcription_rev": s.transcription_rev, "meta": s.meta, "depot_ia": s.code in depot.deposees_par_ia(ctx), "restreinte": s.restreinte_a is not None,
             "sha256": c.sha256 if c else None, "taille": c.taille if c else None, "mime": c.mime if c else None,
             "acquisitions": ctx.db.scalar(select(func.count()).select_from(Acquisition).where(Acquisition.source_id == s.id))}
 
@@ -311,7 +317,7 @@ def _publiques(donnees: dict) -> dict:
 def presenter_objet(v: depot.Vue) -> dict:
     o = v.objet
     return {"code": o.code, "categorie": o.categorie, "module": o.module, "titre": o.titre, "etat": o.etat, "rev": v.revision.rev,
-            "rev_courante": o.rev, "a_reexaminer": o.a_reexaminer, "motif_reexamen": o.motif_reexamen, "origine": v.revision.origine,
+            "rev_courante": o.rev, "a_reexaminer": o.a_reexaminer, "motif_reexamen": o.motif_reexamen, "origine": v.revision.origine, "ia": v.ia,
             "donnees": _publiques(v.donnees), "modifie_le": v.revision.cree_le.isoformat()}
 
 
@@ -333,8 +339,9 @@ def objet(code: str, ctx: Lecture, rev: int | None = None) -> dict:
 
 @router.get("/cases/{case}/objects/{code}/revisions")
 def revisions_objet(code: str, ctx: Lecture) -> list[dict]:
-    noms = {u.id: u.nom for u in ctx.db.scalars(select(User))}
-    return [{"rev": r.rev, "etat": r.etat, "motif": r.motif, "origine": r.origine, "auteur": noms.get(r.auteur_id), "le": r.cree_le.isoformat(),
+    noms, ia = {u.id: u.nom for u in ctx.db.scalars(select(User))}, depot.EtiquettesIA(ctx)
+    o = depot.objet(ctx, code).objet
+    return [{"rev": r.rev, "etat": r.etat, "motif": r.motif, "origine": r.origine, "ia": ia.de(o, r.rev) if r.origine == "ia" else None, "auteur": noms.get(r.auteur_id), "le": r.cree_le.isoformat(),
              "donnees": _publiques(r.donnees), "auteur_origine": r.auteur_origine} for r in depot.historique(ctx, code)]
 
 
@@ -383,7 +390,7 @@ def reviser(code: str, r: RevisionObjet, ctx: Ecriture) -> dict:
         d = _citation(ctx, courant, d)
     if cat == "T" and courant["qualification"] == "retrospective":
         d["qualification"] = "retrospective"
-    decideur = droits.DECIDER in droits.PERMISSIONS[ctx.role]
+    decideur = ctx.peut(droits.DECIDER)
     if v.objet.etat == "gele" and not decideur:
         raise Interdit("Une prédiction gelée ne se retouche que par le responsable, et la retouche est rétrospective.")
     etat = etat_direct(cat, v.objet.etat, r.etat, decideur, d != courant) if v.objet.etat != "gele" else r.etat
@@ -394,7 +401,19 @@ def reviser(code: str, r: RevisionObjet, ctx: Ecriture) -> dict:
         deps += [depot.Dep(x, n) for x, n in sorted(apres - avant)]
     return presenter_objet(depot.reviser(ctx, code, d, rev_base=r.rev_base, etat=etat, motif=r.motif, deps=deps, titre=d["enonce"][:200] if cat == "A" else None,
                                           # Approuver sans rien changer confirme le contenu : ce qui s'appuie dessus n'a pas à être revu.
-                                          propager_impacts=not (d == courant and etat == "approuvee")))
+                                          propager_impacts=not (d == courant and etat == "approuvee"), relue=True))
+
+
+class RelectureIA(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    rev: int = Field(description="Révision lue : si l'élément a changé depuis, la relecture est refusée")
+    motif: str = Field("relecture par une personne", min_length=3, max_length=500)
+
+
+@router.post("/cases/{case}/objects/{code}/relecture", status_code=201)
+def relire(code: str, r: RelectureIA, ctx: Revue) -> dict:
+    """Une personne déclare avoir relu cette version, écrite par une IA. Ce n'est ni une approbation ni une preuve d'exactitude."""
+    return presenter_objet(depot.relire(ctx, code, r.rev, r.motif.strip()))
 
 
 class Gel(BaseModel):
@@ -427,13 +446,13 @@ def reveler(hold: str, ctx: Decision, cle: Cle) -> dict:
 def impacts(ctx: Lecture, ref: str | None = None) -> dict:
     """Sans `ref` : éléments à réexaminer. Avec `ref` (S001, A003…) : ce qui dépend de cet élément."""
     from backend.storage.models import Objet
-    masques = depot.objets_masques(ctx)
+    masques, ia = depot.objets_masques(ctx), depot.EtiquettesIA(ctx)
     if ref is None:
         os = ctx.db.scalars(select(Objet).where(Objet.case_id == ctx.case.id, Objet.a_reexaminer).order_by(Objet.code))
     else:
         kw = {"source_id": depot.source(ctx, ref).id} if ref[:1] == "S" and ref[1:].isdigit() else {"objet_id": depot.objet(ctx, ref).objet.id}
         os = [ctx.db.get(Objet, i) for i in depot.descendants(ctx, **kw)]
-    return {"elements": [{"code": o.code, "categorie": o.categorie, "titre": o.titre, "etat": o.etat, "a_reexaminer": o.a_reexaminer,
+    return {"elements": [{"code": o.code, "categorie": o.categorie, "titre": o.titre, "etat": o.etat, "a_reexaminer": o.a_reexaminer, "ia": ia.de(o),
                           "motif": o.motif_reexamen} for o in os if o.id not in masques and o.categorie != "J"]}
 
 
@@ -442,7 +461,7 @@ def revisions(ctx: Lecture, depuis: int = 0, limite: Annotated[int, Query(ge=1, 
     """Journal des décisions J, du plus récent au plus ancien."""
     js = sorted(depot.lister(ctx, "J"), key=lambda v: -int(v.code[1:]))
     return {"revision": ctx.case.revision, "total": len(js),
-            "decisions": [{"code": v.code, "le": v.revision.cree_le.isoformat(), "case_revision": v.revision.case_revision, **v.donnees}
+            "decisions": [{"code": v.code, "le": v.revision.cree_le.isoformat(), "case_revision": v.revision.case_revision, **v.donnees, "origine": v.revision.origine, "ia": v.ia}
                           for v in js[depuis:depuis + limite]]}
 
 

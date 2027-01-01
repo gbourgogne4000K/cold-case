@@ -4,12 +4,12 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { appeler, executerOperation } from '../api/client'
 import type { Fiche, Module, Operation, Reponses, ResultatOperation } from '../api/modeles'
 import { useEcrire, useLire } from '../api/requetes'
-import { Bouton, Confirmation, Etat, Lecture, Onglets, Ref, Texte, Vide, VueErreur } from '../composants/base'
+import { Bouton, Confirmation, Etat, EtiquetteIA, Lecture, Onglets, Ref, Texte, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier, usePreuve } from '../composants/contextes'
 import { Comparatif, Donnees } from '../composants/Donnees'
 import { Icone } from '../composants/Icone'
 import { Modale } from '../composants/Modale'
-import { Conflit, Revisions } from '../composants/Volet'
+import { Conflit, Relire, Revisions } from '../composants/Volet'
 import { Formulaire } from '../formulaire/Formulaire'
 import { charger, lireSchema, nettoyer, placerErreurs, verifier, vierge, type Erreurs, type Saisie } from '../formulaire/schema'
 import { ecrireMemoire, lireMemoire } from '../lib/memoire'
@@ -60,9 +60,10 @@ function FicheModule({ m, ops, fiches }: { m: Module; ops: Operation[]; fiches: 
       {indisponibles.length > 0 && <p className="bandeau ton-revoir"><Icone nom="revoir" /><span>{indisponibles.length === m.operations.length ? `${m.id} n'est pas encore disponible dans cette installation : aucune de ses opérations n'a de route sur le serveur.` : `Opérations pas encore disponibles dans cette installation : ${indisponibles.map((o) => o.id).join(', ')}.`} La consigne reste consultable.</span></p>}
       {indisponibles.length < m.operations.length && (
         <nav className="fiches" aria-label="Fiches de ce module">
-          {fiches.map((f) => <button type="button" key={f.code} aria-pressed={f.code === fiche?.code} onClick={() => aller(f.code, null)}><strong>{f.code}</strong><span>{f.titre}</span>{f.a_reexaminer && <Icone nom="revoir" taille={12} />}</button>)}
+          {fiches.map((f) => <button type="button" key={f.code} aria-pressed={f.code === fiche?.code} onClick={() => aller(f.code, null)}><strong>{f.code}</strong><span>{f.titre}</span><EtiquetteIA ia={f.ia} />{f.a_reexaminer && <Icone nom="revoir" taille={12} />}</button>)}
           {peut('ecrire') && <button type="button" aria-pressed={!fiche} onClick={() => { aller('nouvelle', null); ouvrir('1') }}><Icone nom="plus" taille={12} />Nouvelle fiche</button>}
         </nav>)}
+      {fiche && <Relire code={fiche.code} rev={fiche.rev_courante} ia={fiche.ia} categorie="MOD" />}
       {fiche?.a_reexaminer && <p className="bandeau ton-revoir"><Icone nom="revoir" /><span>Fiche à réexaminer. {fiche.motif_reexamen && <Texte t={fiche.motif_reexamen} />}</span></p>}
       {modele && <p className="bandeau ton-info"><Icone nom="copie" /><span>Variante de {modele.code} : ses saisies sont proposées dans chaque opération. Changez ce que vous voulez essayer, {modele.code} reste telle quelle.</span><button type="button" className="lien" onClick={() => aller(fiche?.code ?? 'nouvelle', null)}>Partir de zéro</button></p>}
       <div className={fiche ? 'atelier' : 'atelier seul'}>
@@ -72,7 +73,7 @@ function FicheModule({ m, ops, fiches }: { m: Module; ops: Operation[]; fiches: 
         </ol>
         {fiche && (
           <section className="resultats" aria-label={`Résultats de ${fiche.code}`}>
-            <p className="secondaire tete-resultats"><strong>{fiche.code}</strong>, révision {fiche.rev}, {afficherDate(fiche.modifie_le)}</p>
+            <p className="secondaire tete-resultats"><strong>{fiche.code}</strong>, révision {fiche.rev}, {afficherDate(fiche.modifie_le)} <EtiquetteIA ia={fiche.ia} /></p>
             <Onglets nom="Contenu de la fiche" actif={onglet} choisir={choisir} onglets={[{ cle: 'vues', titre: 'Résultats' }, { cle: 'dependances', titre: 'Appuis et produits' }, { cle: 'revisions', titre: 'Révisions' }]} />
             {onglet === 'vues' && fiches.length > 1 && <p className="barre-filtres"><label>Comparer avec <select value={autre ? face : ''} onChange={(e) => comparer(e.target.value)}><option value="">aucune autre fiche</option>{fiches.filter((f) => f.code !== fiche.code).map((f) => <option key={f.code} value={f.code}>{f.code} · {f.titre}</option>)}</select></label></p>}
             {onglet === 'vues' && autre && <section className="bloc"><h3>{fiche.code} face à {autre.code}</h3><Comparatif a={sorties(autre)} b={sorties(fiche)} titreA={autre.code} titreB={fiche.code} /><details><summary>Vues de {autre.code}</summary><Blocs blocs={autre.vues} /></details></section>}
@@ -114,7 +115,7 @@ function LigneOperation({ m, k, op, fiche, modele, ouverte, basculer, apres }: {
   return (
     <li ref={ref} className={`operation ${ouverte ? 'ouverte' : ''}`} id={`op-${k}`}>
       <button type="button" className="tete-operation" aria-expanded={ouverte} onClick={basculer}>
-        <span className="num">{def.id}</span><span className="consigne">{def.consigne}</span>{def.disponible ? <Etat etat={etat} /> : <Etat etat="indisponible" texte="Non disponible" />}
+        <span className="num">{def.id}</span><span className="consigne">{def.consigne}</span>{def.disponible ? <span className="suite"><Etat etat={etat} />{etat === 'sans_objet' && <EtiquetteIA ia={op.ia} />}</span> : <Etat etat="indisponible" texte="Non disponible" />}
       </button>
       {motif && <p className="motif"><Texte t={motif} /></p>}
       {ouverte && (

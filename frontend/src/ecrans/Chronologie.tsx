@@ -2,10 +2,10 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import type { BlocFrise, Cellule, EvenementDate } from '../api/modeles'
 import { useLire } from '../api/requetes'
-import { Etat, Lecture, Onglets, Ref, Texte, Vide } from '../composants/base'
+import { Etat, EtiquetteIA, Lecture, Onglets, Ref, Texte, Vide } from '../composants/base'
 import { useDossier } from '../composants/contextes'
 import { Tableau } from '../composants/Tableau'
-import { libelle } from '../lib/libelles'
+import { libelle, mentionIA } from '../lib/libelles'
 import { useMemoire } from '../lib/memoire'
 import { afficherInstant } from '../lib/nombres'
 import { pluriel, reduire } from '../lib/texte'
@@ -22,7 +22,7 @@ export function versFrise(es: EvenementDate[], origine: string | null, g: Groupe
     const t = e.corrige ?? e.brut
     if (!t) continue
     const noms = g === 'acteur' ? e.acteurs : g === 'lieu' ? (e.lieu ? [e.lieu] : []) : e.horloge ? [e.horloge] : []
-    for (const n of noms.length ? noms : [INCONNU[g]]) pistes.set(n, [...(pistes.get(n) ?? []), { libelle: e.libelle, min: t.min, max: t.max, ref: e.code, brut: e.corrige ? e.brut : null, suppose: e.etat === 'suppose', etat: e.corrige ? undefined : 'non_calibre' }])
+    for (const n of noms.length ? noms : [INCONNU[g]]) pistes.set(n, [...(pistes.get(n) ?? []), { libelle: e.ia ? `${e.libelle} (${mentionIA(e.ia)})` : e.libelle, min: t.min, max: t.max, ref: e.code, brut: e.corrige ? e.brut : null, suppose: e.etat === 'suppose', etat: e.corrige ? undefined : 'non_calibre' }])
   }
   const tri = [...pistes].sort(([a], [b]) => Number(a === INCONNU[g]) - Number(b === INCONNU[g]) || a.localeCompare(b, 'fr'))
   return { type: 'frise', titre: 'Événements du dossier', origine, unite: 's', pistes: tri.map(([nom, elements]) => ({ nom, elements })) }
@@ -49,8 +49,8 @@ export function Chronologie() {
               <span className="secondaire" role="status">{pluriel(es.length, 'événement')}</span>
             </div>
             {es.length === 0 ? <p className="absent">Aucun événement ne correspond à ces filtres.</p> : f.vue === 'frise' ? <Frise b={versFrise(es, o, f.groupe)} />
-              : <Tableau titre="Événements" colonnes={['Code', 'Événement', 'Heure de référence', 'Heure brute', 'Statut', 'Lieu', 'Acteurs', 'Appareil', 'Passages']} lignes={es.map((e) => [{ ref: e.code }, e.libelle, ecrire(e, 'corrige'), ecrire(e, 'brut'), { etat: e.statut, texte: libelle(e.statut) }, e.lieu, e.acteurs.join(', ') || null, e.horloge ? { ref: e.horloge } : null, e.citations.join(' ') || null])} />}
-            {es.some((e) => e.motif) && <section><h2>Heures à raccorder</h2><ul className="motifs">{es.filter((e) => e.motif).map((e) => <li key={e.code}><Ref r={e.code} /><span>{e.libelle} <Etat etat={e.statut} /><span className="secondaire"><Texte t={e.motif!} /></span></span></li>)}</ul></section>}
+              : <Tableau titre="Événements" colonnes={['Code', 'Événement', 'Heure de référence', 'Heure brute', 'Statut', 'Lieu', 'Acteurs', 'Appareil', 'Passages']} lignes={es.map((e) => [{ ref: e.code }, e.ia ? `${e.libelle} (${mentionIA(e.ia)})` : e.libelle, ecrire(e, 'corrige'), ecrire(e, 'brut'), { etat: e.statut, texte: libelle(e.statut) }, e.lieu, e.acteurs.join(', ') || null, e.horloge ? { ref: e.horloge } : null, e.citations.join(' ') || null])} />}
+            {es.some((e) => e.motif) && <section><h2>Heures à raccorder</h2><ul className="motifs">{es.filter((e) => e.motif).map((e) => <li key={e.code}><Ref r={e.code} /><span>{e.libelle} <Etat etat={e.statut} /><EtiquetteIA ia={e.ia} /><span className="secondaire"><Texte t={e.motif!} /></span></span></li>)}</ul></section>}
           </>)}</Lecture>)}
     </div>
   )

@@ -2,10 +2,12 @@
 import type { SchemaJson } from '../formulaire/schema'
 import type { Routes, Schemas } from './schema'
 
+/** Ce qu'une IA a écrit : pas encore relu par une personne, ou relu. Rien pour le reste. */
+export type MentionIA = 'non_relu' | 'relu' | null
 export type Role = 'responsable' | 'analyste' | 'relecteur' | 'consultation' | 'service'
-export interface Profil { id: string; login: string; nom: string; admin_technique: boolean; csrf: string | null }
-export interface Compte { id: string; login: string; nom: string; actif: boolean; admin_technique: boolean }
-export interface Membre { id: string; login: string; nom: string; role: Role }
+export interface Profil { id: string; login: string; nom: string; admin_technique: boolean; automate: boolean; csrf: string | null }
+export interface Compte { id: string; login: string; nom: string; actif: boolean; admin_technique: boolean; automate: boolean }
+export interface Membre { id: string; login: string; nom: string; role: Role; automate: boolean }
 export interface Dossier {
   id: string; code: string; pseudonyme: string; question: string; fictif: boolean; langue: string; juridiction: string | null; fuseau: string | null
   date_arret: string | null; mode_traitement: 'local' | 'distant'; politiques: Record<string, unknown>; revision: number; role: Role; cree_le: string
@@ -13,7 +15,7 @@ export interface Dossier {
 export interface Piece {
   code: string; titre: string; support: string; etat: string; cote: string | null; producteur: string | null; date_document: string | null; langue: string | null
   droit: string; transmissible: boolean; nature_version: string; parent: string | null; precedente: string | null; transcription_rev: number
-  meta: Record<string, unknown> & { avertissements?: string[] }; restreinte: boolean; sha256: string | null; taille: number | null; mime: string | null; acquisitions: number
+  meta: Record<string, unknown> & { avertissements?: string[] }; restreinte: boolean; sha256: string | null; taille: number | null; mime: string | null; acquisitions: number; depot_ia?: boolean
   remises?: { nom: string; detenteur: string | null; provenance: string | null; le: string }[]
 }
 export interface Reserve { code: string; etat: string; test: string | null; source: string | null }
@@ -32,11 +34,11 @@ export interface Citation {
 }
 export interface Objet {
   code: string; categorie: string; module: string | null; titre: string; etat: string; rev: number; rev_courante: number; a_reexaminer: boolean
-  motif_reexamen: string | null; origine: string; donnees: Record<string, unknown>; modifie_le: string
+  motif_reexamen: string | null; origine: string; ia?: MentionIA; donnees: Record<string, unknown>; modifie_le: string
   dependances?: { ref: string; nature: string; source?: string; texte?: string | null; rev?: number; perime?: boolean }[]
 }
-export interface RevisionObjet { rev: number; etat: string; motif: string; origine: string; auteur: string | null; le: string; donnees: Record<string, unknown> }
-export interface Operation { operation: string; module: string; etat: string; motif: string; sorties: string[]; disponible: boolean }
+export interface RevisionObjet { rev: number; etat: string; motif: string; origine: string; ia?: MentionIA; auteur: string | null; le: string; donnees: Record<string, unknown> }
+export interface Operation { operation: string; module: string; etat: string; motif: string; sorties: string[]; disponible: boolean; ia?: MentionIA }
 export interface DefOperation { id: string; consigne: string; disponible: boolean; droit?: string | null; schema: SchemaJson | null }
 export interface Module {
   id: string; phase: number; nom_phase: string; question_phase: string; titre: string; entrees: string; fonction: string; sortie: string; recette: string
@@ -45,12 +47,12 @@ export interface Module {
 export interface Section { entree: Record<string, unknown>; sortie: Record<string, unknown>; etat: string; motif: string; alertes: string[]; calculs: string[]; crees: string[]; deps: [string, string][] }
 export interface Fiche {
   code: string; module: string; titre: string; etat: string; rev: number; rev_courante: number; a_reexaminer: boolean; motif_reexamen: string | null
-  modifie_le: string; sections: Record<string, Section>; perimees?: Record<string, string>; vues: Bloc[]
+  modifie_le: string; ia?: MentionIA; sections: Record<string, Section>; perimees?: Record<string, string>; vues: Bloc[]
 }
 export interface ResultatOperation extends Fiche { operation: string; etat_operation: string; alertes: string[]; crees: string[]; calculs: string[] }
 export interface VueModule { module: Module; operations: Operation[]; fiches: Fiche[] }
 export interface Decision {
-  code: string; le: string; case_revision: number; objet: string; avant: unknown; apres: unknown; motif: string; consequences: string; decision: string; auteur: string
+  code: string; le: string; case_revision: number; objet: string; avant: unknown; apres: unknown; motif: string; consequences: string; decision: string; auteur: string; origine: string; ia?: MentionIA
 }
 export interface ResultatRecherche {
   ref: string; source: string; titre: string; support: string; droit: string; type: string; numero: number; repere: string; moteur: string; confiance: number | null
@@ -78,19 +80,19 @@ export interface TableauDeBord {
   revision: number; pieces: number; reservees: number
   supports: { support: string; unite: string; pieces: number; attendu: number | null; recu: number; indexe: number; examine: number; verifie: number; restants: number }[]
   operations: Record<string, number>; attente: { operation: string; motif: string }[]; taches: Record<string, number>
-  a_reexaminer: { code: string; categorie: string; titre: string; motif: string | null }[]
+  a_reexaminer: { code: string; categorie: string; titre: string; motif: string | null; ia?: MentionIA }[]; ia_non_relus: number
   assertions: { total: number; a_examiner: number }; ecarts: { total: number; ouverts: number }
-  hypotheses: { total: number; fragiles: { code: string; titre: string; etat: string; a_reexaminer: boolean; motif: string | null }[] }
+  hypotheses: { total: number; fragiles: { code: string; titre: string; etat: string; a_reexaminer: boolean; motif: string | null; ia?: MentionIA }[] }
   tests: Record<string, number>; lecture_en_attente: string[]; reprise_lecture: { source: string; repere: string | null; unite: string } | null; prochaine: Prochaine
 }
 export interface Evenement { id: number; type: string; donnees: Record<string, unknown>; le: string }
 export interface Activite { revision: number; dernier: number; taches: Record<string, number>; evenements: Evenement[] }
 export interface ListeObjets { total: number; categories: Record<string, number>; elements: Objet[] }
-export interface PassageCite { ref: string; rev: number; repere: string; debut: number | null; fin: number | null; zone: Record<string, unknown> | null; usages: { code: string; categorie: string; titre: string; etat: string }[] }
+export interface PassageCite { ref: string; rev: number; repere: string; debut: number | null; fin: number | null; zone: Record<string, unknown> | null; usages: { code: string; categorie: string; titre: string; etat: string; ia?: MentionIA }[] }
 export type Nombre = number | string
 export interface Bornes { min: Nombre | null; max: Nombre | null }
 export interface EvenementDate {
-  code: string; libelle: string; lieu: string | null; acteurs: string[]; horloge: string | null; assertions: string[]; reserves: string | null; etat: string
+  code: string; libelle: string; lieu: string | null; acteurs: string[]; horloge: string | null; assertions: string[]; reserves: string | null; etat: string; ia?: MentionIA
   a_reexaminer: boolean; origine: string; corrige: Bornes | null; brut: Bornes | null; statut: string; motif: string | null; citations: string[]
 }
 export interface Chronologie { origine: string | null; evenements: EvenementDate[] }
@@ -130,7 +132,7 @@ export type Bloc = BlocCitation | BlocTexte | BlocListe | BlocTableau | BlocFris
 // --- Réponse de chaque route lue par l'interface ----------------------------------------------------
 type Libre = Record<string, unknown>
 export interface Piste {
-  code: string; rev: number; etat: string; a_reexaminer: boolean; motif_reexamen: string | null; accessibilite: string; sources: string[]; dependances_perimees: string[]; modifie_le: string; question: string; actes: string[]; periode: string | null
+  code: string; rev: number; etat: string; ia?: MentionIA; a_reexaminer: boolean; motif_reexamen: string | null; accessibilite: string; sources: string[]; dependances_perimees: string[]; modifie_le: string; question: string; actes: string[]; periode: string | null
   decision_anterieure: string | null; hypotheses: string[]; premisses: { ref: string; texte: string | null }[]; documente: string[]; deduit: string[]; inconnu: string[]; origines: { module: string; fiche: string; motif: string }[]; familles: string[]
   nouveaute: { etat: string; motif: string }; explication_ordinaire: string; decharge: string | null; affaiblirait: string; urgence_conservation: string | null; comblee_par: string[]; pourquoi?: string[]
   action: { genre: string; libelle: string; document: string | null; depositaire: string | null; point: string | null; cout: string | null; delai: string | null }
@@ -154,12 +156,12 @@ export interface Reponses {
   'GET /cases/{case}/coverage': { pieces: CouverturePiece[] }; 'GET /cases/{case}/search': Recherche
   'GET /cases/{case}/vues/tableau': TableauDeBord; 'GET /cases/{case}/vues/activite': Activite; 'GET /cases/{case}/vues/objets': ListeObjets
   'GET /cases/{case}/vues/pieces/{source}/usages': { source: string; passages: PassageCite[] }
-  'GET /cases/{case}/graph': { total: number; tronque: boolean; isoles: number; noeuds: BlocGraphe['noeuds']; aretes: (BlocGraphe['aretes'][number] & { refs: string[] })[] }
+  'GET /cases/{case}/graph': { total: number; tronque: boolean; isoles: number; noeuds: (BlocGraphe['noeuds'][number] & { ia?: MentionIA })[]; aretes: (BlocGraphe['aretes'][number] & { refs: string[] })[] }
   'GET /cases/{case}/timeline': Chronologie; 'GET /cases/{case}/operations': Operation[]; 'GET /cases/{case}/modules/{module}': VueModule
   'GET /cases/{case}/fiches/{code}': Fiche & { dependances: Objet['dependances'] }
   'POST /cases/{case}/fiches/{code}/recalcul': { code: string; rev_avant: number; rev_apres: number; changees: string[]; avant: Record<string, Libre>; apres: Record<string, Libre>; a_revoir: string[]; erreurs: Record<string, string> }
-  'GET /cases/{case}/objects/{code}': Objet; 'POST /cases/{case}/objects/{code}/revisions': Objet; 'GET /cases/{case}/objects/{code}/revisions': RevisionObjet[]
-  'GET /cases/{case}/impacts': { elements: { code: string; categorie: string; titre: string; etat: string; a_reexaminer: boolean; motif: string | null }[] }
+  'GET /cases/{case}/objects/{code}': Objet; 'POST /cases/{case}/objects/{code}/revisions': Objet; 'GET /cases/{case}/objects/{code}/revisions': RevisionObjet[]; 'POST /cases/{case}/objects/{code}/relecture': Objet
+  'GET /cases/{case}/impacts': { elements: { code: string; categorie: string; titre: string; etat: string; a_reexaminer: boolean; motif: string | null; ia?: MentionIA }[] }
   'GET /cases/{case}/revisions': { revision: number; total: number; decisions: Decision[] }
   'POST /cases/{case}/tests/{test}/freeze': { code: string; rev: number; etat: string; qualification: string; reserve: string | null }
   'POST /cases/{case}/holds/{hold}/release': { reserve: string; source: string; deja: boolean; impacts: string[] }

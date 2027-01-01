@@ -3,7 +3,7 @@ import { adresse } from '../api/client'
 import type { PassageCite, Unite } from '../api/modeles'
 import { Champ } from '../composants/base'
 import { Icone } from '../composants/Icone'
-import { libelle } from '../lib/libelles'
+import { libelle, mentionIA } from '../lib/libelles'
 import { afficherDuree, versFlottant } from '../lib/nombres'
 import { fragmenter, type Marque } from '../lib/texte'
 import type { Selection } from './selection'
@@ -19,7 +19,7 @@ const marques = (u: Unite, sel: Selection | null, ps: PassageCite[]): Marque[] =
 export function TexteUnite({ u, selection, passages }: { u: Unite; selection: Selection | null; passages: PassageCite[] }) {
   return <span data-texte="" className="lecture">{u.texte ? fragmenter(u.texte, marques(u, selection, passages)).map((f, i) => (f.marques.length ? <mark key={i} className={f.marques.map((m) => m.classe).join(' ')} title={f.marques.map((m) => m.titre).filter(Boolean).join('. ') || undefined}>{f.texte}</mark> : <Fragment key={i}>{f.texte}</Fragment>)) : null}</span>
 }
-const Usages = ({ ps, ouvrir }: { ps: PassageCite[]; ouvrir: (r: string) => void }) => { const c = [...new Map(ps.flatMap((p) => p.usages.filter((u) => u.categorie !== 'MOD').map((u) => [u.code, u]))).values()]; return c.length ? <span className="usages">{c.slice(0, 4).map((u) => <button type="button" key={u.code} className="ref" title={u.titre} onClick={() => ouvrir(u.code)}>{u.code}</button>)}{c.length > 4 && <span className="secondaire">+{c.length - 4}</span>}</span> : null }
+const Usages = ({ ps, ouvrir }: { ps: PassageCite[]; ouvrir: (r: string) => void }) => { const c = [...new Map(ps.flatMap((p) => p.usages.filter((u) => u.categorie !== 'MOD').map((u) => [u.code, u]))).values()]; return c.length ? <span className="usages">{c.slice(0, 4).map((u) => <button type="button" key={u.code} className="ref" title={u.ia ? `${u.titre} (${mentionIA(u.ia)})` : u.titre} onClick={() => ouvrir(u.code)}>{u.code}</button>)}{c.length > 4 && <span className="secondaire">+{c.length - 4}</span>}</span> : null }
 
 export function Lignes({ unites, selection, passages, choisirUnite, ouvrir }: PropsSupport) {
   const GENRES: Record<string, string> = { paragraphe: 'Texte', cellule: 'Tableaux', note: 'Notes', commentaire: 'Commentaires' }

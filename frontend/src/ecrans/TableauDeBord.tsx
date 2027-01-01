@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import type { TableauDeBord as T } from '../api/modeles'
 import { useLire } from '../api/requetes'
-import { Etat, Lecture, Ref, Texte, Vide } from '../composants/base'
+import { Etat, EtiquetteIA, Lecture, Ref, Texte, Vide } from '../composants/base'
 import { useDossier, usePreuve } from '../composants/contextes'
 import { Icone } from '../composants/Icone'
 import { allerA } from '../composants/Palette'
@@ -51,6 +51,7 @@ export function TableauDeBord() {
           <section className="prochaine"><div><h2>Prochaine action</h2><p><strong>{t.prochaine.texte}</strong></p><p className="secondaire"><Texte t={t.prochaine.raison} /></p></div><button type="button" className="principal" onClick={() => allerA(t.prochaine, aller, lien, preuve.ouvrir)}>Y aller</button></section>
           <ul className="indicateurs">
             <Indicateur n={t.a_reexaminer.length} nom="éléments à réexaminer" vers="/journal?vue=reexamen" ton="revoir" />
+            {t.ia_non_relus > 0 && <Indicateur n={t.ia_non_relus} nom="écrits par une IA, non relus" vers="/journal?vue=ia" ton="revoir" />}
             <Indicateur n={t.attente.length} nom="contrôles en attente" vers="/methode?etat=en_attente" ton="revoir" />
             <Indicateur n={t.assertions.a_examiner} nom="assertions à valider" vers="/assertions?etat=a_examiner" ton="revoir" />
             <Indicateur n={t.ecarts.ouverts} nom="écarts ouverts" vers="/recits?statut=ouvert" ton="ecart" />
@@ -59,7 +60,7 @@ export function TableauDeBord() {
             <Indicateur n={t.reservees} nom="pièces réservées" vers="/pieces?vue=reserves" />
             <Indicateur n={Object.values(t.taches).reduce((a, b) => a + b, 0)} nom="tâches en cours" vers="/agents" ton="info" />
           </ul>
-          {ps.data && ps.data.total > 0 && <section><h2>Pistes à vérifier</h2>{ps.data.prioritaires.length ? <ul className="motifs">{ps.data.prioritaires.map((p) => <li key={p.code}><Ref r={p.code} /><span>{p.question}<span className="secondaire"><Texte t={`${p.action.libelle}. ${p.pourquoi?.join(', ') ?? ''}.`} /></span></span></li>)}</ul> : <p className="absent">Aucune ne peut changer une décision aujourd'hui.</p>}<Link to={lien('/verifier')}>Voir les {ps.data.total} pistes <Icone nom="chevron" taille={11} /></Link></section>}
+          {ps.data && ps.data.total > 0 && <section><h2>Pistes à vérifier</h2>{ps.data.prioritaires.length ? <ul className="motifs">{ps.data.prioritaires.map((p) => <li key={p.code}><Ref r={p.code} /><span>{p.question} <EtiquetteIA ia={p.ia} /><span className="secondaire"><Texte t={`${p.action.libelle}. ${p.pourquoi?.join(', ') ?? ''}.`} /></span></span></li>)}</ul> : <p className="absent">Aucune ne peut changer une décision aujourd'hui.</p>}<Link to={lien('/verifier')}>Voir les {ps.data.total} pistes <Icone nom="chevron" taille={11} /></Link></section>}
           <div className="deux-vues inegales">
             <section><h2>Couverture par support</h2><Couverture t={t} />{t.reprise_lecture && <p>Reprendre la lecture : <Link to={lien(`/pieces/${t.reprise_lecture.source}${t.reprise_lecture.repere ? `?rep=${encodeURIComponent(t.reprise_lecture.repere)}` : ''}`)}>{t.reprise_lecture.source}{t.reprise_lecture.repere ? `, ${t.reprise_lecture.repere}` : ''}</Link></p>}</section>
             <section><h2>Méthode</h2>
@@ -68,8 +69,8 @@ export function TableauDeBord() {
           </div>
           {t.attente.length > 0 && <section><h2>Ce qui attend, et pourquoi</h2><ul className="motifs">{t.attente.slice(0, 8).map((a) => <li key={a.operation}><Ref r={a.operation} /><span><Texte t={a.motif} /></span></li>)}</ul></section>}
           <div className="deux-vues">
-            <section><h2>À réexaminer</h2>{t.a_reexaminer.length ? <ul className="motifs">{t.a_reexaminer.slice(0, 8).map((x) => <li key={x.code}><Ref r={x.code} /><span>{x.titre || categorie(x.categorie)}<span className="secondaire">{x.motif && <Texte t={x.motif} />}</span></span></li>)}</ul> : <p className="absent">Rien à réexaminer. Une pièce corrigée, retirée ou remplacée marquera ici tout ce qui en dépend.</p>}{t.a_reexaminer.length > 8 && <Link to={lien('/journal?vue=reexamen')}>Voir les {t.a_reexaminer.length} éléments</Link>}</section>
-            <section><h2>Dernières décisions</h2><Lecture q={js}>{(r) => <ul className="motifs">{r.decisions.map((j) => <li key={j.code}><Ref r={j.code} /><span><Texte t={`${j.objet} : ${j.motif}`} /><span className="secondaire">{j.auteur}, {afficherDate(j.le)}</span></span></li>)}</ul>}</Lecture><Link to={lien('/journal')}>Tout le journal <Icone nom="chevron" taille={11} /></Link></section>
+            <section><h2>À réexaminer</h2>{t.a_reexaminer.length ? <ul className="motifs">{t.a_reexaminer.slice(0, 8).map((x) => <li key={x.code}><Ref r={x.code} /><span>{x.titre || categorie(x.categorie)} <EtiquetteIA ia={x.ia} /><span className="secondaire">{x.motif && <Texte t={x.motif} />}</span></span></li>)}</ul> : <p className="absent">Rien à réexaminer. Une pièce corrigée, retirée ou remplacée marquera ici tout ce qui en dépend.</p>}{t.a_reexaminer.length > 8 && <Link to={lien('/journal?vue=reexamen')}>Voir les {t.a_reexaminer.length} éléments</Link>}</section>
+            <section><h2>Dernières décisions</h2><Lecture q={js}>{(r) => <ul className="motifs">{r.decisions.map((j) => <li key={j.code}><Ref r={j.code} /><span><Texte t={`${j.objet} : ${j.motif}`} /><span className="secondaire">{j.auteur}, {afficherDate(j.le)} <EtiquetteIA ia={j.ia} /></span></span></li>)}</ul>}</Lecture><Link to={lien('/journal')}>Tout le journal <Icone nom="chevron" taille={11} /></Link></section>
           </div>
         </>)}</Lecture>
     </div>

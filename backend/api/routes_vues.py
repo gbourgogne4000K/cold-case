@@ -9,7 +9,7 @@ import shutil
 import subprocess
 from collections import Counter, deque
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from sqlalchemy import func, select
@@ -135,7 +135,7 @@ def tableau(ctx: Lecture) -> dict:
     etats_ops = Counter(o["etat"] for o in ops.values())
     taches = Counter(dict(ctx.db.execute(select(Tache.etat, func.count()).where(Tache.case_id == ctx.case.id, Tache.etat.in_(TACHES_VIVES)).group_by(Tache.etat)).all()))
     reserves = Counter(dict(ctx.db.execute(select(Reserve.etat, func.count()).where(Reserve.case_id == ctx.case.id).group_by(Reserve.etat)).all()))
-    fragiles = [{"code": v.code, "titre": v.objet.titre, "etat": v.objet.etat, "a_reexaminer": v.objet.a_reexaminer, "motif": v.objet.motif_reexamen}
+    fragiles = [{"code": v.code, "titre": v.objet.titre, "etat": v.objet.etat, "a_reexaminer": v.objet.a_reexaminer, "motif": v.objet.motif_reexamen, "ia": v.ia}
                 for v in objets if v.objet.categorie == "H" and (v.objet.a_reexaminer or v.objet.etat in ("fragilisee", "a_reexaminer"))]
     attente = [{"operation": o["operation"], "motif": o["motif"]} for o in ops.values() if o["etat"] == "en_attente"]
     res = {
@@ -144,7 +144,8 @@ def tableau(ctx: Lecture) -> dict:
                       **{k: c[k] for k in ("recu", "indexe", "examine", "verifie", "restants")}} for (s, u), c in sorted(supports.items())],
         "operations": {"total": len(ops), "disponibles": sum(o["disponible"] for o in ops.values()), **{e: etats_ops[e] for e in
                        ("realisee", "partielle", "en_attente", "a_reexaminer", "sans_objet", "en_cours", "a_traiter")}},
-        "attente": attente, "taches": dict(taches), "a_reexaminer": [{"code": v.code, "categorie": v.objet.categorie, "titre": v.objet.titre, "motif": v.objet.motif_reexamen} for v in reexamen],
+        "attente": attente, "taches": dict(taches), "a_reexaminer": [{"code": v.code, "categorie": v.objet.categorie, "titre": v.objet.titre, "motif": v.objet.motif_reexamen, "ia": v.ia} for v in reexamen],
+        "ia_non_relus": sum(v.ia == "non_relu" for v in objets),
         "assertions": {"total": sum(par["A"].values()), "a_examiner": par["A"]["a_examiner"] + par["A"]["brouillon"]},
         "ecarts": {"total": sum(par["D"].values()), "ouverts": sum(v.objet.categorie == "D" and v.donnees.get("statut") == "ouvert" for v in objets)},
         "hypotheses": {"total": sum(par["H"].values()), "fragiles": fragiles},
@@ -194,10 +195,10 @@ def activite(ctx: Lecture, apres: Annotated[int, Query(ge=0)] = 0) -> dict:
 
 @router.get("/cases/{case}/vues/objets")
 def objets(ctx: Lecture, categorie: Liste = RIEN, module: Liste = RIEN, etat: str | None = None, a_reexaminer: bool | None = None,
-           depuis: Annotated[int, Query(ge=0)] = 0, limite: Annotated[int, Query(ge=1, le=500)] = 200) -> dict:
+           ia: Literal["non_relu", "relu"] | None = None, depuis: Annotated[int, Query(ge=0)] = 0, limite: Annotated[int, Query(ge=1, le=500)] = 200) -> dict:
     """Tous les objets citables, toutes catégories, avec filtres. Le journal a sa propre route."""
     vs = [v for v in depot.lister(ctx, etat=etat) if v.objet.categorie != "J" and (not categorie or v.objet.categorie in categorie)
-          and (not module or v.objet.module in module) and (a_reexaminer is None or v.objet.a_reexaminer is a_reexaminer)]
+          and (not module or v.objet.module in module) and (a_reexaminer is None or v.objet.a_reexaminer is a_reexaminer) and (ia is None or v.ia == ia)]
     return {"total": len(vs), "categories": dict(Counter(v.objet.categorie for v in vs)),
             "elements": [{**p, "donnees": {k: d for k, d in p["donnees"].items() if k != "sections"}} for p in map(presenter_objet, vs[depuis:depuis + limite])]}
 
@@ -206,7 +207,7 @@ def objets(ctx: Lecture, categorie: Liste = RIEN, module: Liste = RIEN, etat: st
 def usages(source: str, ctx: Lecture) -> dict:
     """Passages déjà cités dans une pièce et éléments qui s'en servent : la lecture dans l'autre sens."""
     s = depot.source(ctx, source)
-    masques = depot.objets_masques(ctx)
+    masques, ia = depot.objets_masques(ctx), depot.EtiquettesIA(ctx)
     q = (select(Extrait, Objet).join(Lien, Lien.cible_extrait == Extrait.id).join(Objet, (Lien.objet_id == Objet.id) & (Lien.objet_rev == Objet.rev))
          .where(Extrait.source_id == s.id, Objet.categorie != "J").order_by(Extrait.cree_le, Objet.code))
     res: dict[str, dict] = {}
@@ -216,7 +217,7 @@ def usages(source: str, ctx: Lecture) -> dict:
         x = res.setdefault(ex.ref, {"ref": ex.ref, "rev": ex.transcription_rev, "repere": ctx.db.get(Unite, ex.unite_debut).repere, "debut": ex.debut, "fin": ex.fin,
                                     "zone": ex.zone, "usages": []})
         if o.code not in [u["code"] for u in x["usages"]]:
-            x["usages"].append({"code": o.code, "categorie": o.categorie, "titre": o.titre, "etat": o.etat})
+            x["usages"].append({"code": o.code, "categorie": o.categorie, "titre": o.titre, "etat": o.etat, "ia": ia.de(o)})
     return {"source": s.code, "passages": list(res.values())}
 
 
@@ -232,7 +233,7 @@ def graphe(ctx: Lecture, centre: Liste = RIEN, profondeur: Annotated[int, Query(
     vis = depot.sources_visibles(ctx)
     noeuds = {s.id: {"id": s.code, "libelle": s.titre, "type": "S", "etat": s.etat, "ref": s.code}
               for s in ctx.db.scalars(select(Source).where(Source.id.in_(vis)).order_by(Source.code))}
-    noeuds |= {v.objet.id: {"id": v.code, "libelle": v.objet.titre or v.code, "type": v.objet.categorie, "etat": v.objet.etat, "ref": v.code}
+    noeuds |= {v.objet.id: {"id": v.code, "libelle": v.objet.titre or v.code, "type": v.objet.categorie, "etat": v.objet.etat, "ref": v.code, "ia": v.ia}
                for v in depot.lister(ctx) if v.objet.categorie != "J"}
     aretes, voisins = [], {}
     q = select(Lien, Extrait.ref).join(Objet, (Lien.objet_id == Objet.id) & (Lien.objet_rev == Objet.rev)).join(Extrait, Extrait.id == Lien.cible_extrait, isouter=True) \
@@ -293,7 +294,7 @@ def chronologie(ctx: Lecture) -> dict:
     for v in es:
         d = v.donnees
         x = {"code": v.code, "libelle": d["libelle"], "lieu": d["lieu"], "acteurs": d["acteurs"], "horloge": d["horloge"], "assertions": d["assertions"], "reserves": d["reserves"],
-             "etat": v.objet.etat, "a_reexaminer": v.objet.a_reexaminer, "origine": d["origine"], "bornes_incluses": d["bornes_incluses"],
+             "etat": v.objet.etat, "ia": v.ia, "a_reexaminer": v.objet.a_reexaminer, "origine": d["origine"], "bornes_incluses": d["bornes_incluses"],
              "corrige": None, "brut": None, "statut": "non_calibre", "motif": None, "citations": sorted({y["ref"] for y in depot.dependances(ctx, v.code) if ":" in y["ref"]})}
         try:
             g = decalage_origines(d["origine"], origine)

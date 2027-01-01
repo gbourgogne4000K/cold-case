@@ -74,7 +74,7 @@ def composer(ctx: Ctx, fiche: str, *, motifs_retires: list[str] = ()) -> dict:
     s = {k: art.sortie(k) for k in range(1, 6)}
     if not (s[1] and s[2] and s[3] and s[5]):
         raise Invalide("La fiche M51 doit avoir ses trois conclusions et sa synthèse.")
-    ps = [("titre", "Synthèse expurgée, proposition à relire"), ("texte", s[5]["resume"]), ("titre", "1. Mécanisme")]
+    ps = [("titre", "Synthèse expurgée, proposition à relire"), *([("texte", f"{depot.IA[art.vue.ia]}.")] if art.vue.ia else []), ("texte", s[5]["resume"]), ("titre", "1. Mécanisme")]
     ps += [("puce", f"[{p['marque']}] {p['texte']}" + (f" Conditions : {', '.join(p['conditions'])}." if p["conditions"] else "") + f" Objection : {p['objection']}.") for p in s[1]["propositions"]]
     ps += [("titre", "2. Prochaine vérification"), ("texte", f"{s[2]['action']}. Document : {s[2]['document']}. Limite : {s[2]['limite']}."), ("titre", "3. Attribution, acte par acte")]
     ps += [("puce", f"{a['acte']} : " + ("identité indéterminée" if a["statut"] == "indeterminee" else "proposition soumise à contrôle, identité non publiée")) for a in s[3]["attributions"]]

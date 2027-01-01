@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useLire } from '../api/requetes'
 import type { Objet } from '../api/modeles'
-import { Etat, Lecture, Onglets, Ref, Texte, Vide } from '../composants/base'
+import { Etat, EtiquetteIA, Lecture, Onglets, Ref, Texte, Vide } from '../composants/base'
 import { useDossier, usePreuve } from '../composants/contextes'
 import { Citation } from '../vues/Bloc'
 import { libelle } from '../lib/libelles'
@@ -48,7 +48,7 @@ function Ecarts({ ds }: { ds: Objet[] }) {
       </div>
       {!d ? <p className="absent">Aucun écart ne correspond à ces filtres.</p> : (
         <div className="liste-detail">
-          <ul className="liste-choix" aria-label="Écarts">{vus.map((x) => <li key={x.code}><button type="button" aria-pressed={x.code === d.code} onClick={() => choisir(x.code)}><strong>{x.code}</strong><span>{libelle(String(x.donnees.categorie))}</span><Etat etat={String(x.donnees.statut)} ton={x.donnees.statut === 'ouvert' ? 'ecart' : undefined} /></button></li>)}</ul>
+          <ul className="liste-choix" aria-label="Écarts">{vus.map((x) => <li key={x.code}><button type="button" aria-pressed={x.code === d.code} onClick={() => choisir(x.code)}><strong>{x.code}</strong><span>{libelle(String(x.donnees.categorie))}</span><Etat etat={String(x.donnees.statut)} ton={x.donnees.statut === 'ouvert' ? 'ecart' : undefined} /><EtiquetteIA ia={x.ia} /></button></li>)}</ul>
           <DetailEcart key={d.code} d={d} />
         </div>)}
     </>
@@ -59,7 +59,7 @@ function DetailEcart({ d }: { d: Objet }) {
   const x = d.donnees as Record<string, string | null>
   return (
     <article className="detail-ecart">
-      <header><h2><Ref r={d.code} /> {libelle(x.categorie)}</h2>{d.a_reexaminer && <Etat etat="a_reexaminer" />}</header>
+      <header><h2><Ref r={d.code} /> {libelle(x.categorie)}</h2>{d.a_reexaminer && <Etat etat="a_reexaminer" />}<EtiquetteIA ia={d.ia} /></header>
       <div className="deux-vues"><Enonce code={x.a1!} /><Enonce code={x.a2!} /></div>
       <dl className="fiche-dl"><div><dt>Pourquoi cette catégorie</dt><dd><Texte t={x.motif ?? ''} /></dd></div><div><dt>Autre explication possible</dt><dd><Texte t={x.autre_explication ?? ''} /></dd></div><div><dt>Ce qui départagerait</dt><dd>{x.test ? <Ref r={x.test} /> : <span className="absent">aucun test rattaché</span>}</dd></div></dl>
     </article>
@@ -77,7 +77,7 @@ function Enonce({ code }: { code: string }) {
       const d = o.donnees as Record<string, string | null>
       return (
         <>
-          <p className="suite"><Ref r={o.code} /><strong>{d.locuteur ?? 'Locuteur non précisé'}</strong><Etat etat={o.etat} /></p>
+          <p className="suite"><Ref r={o.code} /><strong>{d.locuteur ?? 'Locuteur non précisé'}</strong><Etat etat={o.etat} /><EtiquetteIA ia={o.ia} /></p>
           <p>{d.enonce}</p><Citation ref_={ref} texte={d.extrait ?? ''} />
           <p className="secondaire">{libelle(d.nature)}, {libelle(d.polarite).toLowerCase()}, certitude {libelle(d.certitude).toLowerCase()}. {d.famille ? <>Origine <Ref r={d.famille} /></> : 'Origine non établie.'}</p>
           <Lecture q={c}>{(x) => <ol className="contexte">{x.contexte.map((u) => <li key={u.repere} className={u.cite ? 'cite' : ''}><span className="repere">{u.repere}</span><span className="lecture">{u.texte}</span></li>)}</ol>}</Lecture>

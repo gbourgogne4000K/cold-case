@@ -51,7 +51,7 @@ const EXACTS: Record<string, string> = {
   oui: 'Oui', non: 'Non', ex_aequo: 'Ex æquo', calcule: 'Calculé', plan: 'Plan', age: 'Âge', attente_entree: 'Attend une entrée', a_revoir: 'À revoir', nouvelle_tentative: 'Nouvelle tentative', rapprochement: 'À rapprocher',
   trop_ancien: 'Trop ancien', annule: 'Annulée', annule_dependance: 'Annulée, dépendance en échec', reussi: 'Réussie', echoue: 'Échouée', actif: 'Active', planifie: 'Planifiée', pause: 'En pause', termine: 'Terminée',
   sha256: 'SHA-256', min_s: 'Au plus tôt (s)', max_s: 'Au plus tard (s)', a1: 'Premier énoncé', a2: 'Second énoncé', h: 'Hypothèse', fra: 'français', eng: 'anglais', 'fra+eng': 'français et anglais',
-  a_exploiter: 'À exploiter', perimetre: 'Périmètre de recherche', derivation: 'Dérive de', soutien: 'Soutient', contradiction: 'Contredit', famille: 'Même famille', calcul: 'Calcul', image: 'Image', humain: 'Humain', agent: 'Agent', import: 'Import',
+  a_exploiter: 'À exploiter', perimetre: 'Périmètre de recherche', derivation: 'Dérive de', soutien: 'Soutient', contradiction: 'Contredit', famille: 'Même famille', calcul: 'Calcul', image: 'Image', humain: 'Humain', agent: 'Agent', import: 'Import', ia: 'IA', ia_non_relu: 'IA, non relu', ia_relu: 'IA, relu',
   n_explique_pas: "N'explique pas", ouvert: 'Ouvert', ouverte: 'Ouverte', oeil: 'Œil', boite: 'Volume simple', mur: 'Mur, avec ouvertures', prisme: 'Volume à contour libre', consigne: 'Consigné',
 }
 
@@ -89,6 +89,10 @@ export function ton(etat: string | null | undefined): Ton {
   const e = etat ?? ''
   return TONS.find(([, r]) => r.test(e))?.[0] ?? 'neutre'
 }
+
+/** Mêmes mots que dans les exports du serveur. */
+export const MENTIONS_IA = { non_relu: 'IA, non relu', relu: 'IA, relu' } as const
+export const mentionIA = (ia: keyof typeof MENTIONS_IA | null | undefined) => (ia ? MENTIONS_IA[ia] : null)
 
 export const CATEGORIES: Record<string, { un: string; des: string }> = {
   S: { un: 'Pièce', des: 'Pièces' }, A: { un: 'Assertion', des: 'Assertions' }, G: { un: "Famille d'origine", des: "Familles d'origine" }, E: { un: 'Événement', des: 'Événements' },

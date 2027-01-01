@@ -29,7 +29,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.config import config
-from backend.domain import objets, pistes
+from backend.domain import comptes, objets, pistes
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import ErreurMetier, Invalide
 from backend.domain.politiques import Politiques
@@ -380,6 +380,7 @@ def restaurer(db, flux: BinaryIO, user, nom: str | None = None, relire: Callable
     Aucun travail n'est attribué à celui qui restaure : l'auteur reste vide, son nom d'origine est conservé comme texte.
     `relire` affiche le dossier reçu avant sa validation : une archive qui ferait échouer un écran est refusée en entier.
     """
+    comptes.exiger_personne(db, user, "Ce compte est utilisé par une IA : il ne peut pas restaurer une archive, car il deviendrait responsable du dossier.")
     ctrl = controler(flux)
     man = ctrl["manifeste"]
     if "donnees.json" in ctrl["manquants"] + ctrl["alteres"]:
@@ -485,7 +486,8 @@ def _inserer(db, tables: dict, nouveau: dict, cid: uuid.UUID, user, code: str, n
             if t.name == "revisions":
                 d["donnees"] = {k: x for k, x in d["donnees"].items() if k != "chemin"}   # un chemin de stockage ne se reçoit pas
                 auteur, o = auteurs.get(r.get("auteur_id")) or r.get("auteur_origine") or "", os[r["objet_id"]]
-                if recus.est_decision(o["categorie"], r["etat"]):
+                # Ce qu'une IA a écrit le reste. Une relecture, elle, est une décision J : elle entre comme « import » et ne compte plus ici.
+                if d["origine"] != "ia" and recus.est_decision(o["categorie"], r["etat"]):
                     auteur += f" ({d['origine']})" if d["origine"] in ("agent", "calcul") else ""
                     d["origine"] = "import"
                 d["auteur_origine"] = auteur[:120] or None

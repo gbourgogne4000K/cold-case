@@ -1,8 +1,8 @@
 import { Component, useId, useState, type ButtonHTMLAttributes, type ReactNode, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ErreurApi } from '../api/client'
-import type { Cellule } from '../api/modeles'
-import { libelle, ton as tonDe, traduireValidation, type Ton } from '../lib/libelles'
+import type { Cellule, MentionIA } from '../api/modeles'
+import { libelle, mentionIA, ton as tonDe, traduireValidation, type Ton } from '../lib/libelles'
 import { genreRef, reperer } from '../lib/texte'
 import { CtxDossier, useDossier, usePreuve } from './contextes'
 import { Icone } from './Icone'
@@ -11,6 +11,11 @@ import { Modale } from './Modale'
 export function Etat({ etat, texte, ton }: { etat: string; texte?: string; ton?: Ton }) {
   const t = ton ?? tonDe(etat)
   return <span className={`etat ton-${t}`}><Icone nom={t} taille={12} />{texte ?? libelle(etat)}</span>
+}
+
+/** « IA, non relu » : écrit par une IA, et aucune personne ne l'a relu depuis. Ne montre rien pour le reste. */
+export function EtiquetteIA({ ia }: { ia: MentionIA | undefined }) {
+  return ia ? <Etat etat={`ia_${ia}`} texte={mentionIA(ia)!} ton={ia === 'non_relu' ? 'revoir' : 'neutre'} /> : null
 }
 
 /** Référence citable. Passage, pièce ou objet : ouvre le volet de preuve. Opération : ouvre le module. */

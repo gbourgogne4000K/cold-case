@@ -5,6 +5,7 @@ Règles tenues ici et nulle part ailleurs :
 - une citation est résolue par le serveur ; son texte ne vient jamais du client ;
 - ce qui dépend d'une source invisible pour l'utilisateur est invisible aussi, révision par révision ;
 - un élément qui écrit le code d'un autre porte un lien « mention », posé ici et non par l'appelant ;
+- ce qu'écrit un compte utilisé par une IA porte l'origine « ia », et reste « non relu » tant qu'une personne n'a pas relu cette version ;
 - une prédiction gelée ne se dégèle que par une action dédiée ; une fois gelée ou suivie d'un résultat, elle garde cette marque quoi qu'on en fasse.
 """
 from __future__ import annotations
@@ -13,6 +14,7 @@ import re
 import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import cached_property
 from typing import Any
 
 from pydantic import ValidationError
@@ -267,10 +269,51 @@ class Dep:
     nature: str = "derivation"
 
 
+class EtiquettesIA:
+    """« non_relu », « relu » ou rien, pour les objets d'un dossier. Lu en une fois, et seulement si quelqu'un le demande.
+
+    Une version écrite par une IA est relue quand une personne a relu cette révision ou une suivante. La trace est une décision J
+    d'origine humaine qui porte `relecture`. Un recalcul, une approbation en lot ou une décision reprise d'une archive n'en sont pas une.
+    """
+
+    def __init__(self, ctx: Ctx):
+        self.db, self.case_id = ctx.db, ctx.case.id
+
+    @cached_property
+    def ecrites(self) -> dict[uuid.UUID, list[int]]:
+        res: dict[uuid.UUID, list[int]] = {}
+        for i, rev in self.db.execute(select(Revision.objet_id, Revision.rev).join(Objet, Objet.id == Revision.objet_id).where(Objet.case_id == self.case_id, Revision.origine == "ia")):
+            res.setdefault(i, []).append(rev)
+        return res
+
+    @cached_property
+    def relues(self) -> dict[str, int]:
+        if not self.ecrites:
+            return {}
+        res: dict[str, int] = {}
+        for code, rev in self.db.execute(select(Revision.donnees["objet"].astext, Revision.donnees["relecture"].astext.cast(Integer)).join(Objet, Objet.id == Revision.objet_id).where(
+                Objet.case_id == self.case_id, Objet.categorie == "J", Revision.origine == "humain", Revision.donnees.has_key("relecture"))):
+            res[code] = max(rev, res.get(code, 0))
+        return res
+
+    def de(self, o: Objet, rev: int | None = None) -> str | None:
+        """État de l'objet à sa révision `rev`, courante par défaut."""
+        ecrites = [r for r in self.ecrites.get(o.id, ()) if r <= (rev or o.rev)]
+        return None if not ecrites else "relu" if max(ecrites) <= self.relues.get(o.code, 0) else "non_relu"
+
+
+IA = {"non_relu": "IA, non relu", "relu": "IA, relu"}   # mêmes mots dans les exports et à l'écran
+
+
 @dataclass
 class Vue:
     objet: Objet
     revision: Revision
+    etiquettes: EtiquettesIA | None = None
+
+    @property
+    def ia(self) -> str | None:
+        return self.etiquettes.de(self.objet, self.revision.rev) if self.etiquettes else None
 
     @property
     def donnees(self) -> dict:
@@ -288,7 +331,7 @@ def objet(ctx: Ctx, code: str, *, rev: int | None = None, visible: bool = True) 
     r = ctx.db.scalar(select(Revision).where(Revision.objet_id == o.id, Revision.rev == (rev or o.rev)))
     if r is None or (visible and r.rev != o.rev and (o.id, r.rev) in revisions_masquees(ctx)):
         raise Introuvable(f"Révision {rev} de {code} introuvable.", ref=code)
-    return Vue(o, r)
+    return Vue(o, r, EtiquettesIA(ctx))
 
 
 def lister(ctx: Ctx, categorie: str | None = None, *, module: str | None = None, etat: str | None = None) -> list[Vue]:
@@ -299,8 +342,8 @@ def lister(ctx: Ctx, categorie: str | None = None, *, module: str | None = None,
         q = q.where(Objet.module == module)
     if etat:
         q = q.where(Objet.etat == etat)
-    masques = objets_masques(ctx)
-    return [Vue(o, r) for o, r in ctx.db.execute(q.order_by(Objet.categorie, Objet.code)) if o.id not in masques]
+    masques, ia = objets_masques(ctx), EtiquettesIA(ctx)
+    return [Vue(o, r, ia) for o, r in ctx.db.execute(q.order_by(Objet.categorie, Objet.code)) if o.id not in masques]
 
 
 def _lier(ctx: Ctx, o: Objet, deps: Iterable[Dep | str]) -> None:
@@ -368,14 +411,14 @@ def creer(ctx: Ctx, categorie: str, donnees: dict, *, titre: str = "", etat: str
     ctx.db.add(o)
     ctx.db.flush()
     r = Revision(objet_id=o.id, rev=1, donnees=donnees, etat=etat, auteur_id=ctx.user.id if ctx.user else None,
-                 origine=ctx.origine, motif=motif or "création", case_revision=avancer_revision(ctx))
+                 origine=ctx.origine_ecrite, motif=motif or "création", case_revision=avancer_revision(ctx))
     ctx.db.add(r)
     ctx.db.flush()
     _lier(ctx, o, deps)
     _mentionner(ctx, o, titre, donnees, motif)
     if journal and categorie != "J":
         journaliser(ctx, objet=code, avant=None, apres=etat, motif=motif or "création")
-    return Vue(o, r)
+    return Vue(o, r, EtiquettesIA(ctx))
 
 
 RESULTATS = ("realise", "inexploitable")
@@ -409,17 +452,19 @@ def _garder_prediction(ctx: Ctx, v: Vue, donnees: dict, consigne: bool) -> dict:
     if d["retour"] != v.donnees["retour"]:
         raise Invalide(f"Le résultat de {v.code} ne s'écrit que par l'action qui le consigne.", ref=v.code)
     if contenu_prevu(d) != contenu_prevu(v.donnees):
-        if droits.DECIDER not in droits.PERMISSIONS.get(ctx.role or "", ()):
+        if not ctx.peut(droits.DECIDER):
             raise Interdit(f"{motif} Seul le responsable peut la retoucher, et la retouche est rétrospective.", ref=v.code)
         d["qualification"] = "retrospective"
     return d
 
 
 def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, etat: str | None = None, titre: str | None = None,
-            deps: Iterable[Dep | str] | None = None, motif: str, journal: bool = True, propager_impacts: bool = True, sortir_du_gel: bool = False) -> Vue:
+            deps: Iterable[Dep | str] | None = None, motif: str, journal: bool = True, propager_impacts: bool = True, sortir_du_gel: bool = False,
+            relue: bool = False) -> Vue:
     """Nouvelle révision liée à la précédente. `rev_base` différent de la révision courante = conflit avec comparaison.
 
-    `sortir_du_gel` : réservé aux actions qui consignent le résultat d'un test gelé."""
+    `sortir_du_gel` : réservé aux actions qui consignent le résultat d'un test gelé.
+    `relue` : révision directe d'une personne qui avait tout le contenu sous les yeux. Elle vaut relecture de ce qu'une IA avait écrit."""
     ctx.exiger(droits.ECRIRE)
     verrouiller(ctx.db, ctx.case)
     v = objet(ctx, code)
@@ -447,7 +492,7 @@ def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, 
         o.titre = titre
     o.a_reexaminer, o.motif_reexamen, o.modifie_le = False, None, func.now()
     r = Revision(objet_id=o.id, rev=o.rev, donnees=donnees, etat=o.etat, auteur_id=ctx.user.id if ctx.user else None,
-                 origine=ctx.origine, motif=motif, case_revision=avancer_revision(ctx))
+                 origine=ctx.origine_ecrite, motif=motif, case_revision=avancer_revision(ctx))
     ctx.db.add(r)
     ctx.db.flush()
     if anciens is not None:
@@ -459,10 +504,41 @@ def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, 
         _lier(ctx, o, deps)
     _mentionner(ctx, o, o.titre, donnees, motif)
     if journal:
-        journaliser(ctx, objet=code, avant=avant, apres=o.etat, motif=motif)
+        lue = relue and rev_base is not None and _a_relire(ctx, Vue(o, r, EtiquettesIA(ctx)))
+        journaliser(ctx, objet=code, avant=avant, apres=o.etat, motif=motif, relecture=o.rev if lue else None)
     if propager_impacts:
         propager(ctx, objet_id=o.id, motif=f"{code} révisé : {motif}")
-    return Vue(o, r)
+    return Vue(o, r, EtiquettesIA(ctx))
+
+
+def _a_relire(ctx: Ctx, v: Vue) -> bool:
+    """Seule une personne qui agit elle-même relit : ni une IA, ni un calcul, ni un import."""
+    return ctx.user is not None and ctx.origine_ecrite == "humain" and v.ia == "non_relu"
+
+
+def relire(ctx: Ctx, code: str, rev: int, motif: str) -> Vue:
+    """Une personne déclare avoir relu cette révision, écrite par une IA. L'objet ne change pas : le journal en garde la trace."""
+    ctx.exiger(droits.REVOIR)
+    verrouiller(ctx.db, ctx.case)
+    v = objet(ctx, code)
+    if v.objet.categorie == "J":
+        raise Invalide("Une ligne du journal ne se relit pas : relisez l'élément dont elle parle.", ref=code)
+    if rev != v.objet.rev:
+        raise Conflit(f"{code} a changé depuis votre lecture (révision {v.objet.rev}).", ref=code, rev_base=rev, rev_courante=v.objet.rev)
+    if not _a_relire(ctx, v):
+        raise Invalide(f"{code} n'attend pas de relecture.", ref=code)
+    journaliser(ctx, objet=code, avant="ia_non_relu", apres="ia_relu", motif=motif, relecture=rev)
+    return objet(ctx, code)
+
+
+def deposees_par_ia(ctx: Ctx) -> frozenset[str]:
+    """Pièces entrées au dossier par un compte utilisé par une IA : leurs métadonnées n'ont pas été saisies par une personne."""
+    if ctx._deposees_ia is None:
+        d = Revision.donnees
+        ctx._deposees_ia = frozenset(ctx.db.scalars(select(d["objet"].astext).join(Objet, Objet.id == Revision.objet_id).where(
+            Objet.case_id == ctx.case.id, Objet.categorie == "J", Revision.origine == "ia", d["avant"].astext.is_(None),
+            (d["motif"].astext == "import") | d["motif"].astext.like("registre %"), d["objet"].astext.regexp_match(r"^S\d+$"))))
+    return ctx._deposees_ia
 
 
 def historique(ctx: Ctx, code: str) -> list[Revision]:
@@ -533,15 +609,16 @@ def propager(ctx: Ctx, *, objet_id=None, source_id=None, motif: str) -> list[str
 
 # --- Journal J -------------------------------------------------------------------------------------
 
-def journaliser(ctx: Ctx, *, objet: str, avant: Any, apres: Any, motif: str, consequences: str = "", decision: str = "") -> str:
+def journaliser(ctx: Ctx, *, objet: str, avant: Any, apres: Any, motif: str, consequences: str = "", decision: str = "", relecture: int | None = None) -> str:
+    """`relecture` : révision de l'objet qu'une personne vient de relire. Posée par `relire` et la révision directe, nulle part ailleurs."""
     code = prochain_code(ctx.db, ctx.case.id, "J", Objet, Objet.code, Objet.categorie == "J")
     o = Objet(case_id=ctx.case.id, categorie="J", code=code, titre=f"{objet} : {motif}"[:300], etat="consigne", rev=1)
     ctx.db.add(o)
     ctx.db.flush()
-    ctx.db.add(Revision(objet_id=o.id, rev=1, etat="consigne", auteur_id=ctx.user.id if ctx.user else None, origine=ctx.origine,
+    ctx.db.add(Revision(objet_id=o.id, rev=1, etat="consigne", auteur_id=ctx.user.id if ctx.user else None, origine=ctx.origine_ecrite,
                         motif=motif, case_revision=ctx.case.revision,
                         donnees={"objet": objet, "avant": avant, "apres": apres, "motif": motif, "consequences": consequences,
-                                 "decision": decision, "auteur": ctx.user.nom if ctx.user else ctx.origine}))
+                                 "decision": decision, "auteur": ctx.signature, **({"relecture": relecture} if relecture else {})}))
     # Un J qui porte sur un objet en hérite la visibilité.
     cible = ctx.db.scalar(select(Objet).where(Objet.case_id == ctx.case.id, Objet.code == objet, Objet.categorie != "J"))
     if cible is not None:
@@ -551,6 +628,7 @@ def journaliser(ctx: Ctx, *, objet: str, avant: Any, apres: Any, motif: str, con
         if s is not None:
             ctx.db.add(Lien(case_id=ctx.case.id, objet_id=o.id, objet_rev=1, nature="derivation", cible_source=s.id, cible_rev=s.transcription_rev))
     _mentionner(ctx, o, motif, avant, apres, consequences, decision)
+    ctx._deposees_ia = None
     evenement(ctx, "decision", {"code": code, "objet": objet, "apres": apres})
     auditer(ctx.db, "decision", user=ctx.user, case=ctx.case, objet=objet, correlation=ctx.correlation)
     ctx.db.flush()

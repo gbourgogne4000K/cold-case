@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { appeler, executerOperation } from '../api/client'
 import type { Objet, Reserve, ResultatOperation, VueModule } from '../api/modeles'
 import { useEcrire, useLire } from '../api/requetes'
-import { Bouton, Champ, Confirmation, Etat, Lecture, Onglets, Ref, Texte, Vide, VueErreur } from '../composants/base'
+import { Bouton, Champ, Confirmation, Etat, EtiquetteIA, Lecture, Onglets, Ref, Texte, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier, usePreuve } from '../composants/contextes'
 import { Icone } from '../composants/Icone'
 import { Modale } from '../composants/Modale'
@@ -54,7 +54,7 @@ function Test({ t, m39 }: { t: Objet; m39?: VueModule }) {
   }, (q) => { ouvrir(false); annoncer(`${t.code} gelé, prédiction ${libelle(q).toLowerCase()}.`, q === 'retrospective' ? 'revoir' : 'controle') })
   return (
     <li className="test">
-      <header><Ref r={t.code} /><strong>{d.question}</strong><Etat etat={t.etat} />{t.a_reexaminer && <Etat etat="a_reexaminer" />}<Etat etat={d.qualification ?? ''} ton={d.qualification === 'retrospective' ? 'revoir' : 'info'} /></header>
+      <header><Ref r={t.code} /><strong>{d.question}</strong><Etat etat={t.etat} /><EtiquetteIA ia={t.ia} />{t.a_reexaminer && <Etat etat="a_reexaminer" />}<Etat etat={d.qualification ?? ''} ton={d.qualification === 'retrospective' ? 'revoir' : 'info'} /></header>
       <p className="secondaire">Hypothèses : {d.hypotheses.map((h) => <Ref key={h} r={h} />)} {d.support_vise && <>Support visé : {d.support_vise}. </>}{d.reserve && <>Pièce réservée <code>{d.reserve}</code>.</>}</p>
       <p><strong>Critère de lecture.</strong> <Texte t={d.critere_lecture ?? ''} /></p>
       <div className="issues">{([['si_favorable', 'Si favorable'], ['si_defavorable', 'Si défavorable'], ['si_inexploitable', 'Si inexploitable']] as const).map(([k, n]) => <div key={k}><h4>{n}</h4><p><Texte t={d[k] ?? ''} /></p></div>)}</div>

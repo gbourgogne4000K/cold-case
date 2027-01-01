@@ -35,16 +35,21 @@ def exhaustif(ctx: Ctx) -> bytes:
                             "couverture": [{"unite": c.unite, "etat": c.etat, "plage": [str(c.debut), str(c.fin)], "automatique": c.automatique} for c in ctx.db.scalars(select(Couverture).where(Couverture.source_id == s.id))]})
     os = [o for o in ctx.db.scalars(select(Objet).where(Objet.case_id == ctx.case.id).order_by(Objet.categorie, Objet.code)) if o.id not in masques]
     codes |= {o.id: o.code for o in os}
+    ia = depot.EtiquettesIA(ctx)
     for o in os:
-        d["objets"].append({"code": o.code, "categorie": o.categorie, "module": o.module, "titre": o.titre, "etat": o.etat, "a_reexaminer": o.a_reexaminer,
+        d["objets"].append({"code": o.code, "categorie": o.categorie, "module": o.module, "titre": o.titre, "etat": o.etat, "a_reexaminer": o.a_reexaminer, "ia": ia.de(o),
                             "revisions": [{"rev": r.rev, "etat": r.etat, "origine": r.origine, "motif": r.motif, "le": r.cree_le.isoformat(), "donnees": {k: v for k, v in r.donnees.items() if k not in exports.INTERNES}}
                                           for r in ctx.db.scalars(select(Revision).where(Revision.objet_id == o.id).order_by(Revision.rev)) if (o.id, r.rev) not in masquees]})
     for li in ctx.db.scalars(select(Lien).where(Lien.case_id == ctx.case.id)):
         cible = li.cible_objet or li.cible_source
         if li.objet_id in codes and cible in codes and (li.objet_id, li.objet_rev) not in masquees:
             d["liens"].append({"de": codes[li.objet_id], "rev": li.objet_rev, "vers": codes[cible], "vers_rev": li.cible_rev, "nature": li.nature})
-    d["operations"] = [{k: e[k] for k in ("operation", "etat", "motif", "sorties")} for e in [*cadre.etats(ctx).values(), *cadre.etats(ctx, annexe=True).values()] if e["etat"] != "a_traiter"]
+    d["operations"] = [{k: e[k] for k in ("operation", "etat", "motif", "sorties", "ia")} for e in [*cadre.etats(ctx).values(), *cadre.etats(ctx, annexe=True).values()] if e["etat"] != "a_traiter"]
     return json.dumps(d, ensure_ascii=False, indent=1).encode()
+
+
+def _ia(v: depot.Vue) -> str:
+    return f" [{depot.IA[v.ia]}]" if v.ia else ""
 
 
 def composer(ctx: Ctx) -> list[tuple[str, str]]:
@@ -52,7 +57,7 @@ def composer(ctx: Ctx) -> list[tuple[str, str]]:
     p: list[tuple[str, str]] = [("titre", f"Rapport interne {ctx.case.code}"), ("texte", f"Révision {ctx.case.revision}, établi le {dt.date.today():%d/%m/%Y}. Accès restreint. Question : {ctx.case.question or 'non renseignée'}")]
     for art in cadre.artefacts(ctx, "M51"):
         o = art.vue.objet
-        p.append(("titre", f"{art.code}, révision {o.rev}, {art.vue.revision.cree_le:%d/%m/%Y}" + (" : À RÉEXAMINER" if o.a_reexaminer else "")))
+        p.append(("titre", f"{art.code}, révision {o.rev}, {art.vue.revision.cree_le:%d/%m/%Y}" + (" : À RÉEXAMINER" if o.a_reexaminer else "") + _ia(art.vue)))
         s1, s2, s3, s4, s5 = (art.sortie(k) for k in range(1, 6))
         if s5:
             p.append(("texte", s5["resume"]))
@@ -67,14 +72,14 @@ def composer(ctx: Ctx) -> list[tuple[str, str]]:
     p.append(("titre", "Hypothèses"))
     for h in depot.lister(ctx, "H"):
         d = h.donnees
-        p.append(("puce", f"{h.code} ({h.objet.etat.replace('_', ' ')}{', à réexaminer' if h.objet.a_reexaminer else ''}) : {d['proposition']}. Objection : {d['objection'] or 'non renseignée'}. Réviserait : {d['refutation'] or 'non renseigné'}."))
+        p.append(("puce", f"{h.code}{_ia(h)} ({h.objet.etat.replace('_', ' ')}{', à réexaminer' if h.objet.a_reexaminer else ''}) : {d['proposition']}. Objection : {d['objection'] or 'non renseignée'}. Réviserait : {d['refutation'] or 'non renseigné'}."))
     p.append(("titre", "Tests"))
     for t in depot.lister(ctx, "T"):
         d = t.donnees
-        p.append(("puce", f"{t.code} ({t.objet.etat}, {d['qualification']}) : {d['question']}"))
+        p.append(("puce", f"{t.code}{_ia(t)} ({t.objet.etat}, {d['qualification']}) : {d['question']}"))
     ouverts = [x for x in depot.lister(ctx, "D") if x.donnees["statut"] != "resolu"]
     p.append(("titre", "Écarts ouverts"))
-    p += [("puce", f"{x.code} : {x.donnees['a1']} et {x.donnees['a2']}, {x.donnees['motif']}") for x in ouverts] or [("texte", "Aucun écart ouvert.")]
+    p += [("puce", f"{x.code}{_ia(x)} : {x.donnees['a1']} et {x.donnees['a2']}, {x.donnees['motif']}") for x in ouverts] or [("texte", "Aucun écart ouvert.")]
     return p
 
 

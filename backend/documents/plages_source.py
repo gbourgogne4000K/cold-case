@@ -122,7 +122,7 @@ def declarer(ctx: Ctx, source: str, unite: str, etat: str, debut: int, fin: int,
         Couverture.source_id == s.id, Couverture.unite == unite, Couverture.etat == etat))])
     for a, b in retenues:
         ctx.db.add(Couverture(case_id=ctx.case.id, source_id=s.id, unite=unite, etat=etat, debut=a, fin=b, note=note,
-                              operateur=ctx.user.nom if ctx.user else ctx.origine))
+                              operateur=ctx.signature))
     ctx.db.flush()
     depot.avancer_revision(ctx)
     depot.evenement(ctx, "couverture", {"source": s.code, "etat": etat})

@@ -90,7 +90,7 @@ def consigner_resultat(ctx: Ctx, code: str, issue: str, retour: str, rev_base: i
     v = depot.objet(ctx, code)
     if v.objet.categorie != "T" or v.objet.etat != "gele":
         raise Conflit(f"{code} n'est pas une prédiction gelée.", ref=code)
-    importe = v.revision.origine == "import"
+    importe = v.revision.origine == "import" or v.revision.auteur_id is None   # une archive garde « ia », jamais le compte
     n = depot.reviser(ctx, code, {**v.donnees, "retour": retour}, rev_base=rev_base, etat="inexploitable" if issue == "inexploitable" else "realise",
                       motif=f"résultat {issue}{' (' + IMPORTE + ')' if importe else ''} : {retour}"[:300], sortir_du_gel=True)
     return {"reserve": f"{code} : {IMPORTE}." if importe else None, "code": code, "rev": n.objet.rev, "etat": n.objet.etat, "issue": issue, "qualification": n.donnees["qualification"]}

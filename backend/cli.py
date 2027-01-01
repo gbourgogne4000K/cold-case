@@ -93,6 +93,9 @@ def demo(a) -> int:
         if u is None:
             print("Créez d'abord votre compte dans l'interface.", file=sys.stderr)
             return 1
+        if u.automate:
+            print("Ce compte est utilisé par une IA : il ne peut pas être responsable d'un dossier.", file=sys.stderr)
+            return 1
         code = f"DEMO-{a.jeu.upper()}-{uuid.uuid4().hex[:4]}"
         c = Case(code=code, pseudonyme=f"Démonstration fictive : {a.jeu}", question=a.question, fictif=True, langue="fr", fuseau="Europe/Paris", cree_par=u.id, politiques={})
         db.add(c)

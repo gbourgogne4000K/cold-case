@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from backend.domain import comptes
 from backend.domain.erreurs import Conflit, EnAttente, Interdit, Introuvable, Invalide
 from backend.storage import depot
 from backend.storage.models import Acquisition, Case, CaseMember, Contenu, Exposition, Unite, User
@@ -79,6 +80,7 @@ def _preparation(a: Acces) -> None:
 def creer(db: Session, user: User, titre: str, lot: str, graine: int | None) -> Campagne:
     if user.compte_service:
         raise Interdit("Un compte de service ne dirige pas une campagne.")
+    comptes.exiger_personne(db, user, "Une campagne est dirigée par une personne. Ce compte est utilisé par une IA.")
     c = Campagne(titre=titre.strip(), lot=lot, graine=secrets.randbelow(2**31) if graine is None else graine, cree_par=user.id, versions={}, controle={})
     db.add(c)
     db.flush()
@@ -88,6 +90,17 @@ def creer(db: Session, user: User, titre: str, lot: str, graine: int | None) -> 
     db.flush()
     auditer(Acces(db, c, user, "responsable"), "campagne", str(c.id))
     return c
+
+
+def _place_de_personne(db: Session, u: User) -> None:
+    """Dans une campagne non close, compter pour un humain un compte devenu celui d'une IA serait faux."""
+    tenue = db.scalar(select(Campagne.id).join(Participant, Participant.campagne_id == Campagne.id)
+                     .where(Participant.user_id == u.id, Campagne.etat != "close", (Participant.role != "lecteur") | (Participant.nature == "humain")).limit(1))
+    if tenue is not None:
+        raise Invalide("Ce compte dirige, évalue ou lit comme une personne dans une évaluation en cours. Attendez sa clôture ou retirez-le des participants.", cause="evaluation")
+
+
+comptes.PLACES_DE_PERSONNE.append(_place_de_personne)
 
 
 def protocole(db: Session, c: Campagne) -> ProtocoleVersion:
@@ -107,9 +120,13 @@ def modifier_protocole(a: Acces, p: Protocole) -> None:
 
 def attribuer(a: Acces, login: str, role: str, nature: str) -> None:
     _preparation(a)
-    u = a.db.scalar(select(User).where(User.login == login.strip().lower(), User.actif))
+    u = a.db.scalar(select(User).where(User.login == login.strip().lower(), User.actif).with_for_update(read=True).execution_options(populate_existing=True))
     if u is None or u.compte_service:
         raise Introuvable("Compte introuvable.")
+    if u.automate and role != "lecteur":
+        raise Invalide("Ce compte est utilisé par une IA : il ne peut pas évaluer le travail des lecteurs.")
+    if u.automate and nature != "simule":
+        raise Invalide("Ce compte est utilisé par une IA : il ne peut participer que comme lecteur simulé, hors de la mesure principale.")
     p = a.db.get(Participant, (a.campagne.id, u.id))
     if p is not None and p.role == "responsable":
         raise Invalide("Le responsable connaît le corrigé : il ne peut ni lire ni évaluer dans sa propre campagne.")

@@ -41,6 +41,7 @@ ONGLETS: dict[str, list[str]] = {
     "Fenêtres": ["Trajet E", "Origine et variante", "Départ min", "Départ max", "Durée min", "Durée max", "Arrivée min", "Arrivée max"],
     "Journal": ["Révision", "Date", "Objet et codes", "Avant", "Après", "Motif et pièce", "Conséquences", "Décision et auteur"],
 }
+COLONNE_IA = "Origine"   # ajoutée après les colonnes du modèle : « IA, non relu » ou « IA, relu »
 CAPACITE = {"Sources": 300, "Assertions": 2000, "Chronologie": 750, "Écarts": 300, "Hypothèses": 100, "Confrontation": 2000, "Tests": 300, "Fenêtres": 200, "Journal": 500}
 CODES = {"Sources": r"S\d+", "Assertions": r"A\d+", "Chronologie": r"E\d+", "Écarts": r"D\d+", "Hypothèses": r"H\d+", "Tests": r"T\d+", "Journal": r"J\d+"}
 NATURES = {"Observation": "observation", "Déclaration": "declaration", "Question": "question", "Récit indirect": "propos_rapporte", "Expertise": "expertise", "Calcul": "calcul", "Déduction": "deduction", "Spéculation": "speculation", "Autre": "autre"}
@@ -108,7 +109,7 @@ def lire(ctx: Ctx, nom: str, octets: bytes, correspondance: dict[str, dict[str, 
                 ignores.append(titre)
             continue
         o, i0, m = trouve
-        ls = []
+        ls, jia = [], next((j for j, (v, _) in enumerate(lignes[i0]) if v and _cle(v) == _cle(COLONNE_IA) and j not in m.values()), None)
         for n, r in enumerate(lignes[i0 + 1:], i0 + 2):
             d, formules = {}, []
             for c, j in m.items():
@@ -117,7 +118,7 @@ def lire(ctx: Ctx, nom: str, octets: bytes, correspondance: dict[str, dict[str, 
                 if f:
                     formules.append(c)
             if any(v is not None for v in d.values()):
-                ls.append({"ligne": n, "valeurs": d, "formules": formules})
+                ls.append({"ligne": n, "valeurs": d, "formules": formules, "ia": jia is not None and jia < len(r) and _cle(r[jia][0] or "").startswith("ia,")})
         res[o] = {"lignes": ls, "colonnes_absentes": [c for c in ONGLETS[o] if c not in m]}
     if not res:
         raise Invalide("Aucun onglet reconnu. Indiquez la correspondance des colonnes.", onglets=list(grilles))
@@ -244,7 +245,7 @@ def apercu(ctx: Ctx, nom: str, octets: bytes, correspondance: dict | None = None
     lignes, vus = [], {}
     for o in ONGLETS:
         for x in lu["onglets"].get(o, {}).get("lignes", []):
-            e = {"onglet": o, "ligne": x["ligne"], "etat": "valide", "motifs": [f"Formule non évaluée, lue comme texte : {', '.join(x['formules'])}."] if x["formules"] else []}
+            e = {"onglet": o, "ligne": x["ligne"], **({"ia": True} if x["ia"] else {}), "etat": "valide", "motifs": [f"Formule non évaluée, lue comme texte : {', '.join(x['formules'])}."] if x["formules"] else []}
             try:
                 e["contenu"] = _convertir(o, x["valeurs"])
             except Invalide as err:
@@ -346,12 +347,17 @@ def integrer(ctx: Ctx, lot: str) -> dict:
         for x in lignes:  # un code pris depuis l'aperçu bloque tout : on recommence l'aperçu
             if x.get("code") and x["onglet"] != "Journal" and x["code"] in pris:
                 raise Conflit(INDISPONIBLE.format(x["code"]) + " Refaites l'aperçu.")
-        decideur = droits.DECIDER in droits.PERMISSIONS.get(ctx.role or "", ())
+        decideur = ctx.peut(droits.DECIDER)
         for x in lignes:  # un registre n'apporte pas une décision que son auteur ne peut pas prendre
             cat = {"Assertions": "A", "Hypothèses": "H", "Tests": "T"}.get(x["onglet"])
             if cat and not decideur and x["contenu"]["etat"] in objets.ETATS_DECISION[cat]:
                 x["contenu"] = {**x["contenu"], "etat": objets.ETAT_A_REVOIR[cat]}
         par = {o: [x["contenu"] for x in lignes if x["onglet"] == o] for o in ONGLETS}
+        d_ia = {id(x["contenu"]) for x in lignes if x.get("ia")}
+
+        def origine(*cs: dict) -> None:
+            """Une ligne écrite par une IA dans un autre dossier garde cette mention, et redevient à relire ici."""
+            ctx.origine = "ia" if any(id(c) in d_ia for c in cs) else "import"
         for c in par["Sources"]:
             s = Source(case_id=ctx.case.id, code=c["code"], titre=c["titre"], etat="recu", droit="mention", nature_version="mention", support="mention",
                        meta={"registre": {k: c[k] for k in ("version", "famille", "unite", "quantites", "lacunes", "perimetre")}})
@@ -368,10 +374,12 @@ def integrer(ctx: Ctx, lot: str) -> dict:
         for g, cs in familles.items():
             if g in pris:
                 raise Conflit(INDISPONIBLE.format(g))
+            origine(*cs)
             depot.creer(ctx, "G", {"description": f"Famille {g} du registre", "origine": cs[0]["source"], "membres": [f"{c['source']}:{c['repere']}" for c in cs], "certitude": "possible", "justification": f"Regroupement déclaré dans le registre {lot}"},
                         code=g, titre=f"Famille {g}", deps=list(dict.fromkeys(c["source"] for c in cs)), motif=f"registre {lot}", journal=False)
             crees.append(g)
         for c in par["Assertions"]:
+            origine(c)
             ref, dep, ok = f"{c['source']}:{c['repere']}", c["source"], False
             try:
                 ex = depot.citer(ctx, ref, c["extrait"])
@@ -385,16 +393,21 @@ def integrer(ctx: Ctx, lot: str) -> dict:
                         deps=[dep, *([fam] if fam else [])], motif=f"registre {lot}", journal=False)
             crees.append(c["code"])
         for c in par["Hypothèses"]:
+            origine(c)
             crees.append(depot.creer(ctx, "H", {k: c[k] for k in ("question", "proposition", "prerequis", "observation_attendue", "refutation")}, code=c["code"], titre=c["proposition"][:200], etat=c["etat"], motif=f"registre {lot}", journal=False).code)
         for c in par["Tests"]:
+            origine(c)
             crees.append(depot.creer(ctx, "T", {**{k: c[k] for k in ("hypotheses", "question", "critere_lecture", "si_favorable", "si_defavorable", "si_inexploitable", "priorite", "retour")}, "qualification": "retrospective"},
                                      code=c["code"], titre=c["question"][:200], etat=c["etat"], deps=c["hypotheses"], motif=f"registre {lot}", journal=False).code)
         for c in par["Chronologie"]:
+            origine(c)
             crees.append(depot.creer(ctx, "E", {k: c[k] for k in ("libelle", "lieu", "origine", "min_s", "max_s", "assertions", "reserves")}, code=c["code"], titre=c["libelle"][:200], deps=c["assertions"], motif=f"registre {lot}", journal=False).code)
         for c in par["Écarts"]:
+            origine(c)
             crees.append(depot.creer(ctx, "D", {k: c[k] for k in ("a1", "a2", "categorie", "motif", "autre_explication", "test", "statut")}, code=c["code"], titre=c["motif"][:200], etat=c["statut"], deps=c["refs"], motif=f"registre {lot}", journal=False).code)
         for o, cat in (("Confrontation", "CONF"), ("Fenêtres", "VAR"), ("Journal", "JR")):
             for c in par[o]:
+                origine(c)
                 crees.append(depot.creer(ctx, cat, {k: w for k, w in c.items() if k != "refs"}, titre=str(c.get("explication") or c.get("variante") or c.get("motif") or cat)[:200], etat="importe",
                                          deps=[r for r in c["refs"] if _existe(ctx, r)], motif=f"registre {lot}", journal=False).code)
     finally:
@@ -410,6 +423,17 @@ def integrer(ctx: Ctx, lot: str) -> dict:
 
 def _min(s) -> float | str | None:
     return s if s in (None, "libre") else float(exact(s) / 60)  # cellule numérique du modèle, en minutes décimales
+
+
+class Ligne(list):
+    """Cellules d'une ligne, et la mention de ce qu'une IA a écrit."""
+    ia: str | None = None
+
+
+def _marquee(cellules: list, v: depot.Vue) -> Ligne:
+    x = Ligne(cellules)
+    x.ia = depot.IA.get(v.ia)
+    return x
 
 
 def tables(ctx: Ctx) -> tuple[dict[str, list[list]], list[str]]:
@@ -449,34 +473,34 @@ def tables(ctx: Ctx) -> tuple[dict[str, list[list]], list[str]]:
     for a in depot.lister(ctx, "A"):
         d = a.donnees
         src, _, rep = d["citation"].partition(":")
-        res["Assertions"].append([a.code, src.split("@")[0], rep, d["locuteur"], d["extrait"], d["enonce"], _inverse(NATURES).get(d["nature"], "Autre"),
-                                  "À réexaminer" if a.objet.a_reexaminer else {"approuvee": "Conforme à la pièce", "remplacee": "Corrigé", "rejetee": "Contesté"}.get(a.objet.etat, "À vérifier"), d["famille"]])
+        res["Assertions"].append(_marquee([a.code, src.split("@")[0], rep, d["locuteur"], d["extrait"], d["enonce"], _inverse(NATURES).get(d["nature"], "Autre"),
+                                  "À réexaminer" if a.objet.a_reexaminer else {"approuvee": "Conforme à la pièce", "remplacee": "Corrigé", "rejetee": "Contesté"}.get(a.objet.etat, "À vérifier"), d["famille"]], a))
         if d["polarite"] == "negative" or d["certitude"] not in ("non_precisee", "ferme"):
             perdus.append(f"{a.code} : polarité {d['polarite']} et certitude {d['certitude']} n'ont pas de colonne.")
     for e in depot.lister(ctx, "E"):
         d = e.donnees
         ori = dt.datetime.fromisoformat(d["origine"])
         t = lambda s: None if s is None else (ori + dt.timedelta(microseconds=int(exact(s) * 10**6))).isoformat()  # noqa: B023, E731
-        res["Chronologie"].append([e.code, d["libelle"], d["lieu"], t(d["min_s"]), t(d["max_s"]), d["horloge"], ", ".join(d["assertions"]), d["reserves"]])
+        res["Chronologie"].append(_marquee([e.code, d["libelle"], d["lieu"], t(d["min_s"]), t(d["max_s"]), d["horloge"], ", ".join(d["assertions"]), d["reserves"]], e))
     for x in depot.lister(ctx, "D"):
         d = x.donnees
-        res["Écarts"].append([x.code, d["a1"], d["a2"], _inverse(ECARTS)[d["categorie"]], d["motif"], d["autre_explication"], d["test"], "À réexaminer" if x.objet.a_reexaminer else _inverse({k: w for k, w in ETATS_D.items() if k not in ("À vérifier", "À réexaminer")})[d["statut"]]])
+        res["Écarts"].append(_marquee([x.code, d["a1"], d["a2"], _inverse(ECARTS)[d["categorie"]], d["motif"], d["autre_explication"], d["test"], "À réexaminer" if x.objet.a_reexaminer else _inverse({k: w for k, w in ETATS_D.items() if k not in ("À vérifier", "À réexaminer")})[d["statut"]]], x))
     for h in depot.lister(ctx, "H"):
         d = h.donnees
-        res["Hypothèses"].append([h.code, d["question"], d["proposition"], " ; ".join(d["prerequis"]), d["observation_attendue"], d["refutation"], "À réexaminer" if h.objet.a_reexaminer else _inverse(ETATS_H).get(h.objet.etat, "Ouverte")])
+        res["Hypothèses"].append(_marquee([h.code, d["question"], d["proposition"], " ; ".join(d["prerequis"]), d["observation_attendue"], d["refutation"], "À réexaminer" if h.objet.a_reexaminer else _inverse(ETATS_H).get(h.objet.etat, "Ouverte")], h))
         if d["relations"]:
             perdus.append(f"{h.code} : relations avec {', '.join(r['avec'] for r in d['relations'])} sans colonne.")
     for art in cadre.artefacts(ctx, "M40"):
         mot = {m["ligne"]: m for m in (art.sortie(4) or {}).get("motifs", [])}
         for c in (art.sortie(3) or {}).get("cellules", []):
-            res["Confrontation"].append([c["h"], c["rivale"], c["ligne"], _inverse(APPRECIATIONS)[c["appreciation"]], c["explication"], c["condition"] or mot.get(c["ligne"], {}).get("limite"), mot.get(c["ligne"], {}).get("test")])
+            res["Confrontation"].append(_marquee([c["h"], c["rivale"], c["ligne"], _inverse(APPRECIATIONS)[c["appreciation"]], c["explication"], c["condition"] or mot.get(c["ligne"], {}).get("limite"), mot.get(c["ligne"], {}).get("test")], art.vue))
     for c in depot.lister(ctx, "CONF"):
         d = c.donnees
-        res["Confrontation"].append([d["h"], d["rivale"], d["ligne"], _inverse(APPRECIATIONS)[d["appreciation"]], d["explication"], d["limite"], d["test"]])
+        res["Confrontation"].append(_marquee([d["h"], d["rivale"], d["ligne"], _inverse(APPRECIATIONS)[d["appreciation"]], d["explication"], d["limite"], d["test"]], c))
     for t in depot.lister(ctx, "T"):
         d = t.donnees
-        res["Tests"].append([t.code, ", ".join(d["hypotheses"]), d["question"], d["si_favorable"], d["si_defavorable"], d["si_inexploitable"], d["priorite"] if d["priorite"] in ("Haute", "Normale", "Basse") else "À définir",
-                             "À réexaminer" if t.objet.a_reexaminer else {"gele": "Prêt", "en_attente": "En attente", "realise": "Terminé"}.get(t.objet.etat, "À préparer"), d["retour"]])
+        res["Tests"].append(_marquee([t.code, ", ".join(d["hypotheses"]), d["question"], d["si_favorable"], d["si_defavorable"], d["si_inexploitable"], d["priorite"] if d["priorite"] in ("Haute", "Normale", "Basse") else "À définir",
+                             "À réexaminer" if t.objet.a_reexaminer else {"gele": "Prêt", "en_attente": "En attente", "realise": "Terminé"}.get(t.objet.etat, "À préparer"), d["retour"]], t))
         if t.objet.etat == "gele":
             perdus.append(f"{t.code} : gel de la prédiction (révision {t.objet.rev}) sans colonne.")
     for art in cadre.artefacts(ctx, "M20"):
@@ -493,15 +517,15 @@ def tables(ctx: Ctx) -> tuple[dict[str, list[list]], list[str]]:
                 continue
             deja.add(str(li))
             h = int(base + (secondes_du_jour(s1["origine"]) if s1.get("origine") else 0))
-            res["Fenêtres"].append([art.code, f"Origine {h // 3600 % 24:02d}:{h // 60 % 60:02d}, révision {rev.rev}", *map(_min, li)])
+            res["Fenêtres"].append(_marquee([art.code, f"Origine {h // 3600 % 24:02d}:{h // 60 % 60:02d}, révision {rev.rev}", *map(_min, li)], art.vue))
     for x in depot.lister(ctx, "VAR"):
         d = x.donnees.get("bornes")
         if d:
-            res["Fenêtres"].append([x.donnees["trajet"], x.donnees["variante"], *map(_min, (d["depart"]["min"], d["depart"]["max"], d["duree"]["min"], d["duree"]["max"], d["arrivee"]["min"], d["arrivee"]["max"]))])
+            res["Fenêtres"].append(_marquee([x.donnees["trajet"], x.donnees["variante"], *map(_min, (d["depart"]["min"], d["depart"]["max"], d["duree"]["min"], d["duree"]["max"], d["arrivee"]["min"], d["arrivee"]["max"]))], x))
     txt = lambda v: None if v is None else v if isinstance(v, str) else str(v)  # noqa: E731
     for j in sorted([*depot.lister(ctx, "JR"), *depot.lister(ctx, "J")], key=lambda v: v.revision.cree_le):
         d = j.donnees
-        res["Journal"].append([d.get("code") or j.code, d.get("date") or j.revision.cree_le.isoformat(timespec="seconds"), d["objet"], txt(d["avant"]), txt(d["apres"]), d["motif"], d["consequences"], " ; ".join(x for x in (d["decision"], d.get("auteur")) if x)])
+        res["Journal"].append(_marquee([d.get("code") or j.code, d.get("date") or j.revision.cree_le.isoformat(timespec="seconds"), d["objet"], txt(d["avant"]), txt(d["apres"]), d["motif"], d["consequences"], " ; ".join(x for x in (d["decision"], d.get("auteur")) if x)], j))
     for o, ls in res.items():
         if len(ls) > CAPACITE[o]:
             perdus.append(f"{o} : {len(ls)} lignes, le modèle en accepte {CAPACITE[o]}. L'excédent figure dans les tables ouvertes.")
@@ -518,7 +542,12 @@ def xlsx(ctx: Ctx) -> tuple[bytes, list[str]]:
     w["Accueil"]["C5"], w["Accueil"]["E5"], w["Accueil"]["G5"] = ctx.case.code, ctx.case.revision, dt.date.today()
     for o, ls in ts.items():
         s = w[o]
+        cia = s.max_column + 1
+        if any(getattr(r, "ia", None) for r in ls):
+            s.cell(7, cia).value = COLONNE_IA
         for i, r in enumerate(ls[:CAPACITE[o]]):
+            if getattr(r, "ia", None):
+                s.cell(8 + i, cia).value = r.ia
             for j, v in enumerate(r):
                 c = s.cell(8 + i, 2 + j)
                 c.value = v
@@ -548,8 +577,9 @@ def csv_zip(ctx: Ctx) -> tuple[bytes, list[str]]:
         for o, ls in ts.items():
             f = io.StringIO()
             e = csv.writer(f, delimiter=";", lineterminator="\r\n")
-            e.writerow(ONGLETS[o])
-            e.writerows([[neutraliser(v) for v in r] for r in ls])
+            ia = any(getattr(r, "ia", None) for r in ls)   # sans écriture d'IA, le fichier garde sa forme habituelle
+            e.writerow([*ONGLETS[o], *([COLONNE_IA] if ia else [])])
+            e.writerows([[*map(neutraliser, r), *([getattr(r, "ia", None) or ""] if ia else [])] for r in ls])
             z.writestr(f"{o}.csv", "\ufeff" + f.getvalue())
         z.writestr("non-representes.txt", "\n".join(perdus) or "Rien à signaler.")
     return b.getvalue(), perdus

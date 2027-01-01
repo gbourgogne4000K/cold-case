@@ -110,7 +110,7 @@ def retirer(ctx: Ctx, code: str, motif: str) -> dict:
     if s.etat == "retire":
         raise Conflit(f"{code} est déjà retirée.", ref=code)
     avant = s.etat
-    s.meta = {**s.meta, "retrait": {"etat_avant": avant, "motif": motif, "par": ctx.user.nom if ctx.user else ctx.origine}}
+    s.meta = {**s.meta, "retrait": {"etat_avant": avant, "motif": motif, "par": ctx.signature}}
     touches = _marquer(ctx, s, "Une pièce utilisée a été retirée")
     j = depot.journaliser(ctx, objet=s.code, avant=avant, apres="retire", motif=motif, consequences=f"{len(touches)} élément(s) touché(s)", decision="retrait")
     s.etat = "retire"
@@ -228,6 +228,7 @@ def _reecrire_masquage(ctx: Ctx, o: Objet, donnees: dict, s: Source, perdus: lis
     le responsable qui efface peut ne pas voir toutes les pièces que la fiche protège."""
     db, gardes = ctx.db, {r for sec in donnees["sections"].values() for r, _ in sec["deps"]} | depot.codes_dans(donnees)
     liens, ids = [], {x.id for x in perdus}
+    non_relu = depot.EtiquettesIA(ctx).de(o) == "non_relu"   # les révisions de l'IA disparaissent, pas ce qu'elles disaient
     for li in db.scalars(select(Lien).where(Lien.objet_id == o.id, Lien.objet_rev == o.rev)):
         if li.cible_source == s.id or li.cible_objet in ids:
             continue
@@ -238,7 +239,7 @@ def _reecrire_masquage(ctx: Ctx, o: Objet, donnees: dict, s: Source, perdus: lis
     db.execute(delete(Lien).where(Lien.objet_id == o.id))
     db.execute(delete(Revision).where(Revision.objet_id == o.id))
     o.rev += 1
-    db.add(Revision(objet_id=o.id, rev=o.rev, donnees=donnees, etat=o.etat, auteur_id=ctx.user.id if ctx.user else None, origine=ctx.origine,
+    db.add(Revision(objet_id=o.id, rev=o.rev, donnees=donnees, etat=o.etat, auteur_id=ctx.user.id if ctx.user else None, origine="ia" if non_relu else ctx.origine_ecrite,
                     motif=f"masquages conservés après l'effacement de {s.code}", case_revision=ctx.case.revision))
     db.add_all(Lien(**x) for x in liens)
     db.flush()
@@ -266,6 +267,23 @@ def _issues(ctx: Ctx, s: Source) -> list[str]:
     return [x.code for x in ctx.db.scalars(select(Source).where((Source.parent_id == s.id) | (Source.precedente_id == s.id)).order_by(Source.code)) if x.id in vis]
 
 
+def _garder_mention_ia(ctx: Ctx, revisions: list[tuple]) -> None:
+    """Quand l'effacement emporte toutes les révisions écrites par une IA, celle qui reste en garde la mention si personne n'a relu.
+
+    Une révision ne se modifie pas : elle est remplacée à l'identique, origine exceptée."""
+    db, ia = ctx.db, depot.EtiquettesIA(ctx)
+    for oid in {i for i, _ in revisions}:
+        o = db.get(Objet, oid)
+        if ia.de(o) != "non_relu" or not {r for i, r in revisions if i == oid} >= set(ia.ecrites[oid]):
+            continue
+        r = db.scalar(select(Revision).where(Revision.objet_id == oid, Revision.rev == o.rev))
+        garde = {c.key: getattr(r, c.key) for c in Revision.__table__.columns if c.computed is None}
+        db.execute(delete(Revision).where(Revision.id == r.id))
+        db.expunge(r)
+        db.add(Revision(**{**garde, "origine": "ia"}))
+    db.flush()
+
+
 def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
     """Supprime une pièce RETIRÉE et tout ce qui en dérive, sans retour possible. Reste une trace sans contenu : le code, la date, l'auteur et le motif."""
     ctx.exiger(droits.DECIDER)
@@ -286,6 +304,7 @@ def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
         db.expunge(r)
         o.titre, neutre = f"Décision vidée avec {code}", f"contenu effacé avec {code}"
         db.add(Revision(objet_id=o.id, **garde, motif=neutre, donnees={"objet": code, "avant": None, "apres": None, "motif": neutre, "consequences": "", "decision": "", "auteur": auteur}))
+    _garder_mention_ia(ctx, revisions)
     for oid, rev in revisions:
         db.execute(delete(Lien).where(Lien.objet_id == oid, Lien.objet_rev == rev))
         db.execute(delete(Revision).where(Revision.objet_id == oid, Revision.rev == rev))
@@ -309,7 +328,7 @@ def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
     s.contenu_id, s.titre, s.etat = None, "Pièce effacée", "efface"
     s.cote = s.producteur = s.date_document = s.langue = s.parent_id = s.precedente_id = None
     s.droit, s.transmissible, s.support = "indetermine", False, "efface"
-    s.meta = {"effacement": {"motif": motif, "par": ctx.user.nom if ctx.user else ctx.origine, "le": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}}
+    s.meta = {"effacement": {"motif": motif, "par": ctx.signature, "le": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}}
     db.flush()
     partage = c is not None and db.scalar(select(Source.id).where(Source.contenu_id == c.id).limit(1)) is not None
     if c is not None and not partage:
@@ -359,7 +378,7 @@ def conservation(ctx: Ctx) -> dict:
     jours, res = (ctx.case.politiques or {}).get("conservation_jours"), []
     if jours:
         vis, limite = depot.sources_visibles(ctx), dt.datetime.now(dt.UTC) - dt.timedelta(days=jours)
-        voit_tout = droits.DECIDER in droits.PERMISSIONS.get(ctx.role or "", ())
+        voit_tout = ctx.peut(droits.DECIDER)
         for s in ctx.db.scalars(select(Source).where(Source.case_id == ctx.case.id, Source.cree_le < limite, Source.etat != "efface").order_by(Source.code)):
             if s.id in vis or (voit_tout and s.id not in ctx._secretes):
                 res.append({"source": s.code, "etat": s.etat, "recue_le": s.cree_le.isoformat(), "echeance": (s.cree_le + dt.timedelta(days=jours)).isoformat()})

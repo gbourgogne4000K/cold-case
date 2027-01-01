@@ -133,7 +133,7 @@ def classer(op: Op, e: Classer) -> Sortie:
                 raise Invalide(f"Cet écart est déjà qualifié en {v.code}. Révisez-le dans sa fiche.", ecart=v.code)
         code = op.creer("D", contenu, titre=f"{a1} et {a2} : {e.categorie.replace('_', ' ')}", etat="ouvert", deps=[Dep(a1, "contradiction"), Dep(a2, "contradiction")]).code
         historique = []
-    historique.append({"categorie": e.categorie, "motif": e.motif, "par": op.ctx.user.nom if op.ctx.user else op.ctx.origine})
+    historique.append({"categorie": e.categorie, "motif": e.motif, "par": op.ctx.signature})
     alertes = [f"Le serveur proposait « {p['proposee'].replace('_', ' ')} »."] if p["proposee"] != e.categorie else []
     return Sortie({"ecart": code, "categorie": e.categorie, "motif": e.motif, "autre_explication": e.autre_explication, "proposee": p["proposee"], "obstacles_a_la_contradiction": p["obstacles"],
                    "initiale": historique[0]["categorie"], "historique": historique}, alertes=alertes)

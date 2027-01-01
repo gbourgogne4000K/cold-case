@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { appeler, type ErreurApi } from '../api/client'
 import { useEcrire, useLire } from '../api/requetes'
-import type { Objet } from '../api/modeles'
+import type { MentionIA, Objet } from '../api/modeles'
 import { categorie, libelle, libelleMin } from '../lib/libelles'
 import { afficherDate, afficherTaille } from '../lib/nombres'
 import { genreRef, pluriel } from '../lib/texte'
 import { Citation } from '../vues/Bloc'
-import { Bouton, Confirmation, Etat, Garde, Lecture, Ref, Texte, VueErreur } from './base'
+import { Bouton, Confirmation, Etat, EtiquetteIA, Garde, Lecture, Ref, Texte, VueErreur } from './base'
 import { useAnnoncer, useDossier, usePreuve } from './contextes'
 import { Comparatif, Donnees } from './Donnees'
 import { Icone } from './Icone'
@@ -74,7 +74,7 @@ function FichePiece({ code }: { code: string }) {
     <Lecture q={q} quoi="Ouverture de la pièce">{(s) => (
       <>
         <p className="ref-volet"><code>{s.code}</code><span>{s.titre}</span></p>
-        <p className="suite"><Etat etat={s.etat} /><Etat etat={s.droit} texte={`Droit : ${libelleMin(s.droit)}`} ton={s.droit === 'indetermine' ? 'revoir' : 'neutre'} />{s.restreinte && <Etat etat="restreint" texte="Accès nominatif" ton="revoir" />}</p>
+        <p className="suite"><Etat etat={s.etat} /><Etat etat={s.droit} texte={`Droit : ${libelleMin(s.droit)}`} ton={s.droit === 'indetermine' ? 'revoir' : 'neutre'} />{s.restreinte && <Etat etat="restreint" texte="Accès nominatif" ton="revoir" />}{s.depot_ia && <Etat etat="ia" texte="Déposée par une IA" ton="neutre" />}</p>
         <div className="actions-volet"><Link className="bouton" to={lien(`/pieces/${s.code}`)}><Icone nom="ouvrir" taille={13} />Ouvrir la pièce</Link></div>
         {(s.meta.avertissements ?? []).map((a) => <p key={a} className="bandeau ton-revoir"><Icone nom="revoir" />{a}</p>)}
         <dl className="fiche-dl">
@@ -103,8 +103,9 @@ function FicheObjet({ code }: { code: string }) {
     <Lecture q={q} quoi={`Ouverture de ${code}`}>{(o) => (
       <>
         <p className="ref-volet"><code>{o.code}</code><span>{o.categorie === 'A' ? String(o.donnees.enonce) : o.titre || categorie(o.categorie)}</span></p>
-        <p className="suite"><Etat etat={o.etat} />{o.a_reexaminer && <Etat etat="a_reexaminer" />}<span className="secondaire">révision {o.rev}, {libelleMin(o.origine)}, {afficherDate(o.modifie_le)}</span></p>
+        <p className="suite"><Etat etat={o.etat} />{o.a_reexaminer && <Etat etat="a_reexaminer" />}<EtiquetteIA ia={o.ia} /><span className="secondaire">révision {o.rev}, {libelleMin(o.origine)}, {afficherDate(o.modifie_le)}</span></p>
         {o.a_reexaminer && <p className="bandeau ton-revoir"><Icone nom="revoir" /><span>{o.motif_reexamen ? <Texte t={o.motif_reexamen} /> : 'Un élément dont il dépend a changé.'}</span></p>}
+        <Relire code={o.code} rev={o.rev_courante} ia={o.ia} categorie={o.categorie} />
         {o.categorie === 'MOD' ? <div className="actions-volet"><Link className="bouton principal" to={lien(`/methode/${o.module}?fiche=${o.code}`)}><Icone nom="ouvrir" taille={13} />Ouvrir la fiche</Link></div>
           : o.categorie === 'A' ? <Citation ref_={String(o.donnees.citation)} texte={String(o.donnees.extrait)} locuteur={o.donnees.locuteur as string | null} /> : null}
         {peut('ecrire') && !['MOD', 'CALC', 'J'].includes(o.categorie) && (
@@ -123,6 +124,21 @@ function FicheObjet({ code }: { code: string }) {
   )
 }
 
+/** Bandeau et geste de relecture. Relire n'approuve rien : cela retire « non relu » de cette version, et le journal en garde la trace. */
+export function Relire({ code, rev, ia, categorie: c }: { code: string; rev: number; ia: MentionIA | undefined; categorie: string }) {
+  const { case_, peut } = useDossier()
+  const annoncer = useAnnoncer()
+  const [ouvert, ouvrir] = useState(false)
+  const e = useEcrire(case_, (motif: string) => appeler('POST /cases/{case}/objects/{code}/relecture', { chemin: { case: case_, code }, corps: { rev, motif } }), () => { ouvrir(false); annoncer(`${code} : relecture enregistrée.`) })
+  if (ia !== 'non_relu') return null
+  return (
+    <div className="bandeau ton-revoir"><Icone nom="revoir" /><span>Écrit par une IA. Aucune personne ne l'a encore relu.</span>
+      {c !== 'J' && peut('revoir') && <button type="button" onClick={() => { e.reset(); ouvrir(true) }}>J'ai relu</button>}
+      {ouvert && <Confirmation titre={`Relecture de ${code}`} action="Enregistrer la relecture" motif="Ce que vous avez contrôlé" coche={`J'ai lu ${code} en entier, à sa révision ${rev}, et ses passages cités.`} fermer={() => ouvrir(false)} confirmer={(motif) => e.mutate(motif)} enCours={e.isPending} erreur={e.error}><p className="secondaire">Cela n'approuve rien. La mention « non relu » revient si l'IA modifie encore cet élément.</p></Confirmation>}
+    </div>
+  )
+}
+
 export function Revisions({ code }: { code: string }) {
   const { case_ } = useDossier()
   const [ouvert, ouvrir] = useState(false)
@@ -135,7 +151,7 @@ export function Revisions({ code }: { code: string }) {
         const r = choix ?? rs.at(-1)!.rev, i = rs.findIndex((x) => x.rev === r), avant = rs[i - 1]
         return (
           <>
-            <ol className="revisions">{[...rs].reverse().map((x) => <li key={x.rev}><button type="button" aria-pressed={x.rev === r} onClick={() => choisir(x.rev)}><strong>Révision {x.rev}</strong> {libelleMin(x.etat)}<span className="secondaire">{x.motif}, {x.auteur ?? libelle(x.origine)}, {afficherDate(x.le)}</span></button></li>)}</ol>
+            <ol className="revisions">{[...rs].reverse().map((x) => <li key={x.rev}><button type="button" aria-pressed={x.rev === r} onClick={() => choisir(x.rev)}><strong>Révision {x.rev}</strong> {libelleMin(x.etat)} <EtiquetteIA ia={x.ia} /><span className="secondaire">{x.motif}, {x.auteur ?? libelle(x.origine)}, {afficherDate(x.le)}</span></button></li>)}</ol>
             {avant ? <Comparatif a={avant.donnees} b={rs[i].donnees} titreA={`Révision ${avant.rev}`} titreB={`Révision ${r}`} /> : <p className="absent">Première version enregistrée.</p>}
           </>)
       }}</Lecture>}

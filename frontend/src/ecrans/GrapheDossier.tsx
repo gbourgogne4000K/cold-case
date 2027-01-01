@@ -3,7 +3,7 @@ import type { BlocGraphe } from '../api/modeles'
 import { useLire } from '../api/requetes'
 import { Lecture, Vide } from '../composants/base'
 import { useDossier, usePreuve } from '../composants/contextes'
-import { categorie, CATEGORIES, libelle } from '../lib/libelles'
+import { categorie, CATEGORIES, libelle, mentionIA } from '../lib/libelles'
 import { useMemoire } from '../lib/memoire'
 import { pluriel } from '../lib/texte'
 import { Graphe } from '../vues/Graphe'
@@ -40,7 +40,7 @@ export function GrapheDossier() {
         <Lecture q={q} quoi="Construction du graphe">{(g) => g.noeuds.length === 0 ? <Vide titre="Aucun lien à montrer">Les liens naissent avec les assertions, les événements et les fiches. {g.isoles > 0 && `${pluriel(g.isoles, 'élément')} de ce filtre n'ont aucun lien.`}</Vide> : (
           <>
             {g.tronque && <p className="bandeau ton-revoir">Le graphe montre {g.noeuds.length} éléments sur {g.total}. Choisissez un centre ou retirez un type pour tout voir.</p>}
-            <Graphe versAmont b={{ type: 'graphe', titre: centres.length ? `Autour de ${qi >= 0 ? 'la question choisie' : f.centre}` : 'Provenance dans le dossier', noeuds: g.noeuds, aretes: g.aretes.map((a) => ({ ...a, libelle: a.type === 'derivation' ? '' : libelle(a.type) })) } as BlocGraphe}
+            <Graphe versAmont b={{ type: 'graphe', titre: centres.length ? `Autour de ${qi >= 0 ? 'la question choisie' : f.centre}` : 'Provenance dans le dossier', noeuds: g.noeuds.map((n) => (n.ia ? { ...n, libelle: `${mentionIA(n.ia)} : ${n.libelle}` } : n)), aretes: g.aretes.map((a) => ({ ...a, libelle: a.type === 'derivation' ? '' : libelle(a.type) })) } as BlocGraphe}
               choisir={ouvrir} choisi={visible ? (courant ?? undefined) : undefined} note={g.isoles ? `${pluriel(g.isoles, 'élément')} sans lien ${g.isoles > 1 ? 'ne sont' : "n'est"} pas dans ce dessin.` : undefined} />
           </>)}</Lecture>)}
     </div>

@@ -329,7 +329,7 @@ def _accessible(d: dict) -> str:
 
 def presenter(ctx: Ctx, v: depot.Vue) -> dict:
     deps = depot.dependances(ctx, v.code)
-    return {"code": v.code, "rev": v.objet.rev, "etat": v.objet.etat, "a_reexaminer": v.objet.a_reexaminer, "motif_reexamen": v.objet.motif_reexamen, "accessibilite": _accessible(v.donnees),
+    return {"code": v.code, "rev": v.objet.rev, "etat": v.objet.etat, "origine": v.revision.origine, "ia": v.ia, "a_reexaminer": v.objet.a_reexaminer, "motif_reexamen": v.objet.motif_reexamen, "accessibilite": _accessible(v.donnees),
             "extension_desactivee": bool(v.donnees["origines"]) and {o["module"].split(".")[0] for o in v.donnees["origines"]} <= set((ctx.case.politiques or {}).get("extensions_inactives") or []),
             "sources": sorted({x["source"] for x in deps if "source" in x}), "dependances_perimees": [x["ref"] for x in deps if x.get("perime")], "modifie_le": v.revision.cree_le.isoformat(),
             **{k: x for k, x in v.donnees.items() if k not in ("cle", "empreinte")}}

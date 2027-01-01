@@ -71,7 +71,7 @@ def declarer(op: Op, e: Declarer) -> Sortie:
         op.source(p.source)
         r = plages_source.declarer(op.ctx, p.source, p.unite, p.etat, p.debut, p.fin, p.note)
         res.append({"source": p.source, "unite": p.unite, "etat": p.etat, "demande": [p.debut, p.fin], "retenues": r["retenues"], "exclues": r["exclues"],
-                    "nouvelles": r["nouvelles"], "operateur": op.ctx.user.nom if op.ctx.user else op.ctx.origine})
+                    "nouvelles": r["nouvelles"], "operateur": op.ctx.signature})
         exclues += [f"{p.source} : {a} à {b}" if a != b else f"{p.source} : {a}" for a, b in r["exclues"]]
     return Sortie({"declarations": res, "bilans": _bilans(op, sorted({p.source for p in e.plages}))},
                   "partielle" if exclues else "realisee", f"Unités illisibles non validées par une plage large : {' ; '.join(exclues)}." if exclues else "")

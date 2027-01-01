@@ -3,12 +3,12 @@ import { useSearchParams } from 'react-router-dom'
 import { adresse, appeler } from '../api/client'
 import type { LotRegistre } from '../api/modeles'
 import { useEcrire, useLire } from '../api/requetes'
-import { Bouton, Etat, Lecture, Onglets, Ref, Texte, Vide, VueErreur } from '../composants/base'
+import { Bouton, Etat, EtiquetteIA, Lecture, Onglets, Ref, Texte, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier } from '../composants/contextes'
 import { Valeur } from '../composants/Donnees'
 import { Icone } from '../composants/Icone'
 import { BoutonCsv, Tableau } from '../composants/Tableau'
-import { categorie, libelle } from '../lib/libelles'
+import { categorie, libelle, mentionIA } from '../lib/libelles'
 import { useMemoire } from '../lib/memoire'
 import { afficherDate, afficherTaille } from '../lib/nombres'
 import { pluriel, reduire } from '../lib/texte'
@@ -20,9 +20,10 @@ export function Journal() {
   return (
     <div className="page">
       <PageTitre titre="Journal et révisions">Qui a décidé quoi, quand et pourquoi. Les versions anciennes restent lisibles, sauf effacement décidé et consigné ici.</PageTitre>
-      <Onglets nom="Journal" actif={vue} choisir={(v) => changer(v === 'decisions' ? {} : { vue: v }, { replace: true })} onglets={[{ cle: 'decisions', titre: 'Décisions' }, { cle: 'reexamen', titre: 'À réexaminer' }, { cle: 'conclusions', titre: 'Conclusions et reprise' }, { cle: 'registre', titre: 'Registre et exports' }]} />
+      <Onglets nom="Journal" actif={vue} choisir={(v) => changer(v === 'decisions' ? {} : { vue: v }, { replace: true })} onglets={[{ cle: 'decisions', titre: 'Décisions' }, { cle: 'reexamen', titre: 'À réexaminer' }, { cle: 'ia', titre: 'Écrit par une IA' }, { cle: 'conclusions', titre: 'Conclusions et reprise' }, { cle: 'registre', titre: 'Registre et exports' }]} />
       {vue === 'decisions' && <Decisions />}
       {vue === 'reexamen' && <Reexamen />}
+      {vue === 'ia' && <ARelire />}
       {vue === 'conclusions' && <FichesModules cle="bilan" modules={['M49', 'M50', 'M51', 'M52']} vide="M51 écrit trois conclusions séparées : ce qui est établi, ce qui reste possible, ce que l'on ne sait pas. M52 prépare la reprise." />}
       {vue === 'registre' && <><Exports /><Registre /></>}
     </div>
@@ -40,9 +41,9 @@ function Decisions() {
       const court = (v: unknown) => (v === null || v === undefined ? null : typeof v === 'string' ? libelle(v) : <Valeur v={v} />)
       return (
         <>
-          <div className="barre-filtres"><input type="search" value={q} onChange={(e) => chercher(e.target.value)} placeholder="Objet, motif, auteur" aria-label="Filtrer le journal" /><span className="secondaire" role="status">{pluriel(r.total, 'décision')}, dossier en révision {r.revision}</span><BoutonCsv nom="journal" colonnes={['Code', 'Date', 'Révision', 'Objet', 'Avant', 'Après', 'Motif', 'Conséquences', 'Auteur']} lignes={vus.map((j) => [j.code, j.le, j.case_revision, j.objet, JSON.stringify(j.avant), JSON.stringify(j.apres), j.motif, j.consequences, j.auteur])} /></div>
+          <div className="barre-filtres"><input type="search" value={q} onChange={(e) => chercher(e.target.value)} placeholder="Objet, motif, auteur" aria-label="Filtrer le journal" /><span className="secondaire" role="status">{pluriel(r.total, 'décision')}, dossier en révision {r.revision}</span><BoutonCsv nom="journal" colonnes={['Code', 'Date', 'Révision', 'Objet', 'Avant', 'Après', 'Motif', 'Conséquences', 'Auteur', 'Origine']} lignes={vus.map((j) => [j.code, j.le, j.case_revision, j.objet, JSON.stringify(j.avant), JSON.stringify(j.apres), j.motif, j.consequences, j.auteur, mentionIA(j.ia)])} /></div>
           <div className="defile" tabIndex={0} role="region" aria-label="Décisions"><table className="journal"><thead><tr><th scope="col">Décision</th><th scope="col">Objet</th><th scope="col">Changement</th><th scope="col">Motif</th><th scope="col">Par</th></tr></thead>
-            <tbody>{vus.map((j) => <tr key={j.code}><td><Ref r={j.code} /><span className="secondaire">rév. {j.case_revision}</span></td><td><Ref r={j.objet} /></td><td className="changement">{j.avant !== null && JSON.stringify(j.avant) === JSON.stringify(j.apres) ? <>Mis à jour<span className="secondaire">état inchangé : {court(j.apres)}</span></> : <>{court(j.avant) !== null && <>{court(j.avant)} <span aria-label="devient">→</span> </>}{court(j.apres)}</>}</td><td><Texte t={j.motif} />{j.consequences && <span className="secondaire"><Texte t={j.consequences} /></span>}</td><td>{j.auteur}<span className="secondaire">{afficherDate(j.le)}</span></td></tr>)}</tbody></table></div>
+            <tbody>{vus.map((j) => <tr key={j.code}><td><Ref r={j.code} /><span className="secondaire">rév. {j.case_revision}</span></td><td><Ref r={j.objet} /></td><td className="changement">{j.avant !== null && JSON.stringify(j.avant) === JSON.stringify(j.apres) ? <>Mis à jour<span className="secondaire">état inchangé : {court(j.apres)}</span></> : <>{court(j.avant) !== null && <>{court(j.avant)} <span aria-label="devient">→</span> </>}{court(j.apres)}</>}</td><td><Texte t={j.motif} />{j.consequences && <span className="secondaire"><Texte t={j.consequences} /></span>}</td><td>{j.auteur} <EtiquetteIA ia={j.ia} /><span className="secondaire">{afficherDate(j.le)}</span></td></tr>)}</tbody></table></div>
           {r.total > 100 && <p className="suite"><button type="button" disabled={n === 0} onClick={() => paginer(Math.max(0, n - 100))}>Plus récentes</button><span className="secondaire">{n + 1} à {Math.min(r.total, n + 100)}</span><button type="button" disabled={n + 100 >= r.total} onClick={() => paginer(n + 100)}>Plus anciennes</button></p>}
         </>)
     }}</Lecture>
@@ -53,7 +54,15 @@ function Reexamen() {
   const { case_ } = useDossier()
   const q = useLire('GET /cases/{case}/impacts', { chemin: { case: case_ } })
   return <Lecture q={q} quoi="Recherche des éléments touchés">{({ elements: e }) => e.length === 0 ? <Vide titre="Rien à réexaminer">Quand une pièce ou un élément change, tout ce qui en dépend est marqué ici avec le motif. L'ancienne version reste lisible.</Vide>
-    : <Tableau titre="À réexaminer" colonnes={['Élément', 'Type', 'Titre', 'État actuel', 'Motif']} lignes={e.map((x) => [{ ref: x.code }, categorie(x.categorie), x.titre || null, { etat: x.etat, texte: libelle(x.etat) }, x.motif])} />}</Lecture>
+    : <Tableau titre="À réexaminer" colonnes={['Élément', 'Type', 'Titre', 'État actuel', 'Motif']} lignes={e.map((x) => [{ ref: x.code }, categorie(x.categorie), [x.titre, mentionIA(x.ia)].filter(Boolean).join(', ') || null, { etat: x.etat, texte: libelle(x.etat) }, x.motif])} />}</Lecture>
+}
+
+/** Ce qu'une IA a écrit et que personne n'a encore relu. Le clic ouvre l'élément, où la relecture se déclare. */
+function ARelire() {
+  const { case_ } = useDossier()
+  const q = useLire('GET /cases/{case}/vues/objets', { chemin: { case: case_ }, requete: { ia: 'non_relu', limite: 500 } })
+  return <Lecture q={q} quoi="Recherche de ce qui reste à relire">{(d) => d.total === 0 ? <Vide titre="Rien à relire">Ce qu'écrit un compte utilisé par une IA apparaît ici jusqu'à ce qu'une personne l'ait relu.</Vide>
+    : <><p className="secondaire">{pluriel(d.total, 'élément')} à relire. Ouvrez-en un, lisez-le, puis choisissez « J'ai relu ».{d.total > 500 && ' Les 500 premiers sont affichés.'}</p><Tableau titre="Écrit par une IA, non relu" colonnes={['Élément', 'Type', 'Titre', 'État', 'Origine', 'Modifié']} lignes={d.elements.map((x) => [{ ref: x.code }, categorie(x.categorie), x.titre || null, { etat: x.etat, texte: libelle(x.etat) }, mentionIA(x.ia), afficherDate(x.modifie_le)])} /></>}</Lecture>
 }
 
 const GENRES = [['rapport', 'pdf', 'Rapport interne, PDF'], ['rapport', 'md', 'Rapport interne, texte Markdown'], ['registre', 'pdf', 'Registre Excel à dix onglets'], ['tables', 'pdf', 'Tables ouvertes, CSV'], ['json', 'pdf', 'Contenu exhaustif, JSON']] as const

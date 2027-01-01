@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { appeler } from '../api/client'
 import type { Fiche, VueModule } from '../api/modeles'
 import { useLire } from '../api/requetes'
-import { Chargement, Etat, Texte, VueErreur } from '../composants/base'
+import { Chargement, Etat, EtiquetteIA, Texte, VueErreur } from '../composants/base'
 import { useDossier } from '../composants/contextes'
 import { Icone } from '../composants/Icone'
 import { useMemoire } from '../lib/memoire'
@@ -41,13 +41,13 @@ export function FichesModules({ modules, cle, vide }: { modules: string[]; cle: 
           <div key={m.id}>
             <h3><Link to={lien(`/methode/${m.id}`)}><span className="num">{m.id}</span>{m.titre}</Link></h3>
             {!dispo ? <p className="absent">{m.id} n'est pas encore disponible dans cette installation.</p> : (
-              <ul>{v.fiches.map((x) => <li key={x.code}><button type="button" aria-pressed={x.code === f?.code} onClick={() => choisir(x.code)}><strong>{x.code}</strong><span>{x.titre}</span>{x.a_reexaminer && <Icone nom="revoir" taille={12} />}</button></li>)}
+              <ul>{v.fiches.map((x) => <li key={x.code}><button type="button" aria-pressed={x.code === f?.code} onClick={() => choisir(x.code)}><strong>{x.code}</strong><span>{x.titre}</span><EtiquetteIA ia={x.ia} />{x.a_reexaminer && <Icone nom="revoir" taille={12} />}</button></li>)}
                 {peut('ecrire') && <li><Link className="ajout-fiche" to={lien(`/methode/${m.id}?fiche=nouvelle`)}><Icone nom="plus" taille={12} />{v.fiches.length ? 'Nouvelle fiche' : 'Commencer'}</Link></li>}</ul>)}
           </div>)
       })}</nav>
       <div className="theme-fiche">{f ? (
         <>
-          <header><h2>{f.code} · {f.titre}</h2><Link className="bouton" to={lien(`/methode/${f.module}?fiche=${f.code}`)}>Ouvrir et modifier</Link></header>
+          <header><h2>{f.code} · {f.titre} <EtiquetteIA ia={f.ia} /></h2><Link className="bouton" to={lien(`/methode/${f.module}?fiche=${f.code}`)}>Ouvrir et modifier</Link></header>
           {f.a_reexaminer && <p className="bandeau ton-revoir"><Icone nom="revoir" /><span>À réexaminer. {f.motif_reexamen && <Texte t={f.motif_reexamen} />}</span></p>}
           <Alertes f={f} />
           <Blocs blocs={f.vues} />

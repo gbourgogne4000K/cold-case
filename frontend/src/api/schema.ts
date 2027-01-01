@@ -9,6 +9,7 @@ export interface Schemas {
   Acquis: { niveau: "zone" | "objet" | "identification" | "souvenir"; citation: string }
   Actes: { actes: Array<Schemas["backend__modules__m01_questions__Acte"]> }
   ActionProposee: { genre: "relire" | "demander" | "clarifier" | "preserver" | "controler"; libelle: string; document?: string | null; depositaire?: string | null; point?: string | null }
+  Activation: { inactives: Array<string> }
   Activite: { libelle: string; citation: string }
   Additionner: { parcours: Array<Schemas["Parcours"]> }
   Alternative: { acte: string; pas_eu_lieu: string; mal_date: string; ordinaire: string }
@@ -293,7 +294,7 @@ export interface Schemas {
   Dependre: { explication_ordinaire?: string; decision?: string | null; hypotheses?: Array<string> }
   Deposer: { rang: "premiere" | "seconde"; lecteur: string; releves?: Array<Schemas["backend__modules__m43_relecture__Releve"]>; propositions?: Array<string> }
   Depositaire: { organisme: string; cote?: string | null; appui?: string | null; service_confirme: boolean; canal_public?: string | null; procedure?: string | null }
-  "Detail-Output": { code: string; commande: string; etat: "planifie" | "actif" | "pause" | "termine" | "partiel" | "echoue" | "annule"; branche: string; mode: string; simulation: boolean; lance_par: string | null; cree_le: string; termine_le: string | null; case_revision: number; taches: Record<string, number>; budget: Schemas["Budget"]; propositions: Record<string, number>; accord_requis: boolean; plan: Record<string, unknown>; liste: Array<Schemas["TacheVue"]>; travailleurs_actifs: Array<string>; dernier_evenement: number }
+  "Detail-Output": { code: string; commande: string; etat: "planifie" | "actif" | "pause" | "termine" | "partiel" | "echoue" | "annule"; motif?: string; branche: string; mode: string; simulation: boolean; lance_par: string | null; cree_le: string; termine_le: string | null; case_revision: number; taches: Record<string, number>; budget: Schemas["Budget"]; propositions: Record<string, number>; accord_requis: boolean; plan: Record<string, unknown>; liste: Array<Schemas["TacheVue"]>; travailleurs_actifs: Array<string>; dernier_evenement: number }
   Details: { details: Array<Schemas["backend__modules__m11_acces__Detail"]> }
   Dimension: { nom: string; valeurs: Array<string>; change_prediction: string }
   Dimensions: { dimensions: Array<Schemas["Dimension"]> }
@@ -400,7 +401,7 @@ export interface Schemas {
   NonFait: { element: string; raison: "defaut_d_acces" | "absence_de_moyen" | "priorite_faible" | "risque_injustifie"; detail: string }
   Normaliser: { regles?: Array<"minuscules" | "accents" | "ligatures" | "traits">; traduction?: string | null; variantes?: Array<string> }
   NouveauBudget: { appels?: number | null; jetons?: number | null }
-  NouveauCompte: { login: string; mot_de_passe: string; nom?: string; admin_technique?: boolean }
+  NouveauCompte: { login: string; mot_de_passe: string; nom?: string; admin_technique?: boolean; automate?: boolean }
   NouveauParticipant: { login: string; role: "lecteur" | "evaluateur"; nature: "humain" | "simule" }
   Nouvelle: { source: string; remplace?: string | null }
   NouvelleAutorisation: { destinataire: string; refs: Array<string>; motif: string }
@@ -439,7 +440,7 @@ export interface Schemas {
   Plafonds: { serveur?: number | null; categorie?: Record<string, number>; fournisseur?: Record<string, number>; dossier?: number | null; utilisateur?: number | null }
   Plage: { source: string; unite: string; etat: "attendu" | "examine" | "verifie"; debut: number; fin: number; note?: string }
   PlageObs: { debut: string; fin: string }
-  "Plan-Output": { commande: string; libelle: string; case_revision: number; suivant: Record<string, unknown> | null; modules: Array<string>; perimetre: Record<string, unknown>; fournisseur: Record<string, unknown> | null; mode: "manuel" | "local" | "distant"; taches: Array<Schemas["TachePlan"]>; nombre_taches: number; operations: Array<string>; indisponibles: Array<string>; deja_faites: Array<Record<string, string>>; decisions_humaines: Array<string>; droits: Record<string, boolean>; refus_envoi: Array<Record<string, unknown>>; cout: Record<string, unknown>; budget: Record<string, number>; concurrence: number; avertissements: Array<string>; empreinte: string }
+  "Plan-Output": { commande: string; libelle: string; case_revision: number; suivant: Record<string, unknown> | null; modules: Array<string>; perimetre: Record<string, unknown>; fournisseur: Record<string, unknown> | null; mode: "manuel" | "local" | "distant"; taches: Array<Schemas["TachePlan"]>; nombre_taches: number; operations: Array<string>; indisponibles: Array<string>; deja_faites: Array<Record<string, string>>; decisions_humaines: Array<string>; droits: Record<string, boolean>; refus_envoi: Array<Record<string, unknown>>; cout: Record<string, unknown>; budget: Record<string, number>; concurrence: number; avertissements: Array<string>; laisses_de_cote?: Array<Record<string, unknown>>; attendent_le_registre?: Array<string>; empreinte: string }
   PointCommun: { affichage: string; reference_min: string; reference_max: string; nom: string; citation: string; famille?: string | null }
   Points: { points: Array<Schemas["backend__modules__m12_dernier_contact__Point"]> }
   Poser: { affaires: Array<string>; criteres: Array<Schemas["CritereC"]>; periode: string; corpus: string; denominateur?: number | null; selection: string }
@@ -474,11 +475,13 @@ export interface Schemas {
   Refaire: { motif?: string }
   References: { references: Array<Schemas["backend__modules__m33_scelles__Reference"]> }
   Regard: { id: string; details: Array<Schemas["backend__modules__x04_inverse__Detail"]>; meme_regard?: "oui" | "non" | "inconnu"; demi_ouverture?: string | null; instant?: string | null }
+  ReglageCompte: { actif?: boolean | null; automate?: boolean | null }
   ReglageFournisseur: { actif?: boolean | null; adresse?: string | null; modele?: string | null; sortie_json?: "schema" | "objet" | "libre" | null; outils?: boolean | null; effort?: "low" | "medium" | "high" | "xhigh" | "max" | null; tarif?: Schemas["Tarif"] | null }
   Regrouper: { groupes: Array<Schemas["backend__modules__m30_histoire_ecrit__Groupe"]>; question_specialiste?: string | null; pieces_suffisantes: boolean }
   Rejeu: { motif: string }
   Relance: { question: string; theme: "contexte" | "perception" | "ordre" | "connaissance" | "reperes"; lacune: string }
   Relation: { citation?: string | null; hypothese?: boolean; de: string; type: "avant" | "pendant" | "apres" | "simultane" | "ordre_inconnu"; vers: string }
+  RelectureIA: { rev: number; motif?: string }
   Relever: { details: Array<string>; expositions?: Array<Schemas["backend__modules__m13_entretiens__Exposition"]> }
   Reperer: { valeurs?: Array<Schemas["Valeur"]> }
   Repeter: { formules_courantes?: Array<string>; conclusion: string }
@@ -489,7 +492,7 @@ export interface Schemas {
   Residu: { incluses?: Array<Schemas["Ordinaire"]>; motif_absence?: string | null; possibilites_restantes: Array<string> }
   Resoudre: { impacts?: Array<Schemas["Impact"]>; meilleure_concurrente?: "erreur_de_compte_rendu" | "variation_d_horloge" | "approximation" | "meprise" | "information_ulterieure" | "deformation_intentionnelle" | null; piece_attendue: string; test?: string | null; nouveau_test?: Schemas["TestNouveau"] | null; resolution?: string | null }
   "Resume-Input": { inexpliquees?: Array<string> }
-  "Resume-Output": { code: string; commande: string; etat: "planifie" | "actif" | "pause" | "termine" | "partiel" | "echoue" | "annule"; branche: string; mode: string; simulation: boolean; lance_par: string | null; cree_le: string; termine_le: string | null; case_revision: number; taches: Record<string, number>; budget: Schemas["Budget"]; propositions: Record<string, number>; accord_requis: boolean }
+  "Resume-Output": { code: string; commande: string; etat: "planifie" | "actif" | "pause" | "termine" | "partiel" | "echoue" | "annule"; motif?: string; branche: string; mode: string; simulation: boolean; lance_par: string | null; cree_le: string; termine_le: string | null; case_revision: number; taches: Record<string, number>; budget: Schemas["Budget"]; propositions: Record<string, number>; accord_requis: boolean }
   Retenir: { actions: Array<Schemas["backend__modules__m45_priorites__Action"]>; en_attente?: Array<Schemas["backend__modules__m45_priorites__Attente"]> }
   Retrait: { retirer: string; dependances: Array<Schemas["backend__modules__m35_matieres__Dependance"]>; annexe_necessaire: string }
   RevisionObjet: { donnees: Record<string, unknown>; rev_base: number; etat?: string | null; motif: string }
@@ -550,7 +553,6 @@ export interface Schemas {
   Zone: { nom: string; niveau: string; contour: Array<[string, string]> }
   backend__api__routes_agents__Portee: { branche?: string | null }
   backend__api__routes_agents__Rapprochement: { decision: "relancer" | "abandonner"; appels?: number | null; jetons_entree?: number; jetons_sortie?: number }
-  backend__api__routes_comptes__Activation: { actif: boolean }
   backend__api__routes_documents__Controle: { ref: string; texte?: string | null }
   backend__api__routes_documents__Correction: { repere: string; texte: string; motif: string; rev_base?: number | null }
   backend__api__routes_documents__Declaration: { source: string; unite: string; etat: "attendu" | "examine" | "verifie"; debut: number; fin: number; note?: string }
@@ -560,7 +562,6 @@ export interface Schemas {
   backend__api__routes_evaluation__Exposition: { login: string; detail: string }
   backend__api__routes_evaluation__Motif: { motif?: string }
   backend__api__routes_exports__Demande: { genre: "registre" | "tables" | "json" | "rapport"; format?: "pdf" | "md" }
-  backend__api__routes_modules__Activation: { inactives: Array<string> }
   backend__api__routes_modules__Appel_Aligner___1: { donnees: Schemas["backend__modules__m13_entretiens__Aligner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Aligner___2: { donnees: Schemas["backend__modules__m16_ecarts__Aligner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Aligner___3: { donnees: Schemas["backend__modules__m26_enregistrements__Aligner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -905,7 +906,7 @@ export interface Routes {
   "POST /cases/{case}/exports": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_exports__Demande"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/exports/{code}/fichier": { chemin: { code: string; case: string }; requete: Vide; corps: undefined; reponse: unknown }
   "GET /cases/{case}/extensions": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
-  "PUT /cases/{case}/extensions": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Activation"]; reponse: Record<string, unknown> }
+  "PUT /cases/{case}/extensions": { chemin: { case: string }; requete: Vide; corps: Schemas["Activation"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/families": { chemin: { case: string }; requete: { depuis?: number; limite?: number; etat?: string | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/fiches/{code}": { chemin: { code: string; case: string }; requete: { rev?: number | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/fiches/{code}/extraits-compares": { chemin: { code: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
@@ -1204,6 +1205,7 @@ export interface Routes {
   "POST /cases/{case}/modules/X05/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Recommander_"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/modules/{module}": { chemin: { module: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/objects/{code}": { chemin: { code: string; case: string }; requete: { rev?: number | null }; corps: undefined; reponse: Record<string, unknown> }
+  "POST /cases/{case}/objects/{code}/relecture": { chemin: { code: string; case: string }; requete: Vide; corps: Schemas["RelectureIA"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/objects/{code}/revisions": { chemin: { code: string; case: string }; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
   "POST /cases/{case}/objects/{code}/revisions": { chemin: { code: string; case: string }; requete: Vide; corps: Schemas["RevisionObjet"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/operations": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
@@ -1259,7 +1261,7 @@ export interface Routes {
   "GET /cases/{case}/time-solves": { chemin: { case: string }; requete: { module?: string | null; depuis?: number; limite?: number }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/timeline": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/vues/activite": { chemin: { case: string }; requete: { apres?: number }; corps: undefined; reponse: Record<string, unknown> }
-  "GET /cases/{case}/vues/objets": { chemin: { case: string }; requete: { categorie?: Array<string>; module?: Array<string>; etat?: string | null; a_reexaminer?: boolean | null; depuis?: number; limite?: number }; corps: undefined; reponse: Record<string, unknown> }
+  "GET /cases/{case}/vues/objets": { chemin: { case: string }; requete: { categorie?: Array<string>; module?: Array<string>; etat?: string | null; a_reexaminer?: boolean | null; ia?: "non_relu" | "relu" | null; depuis?: number; limite?: number }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/vues/pieces/{source}/usages": { chemin: { source: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/vues/tableau": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /commandes": { chemin: Vide; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
@@ -1312,7 +1314,7 @@ export interface Routes {
   "DELETE /session": { chemin: Vide; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /utilisateurs": { chemin: Vide; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
   "POST /utilisateurs": { chemin: Vide; requete: Vide; corps: Schemas["NouveauCompte"]; reponse: Record<string, unknown> }
-  "PATCH /utilisateurs/{uid}": { chemin: { uid: string }; requete: Vide; corps: Schemas["backend__api__routes_comptes__Activation"]; reponse: Record<string, unknown> }
+  "PATCH /utilisateurs/{uid}": { chemin: { uid: string }; requete: Vide; corps: Schemas["ReglageCompte"]; reponse: Record<string, unknown> }
 }
 
 export type Vide = Record<never, never>

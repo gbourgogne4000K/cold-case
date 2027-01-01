@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLire } from '../api/requetes'
 import type { Objet } from '../api/modeles'
-import { Etat, Lecture, Onglets, Ref, Texte, Vide } from '../composants/base'
+import { Etat, EtiquetteIA, Lecture, Onglets, Ref, Texte, Vide } from '../composants/base'
 import { useDossier } from '../composants/contextes'
 import { Icone } from '../composants/Icone'
 import { libelle, libelleMin } from '../lib/libelles'
@@ -47,14 +47,14 @@ function Question({ texte, hs, ts }: { texte: string; hs: Objet[]; ts: Objet[] }
         const tests = ts.filter((t) => (t.donnees.hypotheses as string[]).includes(h.code))
         return (
           <li key={h.code}>
-            <header><Ref r={h.code} /><strong>{d.proposition}</strong><Etat etat={h.etat} />{h.a_reexaminer && <Etat etat="a_reexaminer" />}{d.explication_ordinaire && <Etat etat="ordinaire" texte="Explication ordinaire" ton="neutre" />}</header>
+            <header><Ref r={h.code} /><strong>{d.proposition}</strong><Etat etat={h.etat} /><EtiquetteIA ia={h.ia} />{h.a_reexaminer && <Etat etat="a_reexaminer" />}{d.explication_ordinaire && <Etat etat="ordinaire" texte="Explication ordinaire" ton="neutre" />}</header>
             <dl className="fiche-dl">
               <div><dt>Objection principale</dt><dd>{d.objection ? <Texte t={d.objection} /> : <span className="absent">à écrire</span>}</dd></div>
               <div><dt>Ferait réviser</dt><dd>{d.refutation ? <Texte t={d.refutation} /> : <span className="absent">à écrire</span>}</dd></div>
               {d.observation_attendue && <div><dt>Observation attendue</dt><dd><Texte t={d.observation_attendue} /></dd></div>}
               {d.prerequis.length > 0 && <div><dt>Suppose</dt><dd>{d.prerequis.join(' ; ')}</dd></div>}
               {d.relations.length > 0 && <div><dt>Relations</dt><dd>{d.relations.map((r) => <span key={r.avec} className="relation">{libelle(r.relation)} <Ref r={r.avec} /></span>)}</dd></div>}
-              <div><dt>Tests</dt><dd>{tests.length ? tests.map((t) => <span key={t.code} className="relation"><Ref r={t.code} /> {libelleMin(t.etat)}</span>) : <span className="absent">aucun</span>}</dd></div>
+              <div><dt>Tests</dt><dd>{tests.length ? tests.map((t) => <span key={t.code} className="relation"><Ref r={t.code} /> {libelleMin(t.etat)} <EtiquetteIA ia={t.ia} /></span>) : <span className="absent">aucun</span>}</dd></div>
             </dl>
           </li>)
       })}</ul>

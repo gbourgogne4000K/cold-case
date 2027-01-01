@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { appeler } from '../api/client'
-import type { ControleArchive, Dossier, Fournisseur, Plafonds } from '../api/modeles'
+import type { Compte, ControleArchive, Dossier, Fournisseur, Plafonds } from '../api/modeles'
 import { useEcrire, useLire } from '../api/requetes'
 import { Bouton, Champ, Confirmation, Etat, Lecture, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier, useSession } from '../composants/contextes'
@@ -13,6 +13,8 @@ import { FUSEAUX } from './Dossiers'
 import { PageTitre } from './commun'
 
 const ROLES: [string, string][] = [['responsable', 'Tout, y compris geler, révéler, exporter et gérer les membres'], ['analyste', 'Lire, écrire, lancer des tâches'], ['relecteur', 'Lire et arbitrer les propositions'], ['consultation', 'Lire seulement'], ['service', 'Compte technique, lecture seule']]
+// Refusés par le serveur à un compte utilisé par une IA.
+const DE_PERSONNE = ['responsable', 'relecteur']
 
 export function Administration() {
   const { dossier, peut } = useDossier()
@@ -93,6 +95,7 @@ function Membres({ lecture }: { lecture?: boolean }) {
   const us = useLire('GET /utilisateurs', {}, { enabled: !lecture })
   const [n, poser] = useState({ login: '', role: 'analyste' })
   const [retrait, retirer] = useState<string | null>(null)
+  const estIA = (login: string) => (us.data ?? []).some((u) => u.login === login && u.automate), robot = estIA(n.login)
   const attribuer = useEcrire(case_, (v: { login: string; role: string }) => appeler('PUT /cases/{case}/members', { chemin: { case: case_ }, corps: { login: v.login, role: v.role as 'analyste' } }), (_, v) => { annoncer(`${v.login} : ${libelle(v.role).toLowerCase()}.`); poser({ login: '', role: 'analyste' }) })
   const oter = useEcrire(case_, (login: string) => appeler('DELETE /cases/{case}/members/{login}', { chemin: { case: case_, login } }), () => { retirer(null); annoncer('Accès retiré.') })
   return (
@@ -100,10 +103,10 @@ function Membres({ lecture }: { lecture?: boolean }) {
       <Lecture q={q}>{(ms) => (
         <>
           <table><thead><tr><th scope="col">Nom</th><th scope="col">Identifiant</th><th scope="col">Rôle dans ce dossier</th>{!lecture && <th scope="col"><span className="hors-ecran">Retirer</span></th>}</tr></thead><tbody>{ms.map((m) => (
-            <tr key={m.id}><td>{m.nom}</td><td><code>{m.login}</code></td><td>{lecture ? libelle(m.role) : <select aria-label={`Rôle de ${m.nom}`} value={m.role} onChange={(e) => attribuer.mutate({ login: m.login, role: e.target.value })}>{ROLES.map(([r]) => <option key={r} value={r}>{libelle(r)}</option>)}</select>}</td>{!lecture && <td><button type="button" onClick={() => { oter.reset(); retirer(m.login) }}>Retirer l'accès</button></td>}</tr>))}</tbody></table>
+            <tr key={m.id}><td>{m.nom}{m.automate && <span className="secondaire">Utilisé par une IA</span>}</td><td><code>{m.login}</code></td><td>{lecture ? libelle(m.role) : <select aria-label={`Rôle de ${m.nom}`} value={m.role} onChange={(e) => attribuer.mutate({ login: m.login, role: e.target.value })}>{ROLES.filter(([r]) => r === m.role || !m.automate || !DE_PERSONNE.includes(r)).map(([r]) => <option key={r} value={r}>{libelle(r)}</option>)}</select>}</td>{!lecture && <td><button type="button" onClick={() => { oter.reset(); retirer(m.login) }}>Retirer l'accès</button></td>}</tr>))}</tbody></table>
           {!lecture && <form className="ligne-form" onSubmit={(e) => { e.preventDefault(); attribuer.mutate(n) }}>
-            <Champ titre="Ajouter un compte">{(p) => <select {...p} value={n.login} onChange={(e) => poser({ ...n, login: e.target.value })}><option value="">Choisir…</option>{(us.data ?? []).filter((u) => u.actif && !ms.some((m) => m.login === u.login)).map((u) => <option key={u.id} value={u.login}>{u.nom} ({u.login})</option>)}</select>}</Champ>
-            <Champ titre="Rôle" aide={ROLES.find(([r]) => r === n.role)?.[1]}>{(p) => <select {...p} value={n.role} onChange={(e) => poser({ ...n, role: e.target.value })}>{ROLES.map(([r]) => <option key={r} value={r}>{libelle(r)}</option>)}</select>}</Champ>
+            <Champ titre="Ajouter un compte">{(p) => <select {...p} value={n.login} onChange={(e) => poser({ role: estIA(e.target.value) && DE_PERSONNE.includes(n.role) ? 'analyste' : n.role, login: e.target.value })}><option value="">Choisir…</option>{(us.data ?? []).filter((u) => u.actif && !ms.some((m) => m.login === u.login)).map((u) => <option key={u.id} value={u.login}>{u.nom} ({u.login}){u.automate ? ', utilisé par une IA' : ''}</option>)}</select>}</Champ>
+            <Champ titre="Rôle" aide={ROLES.find(([r]) => r === n.role)?.[1]}>{(p) => <select {...p} value={n.role} onChange={(e) => poser({ ...n, role: e.target.value })}>{ROLES.filter(([r]) => !robot || !DE_PERSONNE.includes(r)).map(([r]) => <option key={r} value={r}>{libelle(r)}</option>)}</select>}</Champ>
             <Bouton type="submit" disabled={!n.login} enCours={attribuer.isPending}>Ajouter</Bouton></form>}
           {attribuer.error && <VueErreur erreur={attribuer.error} />}
         </>)}</Lecture>
@@ -123,20 +126,26 @@ export function Comptes() {
   )
 }
 
+const EFFET_IA = 'Ce qu’il écrit est étiqueté « IA, non relu » jusqu’à ce qu’une personne le relise. Il ne peut ni relire, ni décider, ni administrer, ni exporter.'
 function ListeComptes() {
   const { profil } = useSession()
   const annoncer = useAnnoncer()
   const q = useLire('GET /utilisateurs', {})
-  const [v, poser] = useState({ login: '', nom: '', mot_de_passe: '', admin_technique: false })
-  const creer = useEcrire(null, (x: typeof v) => appeler('POST /utilisateurs', { corps: x }), (u) => { annoncer(`Compte ${u.login} créé. Donnez-lui accès à un dossier depuis ce dossier.`); poser({ login: '', nom: '', mot_de_passe: '', admin_technique: false }) })
+  const vide = { login: '', nom: '', mot_de_passe: '', admin_technique: false, automate: false }
+  const [v, poser] = useState(vide)
+  const [bascule, basculer] = useState<Compte | null>(null)
+  const creer = useEcrire(null, (x: typeof v) => appeler('POST /utilisateurs', { corps: x }), (u) => { annoncer(`Compte ${u.login} créé. Donnez-lui accès à un dossier depuis ce dossier.`); poser(vide) })
   const activer = useEcrire(null, (x: { uid: string; actif: boolean }) => appeler('PATCH /utilisateurs/{uid}', { chemin: { uid: x.uid }, corps: { actif: x.actif } }))
+  const regler = useEcrire(null, (x: { uid: string; automate: boolean }) => appeler('PATCH /utilisateurs/{uid}', { chemin: { uid: x.uid }, corps: { automate: x.automate } }), (_, x) => { basculer(null); annoncer(x.automate ? 'Ce compte est déclaré utilisé par une IA.' : 'Ce compte est déclaré utilisé par une personne.') })
   return (
-    <section><h2>Comptes</h2><Lecture q={q}>{(us) => <table><thead><tr><th scope="col">Nom</th><th scope="col">Identifiant</th><th scope="col">État</th><th scope="col">Poste</th>{profil.admin_technique && <th scope="col"><span className="hors-ecran">Action</span></th>}</tr></thead><tbody>{us.map((u) => <tr key={u.id}><td>{u.nom}</td><td><code>{u.login}</code></td><td><Etat etat={u.actif ? 'actif' : 'suspendu'} texte={u.actif ? 'Actif' : 'Désactivé'} ton={u.actif ? 'controle' : 'neutre'} /></td><td>{u.admin_technique ? 'Administrateur technique' : 'Utilisateur'}</td>{profil.admin_technique && <td>{u.id !== profil.id && <button type="button" onClick={() => activer.mutate({ uid: u.id, actif: !u.actif })}>{u.actif ? 'Désactiver' : 'Réactiver'}</button>}</td>}</tr>)}</tbody></table>}</Lecture>
+    <section><h2>Comptes</h2><Lecture q={q}>{(us) => <table><thead><tr><th scope="col">Nom</th><th scope="col">Identifiant</th><th scope="col">État</th><th scope="col">Poste</th><th scope="col">Utilisé par</th>{profil.admin_technique && <th scope="col"><span className="hors-ecran">Action</span></th>}</tr></thead><tbody>{us.map((u) => <tr key={u.id}><td>{u.nom}</td><td><code>{u.login}</code></td><td><Etat etat={u.actif ? 'actif' : 'suspendu'} texte={u.actif ? 'Actif' : 'Désactivé'} ton={u.actif ? 'controle' : 'neutre'} /></td><td>{u.admin_technique ? 'Administrateur technique' : 'Utilisateur'}</td><td>{u.automate ? 'Une IA' : 'Une personne'}</td>{profil.admin_technique && <td>{u.id !== profil.id && <button type="button" onClick={() => activer.mutate({ uid: u.id, actif: !u.actif })}>{u.actif ? 'Désactiver' : 'Réactiver'}</button>}{!u.admin_technique && <button type="button" onClick={() => { regler.reset(); basculer(u) }}>{u.automate ? 'Rendre à une personne' : 'Utilisé par une IA'}</button>}</td>}</tr>)}</tbody></table>}</Lecture>
       {activer.error && <VueErreur erreur={activer.error} />}
+      {bascule && <Confirmation titre={bascule.automate ? `${bascule.nom} : rendre ce compte à une personne` : `${bascule.nom} : ce compte est utilisé par une IA`} action="Confirmer" fermer={() => basculer(null)} confirmer={() => regler.mutate({ uid: bascule.id, automate: !bascule.automate })} enCours={regler.isPending} erreur={regler.error}><p>{bascule.automate ? 'Ce qu’il écrira sera attribué à une personne. Ce qui est déjà écrit reste étiqueté « IA ». Changez aussi son mot de passe.' : EFFET_IA}</p></Confirmation>}
       {profil.admin_technique && <form onSubmit={(e) => { e.preventDefault(); creer.mutate(v) }}><h3>Nouveau compte</h3><div className="grille-champs">
         <Champ titre="Nom affiché">{(p) => <input {...p} value={v.nom} autoComplete="off" onChange={(e) => poser({ ...v, nom: e.target.value })} />}</Champ><Champ titre="Identifiant" requis>{(p) => <input {...p} value={v.login} autoComplete="off" onChange={(e) => poser({ ...v, login: e.target.value })} />}</Champ>
         <Champ titre="Mot de passe provisoire" requis aide="Douze caractères au moins.">{(p) => <input {...p} type="password" autoComplete="new-password" value={v.mot_de_passe} onChange={(e) => poser({ ...v, mot_de_passe: e.target.value })} />}</Champ></div>
-        <label className="coche"><input type="checkbox" checked={v.admin_technique} onChange={(e) => poser({ ...v, admin_technique: e.target.checked })} />Administrateur technique du poste</label>
+        <label className="coche"><input type="checkbox" checked={v.admin_technique} disabled={v.automate} onChange={(e) => poser({ ...v, admin_technique: e.target.checked })} />Administrateur technique du poste</label>
+        <label className="coche"><input type="checkbox" checked={v.automate} onChange={(e) => poser({ ...v, automate: e.target.checked, admin_technique: e.target.checked ? false : v.admin_technique })} /><span>Ce compte est utilisé par une IA<span className="aide">{EFFET_IA}</span></span></label>
         {creer.error && <VueErreur erreur={creer.error} />}<Bouton type="submit" disabled={!v.login.trim() || v.mot_de_passe.length < 12} enCours={creer.isPending}>Créer le compte</Bouton></form>}
     </section>
   )
