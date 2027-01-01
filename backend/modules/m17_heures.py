@@ -29,7 +29,7 @@ def _heure(v):
 
 Heure = Annotated[int | str, BeforeValidator(_heure), WithJsonSchema({"type": "string", "examples": ["21 h 04 min 30 s", "0 h 10 (+1 j)"]})]
 Duree = Annotated[int | str, BeforeValidator(lambda v: None if v is None or v == "" else rendre(temps.lire_duree(v))),
-                  WithJsonSchema({"type": "string", "examples": ["2 min 45 s", "1 h 30", "165"]})]
+                  WithJsonSchema({"type": "string", "examples": ["1 min 20 s", "1 h 30", "90"]})]
 CITATION = {"widget": "citation"}
 
 

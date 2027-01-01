@@ -47,11 +47,20 @@ def bilan() -> tuple[dict, list[str]]:
                 for v in vs:
                     par[m][v].append((nid, r))
     problemes, lignes = [], []
+    relus: set[str] = set()
+    for g in (RACINE / "var" / "preuves" / "redemarrage").glob("*.json"):
+        x = json.loads(g.read_text())
+        if x["code"] == code:
+            relus |= set(x["modules"])
+        else:
+            g.unlink()  # preuve d'un code antérieur
     for mod in cadre.catalogue().values():
         mid = mod["id"]
         rec_ok = any(r["issue"] == "passed" and r["code"] == code for _, r in par["recette"][mid])
         if not rec_ok:
             problemes.append(f"{mid} : recette absente, en échec ou périmée")
+        if mid not in relus:
+            problemes.append(f"{mid} : fiche non relue après redémarrage")
         for o in mod["operations"]:
             oid, d = o["id"], cadre.OPERATIONS.get(o["id"])
             route = f"/api/v1/cases/{{case}}/modules/{mid}/operations/{oid[4:]}"
@@ -70,7 +79,7 @@ def bilan() -> tuple[dict, list[str]]:
                     manques.append(f"test {nom} en échec ou ignoré")
                 elif any(r["code"] != code for _, r in ts):
                     manques.append(f"preuve {nom} périmée")
-            statut = "a_faire" if d is None else "verifie" if not manques and rec_ok else "implemente"
+            statut = "a_faire" if d is None else "verifie" if not manques and rec_ok and mid in relus else "implemente"
             problemes += [f"{oid} : {m}" for m in manques]
             dates = [r["le"] for _, r in pos + lim]
             lignes.append({
@@ -82,7 +91,12 @@ def bilan() -> tuple[dict, list[str]]:
                 "preuve": {"le": min(dates), "code": code if all(r["code"] == code for _, r in pos + lim) else "perimee"} if dates else None,
                 "limites": manques})
     transv = {}
-    for i in range(1, 21):
+    # Q20 porte sur l'ensemble : il se déduit des 260 lignes et des 52 relectures, pas d'un test isolé.
+    complet = all(x["statut"] == "verifie" for x in lignes)
+    transv["Q20"] = {"statut": "verifie" if complet else "a_faire", "tests": ["scripts/conformite.py"]}
+    if not complet:
+        problemes.append("Q20 : toutes les opérations ne sont pas vérifiées")
+    for i in range(1, 20):
         q = f"Q{i:02d}"
         ts = par["transversal"][q]
         ok = bool(ts) and all(r["issue"] == "passed" and r["code"] == code for _, r in ts)

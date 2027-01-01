@@ -34,6 +34,7 @@ def base_de_test():
     DONNEES.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=RACINE, check=True, capture_output=True)
     yield
+    _relire_apres_redemarrage()
     from backend.storage.base import moteur
     moteur(os.environ["CC_DATABASE_URL"]).dispose()
     for essai in range(20):  # la maintenance automatique de PostgreSQL peut occuper la base un instant
@@ -45,6 +46,19 @@ def base_de_test():
                 raise
             time.sleep(0.5)
     shutil.rmtree(DONNEES, ignore_errors=True)
+
+
+def _relire_apres_redemarrage() -> None:
+    """Un processus neuf relit toutes les fiches produites par cette série : c'est la preuve de persistance par module."""
+    import json
+
+    from scripts.conformite import empreinte_code
+    r = subprocess.run([sys.executable, "-m", "scripts.relire_fiches"], cwd=RACINE, env=os.environ, capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"Relecture après redémarrage impossible : {r.stderr[-800:]}")
+    d = RACINE / "var" / "preuves" / "redemarrage"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{UID}.json").write_text(json.dumps({"code": empreinte_code(), "modules": json.loads(r.stdout)}))
 
 
 class Client:

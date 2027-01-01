@@ -1,0 +1,39 @@
+# NON ESSAYÉ sur le poste de développement, qui n'a pas Docker. L'installation vérifiée est celle de docs/installation.md.
+# Le mot de passe de la base est un fichier que vous créez : printf '%s' "$(openssl rand -hex 24)" > docker/secret-base
+name: coldcase
+x-app: &app
+  build: {context: ., dockerfile: docker/Dockerfile}
+  environment: &env
+    CC_DATABASE_URL: postgresql+psycopg://coldcase@base/coldcase?passfile=/run/secrets/pgpass
+  secrets: [pgpass]
+  volumes: [donnees:/donnees]
+  networks: [interne]
+  depends_on: {migrations: {condition: service_completed_successfully}}
+services:
+  base:
+    image: postgres:18
+    environment: {POSTGRES_USER: coldcase, POSTGRES_DB: coldcase, POSTGRES_PASSWORD_FILE: /run/secrets/base}
+    secrets: [base]
+    volumes: [base:/var/lib/postgresql]
+    networks: [interne]
+    healthcheck: {test: [CMD-SHELL, pg_isready -U coldcase], interval: 5s, retries: 20}
+  migrations:
+    <<: *app
+    command: python -m alembic upgrade head
+    depends_on: {base: {condition: service_healthy}}
+  app:
+    <<: *app
+    command: python -m uvicorn backend.api.app:creer_app --factory --host 0.0.0.0 --port 8730 --no-access-log --no-server-header
+    ports: ["127.0.0.1:8730:8730"]
+    networks: [interne, facade]
+    healthcheck: {test: [CMD, python, -c, "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8730/api/v1/sante')"], interval: 10s}
+  travailleur:
+    <<: *app
+    command: python -m backend.jobs.travailleur
+secrets:
+  base: {file: docker/secret-base}
+  pgpass: {file: docker/secret-pgpass}   # une ligne : base:5432:coldcase:coldcase:<mot de passe>
+volumes: {base: {}, donnees: {}}
+networks:
+  interne: {internal: true}   # aucun accès sortant
+  facade: {}
