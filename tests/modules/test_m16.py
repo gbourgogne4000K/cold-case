@@ -1,6 +1,6 @@
 import pytest
 
-from .outils import assertion, section
+from tests.documents.outils_recits import assertion, section
 
 TOUS = ("entite", "objet", "etat", "instant", "unites", "sens")
 

@@ -1,6 +1,6 @@
 import pytest
 
-from .outils import section
+from tests.documents.outils_recits import section
 
 
 def entr(c, texte, date, personne="W", langue="fr"):

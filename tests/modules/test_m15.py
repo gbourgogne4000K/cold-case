@@ -1,6 +1,6 @@
 import pytest
 
-from .outils import assertion, section
+from tests.documents.outils_recits import assertion, section
 
 J = "2001-03-01T"
 

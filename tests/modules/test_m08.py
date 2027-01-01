@@ -1,6 +1,6 @@
 import pytest
 
-from .outils import assertion, section
+from tests.documents.outils_recits import assertion, section
 
 
 def chaine(c, maillons, info="Un manteau bleu sur la passerelle", fiche=None):

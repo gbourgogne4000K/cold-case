@@ -2,7 +2,7 @@ import pytest
 
 from tests.documents import fabrique as fab
 
-from .outils import section
+from tests.documents.outils_recits import section
 
 P = [{"code": "W", "role": "entendu"}, {"code": "EQ", "role": "enqueteur"}]
 SAC = "L01 — Q : Racontez votre soirée.\nL02 — R : J'ai marché vers le quai.\nL03 — Q : Avez-vous vu un sac rouge ?\nL04 — R : Peut-être."
