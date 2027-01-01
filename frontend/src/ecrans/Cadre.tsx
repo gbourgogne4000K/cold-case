@@ -17,7 +17,7 @@ export const ECRANS: [string, string, string][][] = [
   [['', 'Tableau de bord', 'tableau'], ['/methode', 'Méthode', 'methode']],
   [['/pieces', 'Bibliothèque', 'pieces'], ['/recherche', 'Recherche', 'recherche'], ['/assertions', 'Assertions', 'controle'], ['/recits', 'Auditions et écarts', 'recits']],
   [['/chronologie', 'Chronologie', 'temps'], ['/graphe', 'Graphe', 'graphe'], ['/reconstitution', 'Reconstitution', 'lieux'], ['/medias', 'Médias et écrits', 'medias'], ['/matiere', 'Matière et expertises', 'matiere']],
-  [['/hypotheses', 'Hypothèses', 'hypotheses'], ['/pistes', 'Pistes et prédictions', 'pistes'], ['/agents', 'Centre des agents', 'agents']],
+  [['/hypotheses', 'Hypothèses', 'hypotheses'], ['/verifier', 'Pistes à vérifier', 'pistes'], ['/pistes', 'Tests et prédictions', 'controle'], ['/agents', 'Centre des agents', 'agents']],
   [['/journal', 'Journal et révisions', 'journal'], ['/administration', 'Administration', 'reglages']],
 ]
 

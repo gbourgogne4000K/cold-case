@@ -129,7 +129,18 @@ export type Bloc = BlocCitation | BlocTexte | BlocListe | BlocTableau | BlocFris
 
 // --- Réponse de chaque route lue par l'interface ----------------------------------------------------
 type Libre = Record<string, unknown>
+export interface Piste {
+  code: string; rev: number; etat: string; a_reexaminer: boolean; motif_reexamen: string | null; accessibilite: string; sources: string[]; dependances_perimees: string[]; modifie_le: string; question: string; actes: string[]; periode: string | null
+  decision_anterieure: string | null; hypotheses: string[]; premisses: { ref: string; texte: string | null }[]; documente: string[]; deduit: string[]; inconnu: string[]; origines: { module: string; fiche: string; motif: string }[]; familles: string[]
+  nouveaute: { etat: string; motif: string }; explication_ordinaire: string; decharge: string | null; affaiblirait: string; urgence_conservation: string | null; comblee_par: string[]; pourquoi?: string[]
+  action: { genre: string; libelle: string; document: string | null; depositaire: string | null; point: string | null; cout: string | null; delai: string | null }
+  consequences: { favorable: string; defavorable: string; inexploitable: string; reste_indetermine: string }
+  decision: { decision: string; motif: string; reouverture: string | null; responsable: string | null; le: string } | null
+}
+export interface ListePistes { prioritaires: Piste[]; urgences_de_conservation: { code: string; urgence: string }[]; total: number; pistes: Piste[] }
+
 export interface Reponses {
+  'GET /cases/{case}/pistes': ListePistes; 'GET /cases/{case}/pistes/{code}': Piste; 'POST /cases/{case}/pistes/{code}/decision': Piste; 'PUT /cases/{case}/extensions': { actives: Record<string, boolean>; operations: Operation[] }
   'GET /sante': { base: string; initialise: boolean }
   'POST /initialisation': Profil; 'POST /session': Profil; 'GET /session': Profil; 'GET /utilisateurs': Compte[]
   'GET /installation': Installation; 'POST /demonstration': { id: string; nouveau: boolean }; 'GET /methode': Module[]; 'GET /extensions': Module[]; 'GET /cases/{case}/extensions': { actives: Record<string, boolean>; operations: Operation[] }; 'GET /objets/schemas': Record<string, SchemaJson>

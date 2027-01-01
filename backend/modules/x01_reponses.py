@@ -301,10 +301,9 @@ def _vues(art: Artefact) -> list[dict]:
         s3 = art.sortie(3)
         par = {r["ligne"]: r for r in (s3 or {}).get("lignes", [])}
         pis = {p["ligne"]: p["piste"] for p in (art.sortie(4) or {}).get("pistes", [])}
-        res.append({"type": "tableau", "titre": s3["constat"] if s3 else "Éléments attendus", "colonnes": ["Ligne", "Attendu", "Demande", "État", "Réponse", "Piste"],
-                    "lignes": [[x["id"], ", ".join(v for v in (x["objet"], x["face"], x["fraction"], x["examen"], x["lieu"], x["debut"] and f"{x['debut']} à {x['fin']}") if v), {"ref": x["citation"]["ref"]},
-                                {"etat": par[x["id"]]["etat"], "texte": par[x["id"]]["libelle"]} if x["id"] in par else "à rapprocher", {"ref": par[x["id"]]["citations"][0]} if par.get(x["id"], {}).get("citations") else None,
-                                {"ref": pis[x["id"]]} if x["id"] in pis else None] for x in s1["lignes"]]})
+        res.append({"type": "tableau", "titre": s3["constat"] if s3 else "Éléments attendus", "colonnes": ["Attendu", "Demande", "État", "Réponse ou piste"],
+                    "lignes": [[", ".join(v for v in (x["objet"], x["face"], x["fraction"], x["examen"], x["lieu"], x["debut"] and f"{x['debut']} à {x['fin']}") if v), {"ref": x["citation"]["ref"]},
+                                {"etat": par[x["id"]]["etat"], "texte": par[x["id"]]["libelle"]} if x["id"] in par else "à rapprocher", {"ref": pis[x["id"]]} if x["id"] in pis else {"ref": par[x["id"]]["citations"][0]} if par.get(x["id"], {}).get("citations") else "aucune"] for x in s1["lignes"]]})
         for r in (s3 or {}).get("lignes", []):
             if r["periodes"]:
                 x = next(y for y in s1["lignes"] if y["id"] == r["ligne"])

@@ -41,6 +41,7 @@ export function TableauDeBord() {
   const preuve = usePreuve()
   const aller = useNavigate()
   const q = useLire('GET /cases/{case}/vues/tableau', { chemin: { case: case_ } })
+  const ps = useLire('GET /cases/{case}/pistes', { chemin: { case: case_ } })
   const js = useLire('GET /cases/{case}/revisions', { chemin: { case: case_ }, requete: { limite: 6 } })
   return (
     <div className="page">
@@ -58,6 +59,7 @@ export function TableauDeBord() {
             <Indicateur n={t.reservees} nom="pièces réservées" vers="/pieces?vue=reserves" />
             <Indicateur n={Object.values(t.taches).reduce((a, b) => a + b, 0)} nom="tâches en cours" vers="/agents" ton="info" />
           </ul>
+          {ps.data && ps.data.total > 0 && <section><h2>Pistes à vérifier</h2>{ps.data.prioritaires.length ? <ul className="motifs">{ps.data.prioritaires.map((p) => <li key={p.code}><Ref r={p.code} /><span>{p.question}<span className="secondaire"><Texte t={`${p.action.libelle}. ${p.pourquoi?.join(', ') ?? ''}.`} /></span></span></li>)}</ul> : <p className="absent">Aucune ne peut changer une décision aujourd'hui.</p>}<Link to={lien('/verifier')}>Voir les {ps.data.total} pistes <Icone nom="chevron" taille={11} /></Link></section>}
           <div className="deux-vues inegales">
             <section><h2>Couverture par support</h2><Couverture t={t} />{t.reprise_lecture && <p>Reprendre la lecture : <Link to={lien(`/pieces/${t.reprise_lecture.source}${t.reprise_lecture.repere ? `?rep=${encodeURIComponent(t.reprise_lecture.repere)}` : ''}`)}>{t.reprise_lecture.source}{t.reprise_lecture.repere ? `, ${t.reprise_lecture.repere}` : ''}</Link></p>}</section>
             <section><h2>Méthode</h2>

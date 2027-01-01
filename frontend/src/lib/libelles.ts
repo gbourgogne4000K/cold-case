@@ -80,9 +80,9 @@ export const libelleMin = (code: string | null | undefined) => {
 
 export type Ton = 'controle' | 'ecart' | 'revoir' | 'info' | 'neutre'
 const TONS: [Ton, RegExp][] = [
-  ['revoir', /^(a_(re)?examiner|a_revoir|a_controler|a_remplir|a_reexaminer|a_traiter_vite|partiel(le)?|en_attente|attente.*|fragilisee|reserve(e)?|rasant|non_tranche|non_calibre|variation|quarantaine|lu_sans_controle|nouvelle_tentative|rapprochement|trop_ancien|demande_sans_reponse|non_detection_explicite|silence_.*|incertain(e)?|possible_.*|restreint|indetermine_droit)$/],
+  ['revoir', /^(renvoi|non_retrouvee|ambigue|hors_perimetre|ajout|a_(re)?examiner|a_revoir|a_controler|a_remplir|a_reexaminer|a_traiter_vite|partiel(le)?|en_attente|attente.*|fragilisee|reserve(e)?|rasant|non_tranche|non_calibre|variation|quarantaine|lu_sans_controle|nouvelle_tentative|rapprochement|trop_ancien|demande_sans_reponse|non_detection_explicite|silence_.*|incertain(e)?|possible_.*|restreint|indetermine_droit)$/],
   ['ecart', /^(incompatible|contest.*|contredi.*|rejetee?|bloque|refusee?|interdite?|manquante?|ecart|dementi|invalide|illisible|non_reconnu|retire(e)?|echoue|conflit|masquee|geometriquement_impossible.*|parametres_impossibles|detection_impossible|ecartee.*|inexploitable|annule.*|altere.*|rompu|rupture|perimee|vue_masquee)$/],
-  ['controle', /^(realisee?|approuvee?|compatible|verifie.*|etabli.*|atteste|conforme|coherent|documentee|examine|pret|independante|identique|oui|libre|utilisable|accord|reussie?|termine|repondu|teste|decisif|complet|degage|soutien|soutient|corrige|reference|clos)$/],
+  ['controle', /^(resultat|resultat_negatif|compatible|realisee?|approuvee?|compatible|verifie.*|etabli.*|atteste|conforme|coherent|documentee|examine|pret|independante|identique|oui|libre|utilisable|accord|reussie?|termine|repondu|teste|decisif|complet|degage|soutien|soutient|corrige|reference|clos)$/],
   ['info', /^(ouverte?|gelee?|en_cours|en_examen|possible|geometriquement_possible|revelee|prevue|calculee?|accessible_non_examine|appui_relatif|reste_possible|premiere_mention|rectifie|actif|planifie|encadre|prospective|autorise|public)$/],
 ]
 export function ton(etat: string | null | undefined): Ton {

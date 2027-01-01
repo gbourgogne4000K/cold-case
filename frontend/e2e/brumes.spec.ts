@@ -170,7 +170,7 @@ test('prédiction : gel, puis révélation, deux gestes confirmés', async () =>
   await page.getByRole('link', { name: 'Hypothèses' }).click()
   await expect(page.getByText('Une autre personne est passée en B')).toBeVisible()
   await photo(page, '08-hypotheses')
-  await page.getByRole('link', { name: 'Pistes et prédictions' }).click()
+  await page.getByRole('link', { name: 'Tests et prédictions' }).click()
   await expect(page.getByRole('button', { name: 'Révéler la pièce' })).toBeDisabled()
   await page.getByRole('button', { name: 'Geler la prédiction' }).click()
   const d = page.getByRole('dialog')

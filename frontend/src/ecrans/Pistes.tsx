@@ -21,7 +21,7 @@ export function Pistes() {
   const m39 = useLire('GET /cases/{case}/modules/{module}', { chemin: { case: case_, module: 'M39' } })
   return (
     <div className="page">
-      <PageTitre titre="Pistes et prédictions">Écrire ce que l'on attend avant de regarder. Geler, puis seulement ensuite révéler : ce sont deux décisions séparées.</PageTitre>
+      <PageTitre titre="Tests et prédictions">Écrire ce que l'on attend avant de regarder. Geler, puis seulement ensuite révéler : ce sont deux décisions séparées.</PageTitre>
       <Onglets nom="Pistes" actif={vue} choisir={(v) => changer(v === 'tests' ? {} : { vue: v }, { replace: true })} onglets={[{ cle: 'tests', titre: 'Tests et prédictions', compte: q.data?.total }, { cle: 'priorites', titre: 'Priorités et demandes' }]} />
       {vue === 'priorites' ? <FichesModules cle="pistes" modules={['M45', 'M46', 'M47', 'M48']} vide="M45 retient trois vérifications au plus. M46 à M48 préparent des brouillons : rien ne part d'ici." /> : (
         <Lecture q={q} quoi="Lecture des tests">{(d) => <Lecture q={b}>{(bib) => {

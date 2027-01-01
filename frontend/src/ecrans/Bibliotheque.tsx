@@ -180,7 +180,7 @@ function Reserves({ b }: { b: TBiblio }) {
     <>
       <p className="secondaire">Une pièce réservée ne montre ni son titre, ni son nom de fichier, ni son contenu. Elle se révèle après le gel de la prédiction qui la vise.</p>
       <table><thead><tr><th scope="col">Réserve</th><th scope="col">État</th><th scope="col">Prédiction rattachée</th><th scope="col">Pièce</th></tr></thead>
-        <tbody>{b.reserves.map((r) => <tr key={r.code}><td><code>{r.code}</code></td><td><Etat etat={r.etat} /></td><td>{r.test ? <Ref r={r.test} /> : <span className="absent">aucune pour l'instant</span>}</td><td>{r.source ? <Ref r={r.source} /> : <Link to={lien('/pistes')}>Geler puis révéler dans Pistes et prédictions</Link>}</td></tr>)}</tbody></table>
+        <tbody>{b.reserves.map((r) => <tr key={r.code}><td><code>{r.code}</code></td><td><Etat etat={r.etat} /></td><td>{r.test ? <Ref r={r.test} /> : <span className="absent">aucune pour l'instant</span>}</td><td>{r.source ? <Ref r={r.source} /> : <Link to={lien('/pistes')}>Geler puis révéler dans Tests et prédictions</Link>}</td></tr>)}</tbody></table>
     </>
   )
 }

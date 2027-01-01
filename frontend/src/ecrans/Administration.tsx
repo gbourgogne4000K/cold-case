@@ -20,7 +20,7 @@ export function Administration() {
   return (
     <div className="page">
       <PageTitre titre="Administration" actions={<Link className="bouton" to="/comptes">Comptes et installation</Link>}>Réglages de ce dossier. Administrer le poste ne donne pas accès aux pièces d'un dossier.</PageTitre>
-      {peut('administrer') ? <><Reglages key={dossier.revision} d={dossier} /><Membres /><Conservation /></> : <><Membres lecture /><p className="absent">Seul un responsable du dossier peut en changer les réglages.{profil.admin_technique && ' Votre rôle d’administrateur du poste n’y suffit pas.'}</p></>}
+      {peut('administrer') ? <><Reglages key={dossier.revision} d={dossier} /><Extensions /><Membres /><Conservation /></> : <><Membres lecture /><p className="absent">Seul un responsable du dossier peut en changer les réglages.{profil.admin_technique && ' Votre rôle d’administrateur du poste n’y suffit pas.'}</p></>}
     </div>
   )
 }
@@ -69,6 +69,20 @@ function Conservation() {
           {e.error && <VueErreur erreur={e.error} />}
         </>)
     }}</Lecture></section>
+  )
+}
+
+/** Une extension désactivée garde ses fiches. Elle sert à comparer l'application avec et sans elle. */
+function Extensions() {
+  const { case_ } = useDossier()
+  const annoncer = useAnnoncer()
+  const xs = useLire('GET /extensions', {}, { staleTime: Infinity }), q = useLire('GET /cases/{case}/extensions', { chemin: { case: case_ } })
+  const e = useEcrire(case_, (inactives: string[]) => appeler('PUT /cases/{case}/extensions', { chemin: { case: case_ }, corps: { inactives } }), () => annoncer('Extensions mises à jour.'))
+  return (
+    <section><h2>Extensions transversales</h2><p className="secondaire">Désactiver une extension bloque ses nouvelles opérations dans ce dossier. Ses fiches et ses pistes restent lisibles.</p>
+      <Lecture q={q}>{(d) => <ul className="liste-coches">{(xs.data ?? []).filter((x) => x.operations.length).map((x) => <li key={x.id}><label className="coche"><input type="checkbox" checked={d.actives[x.id]} disabled={e.isPending} onChange={(c) => e.mutate(Object.keys(d.actives).filter((k) => (k === x.id ? !c.target.checked : !d.actives[k])))} /><span><span className="num">{x.id}</span> {x.titre}</span></label></li>)}</ul>}</Lecture>
+      {e.error && <VueErreur erreur={e.error} />}
+    </section>
   )
 }
 

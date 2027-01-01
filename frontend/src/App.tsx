@@ -21,6 +21,7 @@ const Assertions = ecran(() => import('./ecrans/Assertions'), 'Assertions')
 const Recits = ecran(() => import('./ecrans/Recits'), 'Recits')
 const Chronologie = ecran(() => import('./ecrans/Chronologie'), 'Chronologie')
 const GrapheDossier = ecran(() => import('./ecrans/GrapheDossier'), 'GrapheDossier')
+const AVerifier = ecran(() => import('./ecrans/AVerifier'), 'AVerifier')
 const Reconstitution = ecran(() => import('./ecrans/Themes'), 'Reconstitution')
 const Medias = ecran(() => import('./ecrans/Themes'), 'Medias')
 const Matiere = ecran(() => import('./ecrans/Themes'), 'Matiere')
@@ -78,6 +79,7 @@ export function App() {
             <Route path="medias" element={<Medias />} />
             <Route path="matiere" element={<Matiere />} />
             <Route path="hypotheses" element={<Hypotheses />} />
+            <Route path="verifier" element={<AVerifier />} />
             <Route path="pistes" element={<Pistes />} />
             <Route path="agents" element={<Agents />} />
             <Route path="journal" element={<Journal />} />
