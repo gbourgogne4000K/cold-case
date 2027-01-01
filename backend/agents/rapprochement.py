@@ -3,39 +3,42 @@ from __future__ import annotations
 
 from sqlalchemy import select
 
-from backend.analysis.textes import normaliser
+from backend.analysis import relectures
 from backend.domain.contexte import Ctx
 from backend.storage.models import Proposition, Tache, TacheDependance
 
 
 def releves(ps: list[Proposition]) -> list[dict]:
     """Phrases retenues par une lecture, avec leur repère et la proposition qui les porte."""
-    res, citation = [], {}
+    res, citation, seuls = [], {}, {}
     for p in ps:
         e = p.entree or {}
         if p.operation == "M09.1":
             citation[p.rang] = e.get("citation", "")
+            seuls[p.rang] = {"ref": e.get("citation", "").split("[")[0], "texte": e.get("texte") or p.contenu["statement"], "proposition": p.code}
         elif p.operation == "M09.2":
             ref = citation.get(p.contenu.get("suite_de")) or next(iter(p.contenu["source_spans"]), "")
-            res += [{"ref": ref.split("[")[0], "texte": x.get("fragment") or x["enonce"], "proposition": p.code} for x in e.get("propositions", [])]
+            seuls.pop(p.contenu.get("suite_de"), None)   # ses propositions disent mieux ce que le lecteur a retenu
+            res += [{"ref": (x.get("citation") or ref).split("[")[0], "texte": x.get("fragment") or x["enonce"], "proposition": p.code} for x in e.get("propositions", [])]
         elif p.operation == "M43.2":
-            res += [{"ref": x["citation"].split("[")[0], "texte": x["texte"] or x["lecture"], "proposition": p.code} for x in e.get("releves", [])]
-    return res
-
-
-def _cle(x: dict) -> tuple[str, str]:
-    return x["ref"], " ".join(normaliser(x["texte"]).split())
+            res += [{"ref": x["citation"].split("[")[0], "texte": x["lecture"], "proposition": p.code, **{k: x.get(k) for k in ("valeur", "heure", "negation", "borne_min", "borne_max")}} for x in e.get("releves", [])]
+    return [x for x in [*res, *seuls.values()] if x["ref"]]
 
 
 def comparer(premiere: list[dict], seconde: list[dict]) -> dict:
-    a, b = ({_cle(x): x for x in xs} for xs in (premiere, seconde))
-
-    def montrer(xs):
-        return [{"ref": x["ref"], "proposition": x["proposition"]} for x in xs]
-    lus = [{r for r, _ in x} for x in (a, b)]
-    return {"communs": [{"ref": a[k]["ref"], "premiere": a[k]["proposition"], "seconde": b[k]["proposition"]} for k in a if k in b],
-            "premiere_seule": montrer(v for k, v in a.items() if k not in b), "seconde_seule": montrer(v for k, v in b.items() if k not in a),
-            "passages_lus_par_une_seule": sorted(lus[0] ^ lus[1])}
+    """Compte par passage. Une reformulation est un accord ; une valeur ou une négation qui change est un écart."""
+    groupes = relectures.regrouper(x["ref"] for x in [*premiere, *seconde])
+    a, b = {}, {}
+    for d, xs in ((a, premiere), (b, seconde)):
+        for x in xs:
+            d.setdefault(groupes[x["ref"]], []).append({**x, "lecture": x["texte"]})
+    res: dict[str, list] = {"communs": [], "ecarts": [], "premiere_seule": [], "seconde_seule": []}
+    for ref in sorted({*a, *b}):
+        x, y = a.get(ref, []), b.get(ref, [])
+        genre, precision = relectures.comparer(x, y)
+        ligne = {"ref": ref, "premiere": [r["proposition"] for r in x], "seconde": [r["proposition"] for r in y], "genre": genre, "precision": precision}
+        res["communs" if genre in relectures.ACCORDS else "premiere_seule" if not y else "seconde_seule" if not x else "ecarts"].append(ligne)
+    return {**res, "compte": {k: len(v) for k, v in res.items()}, "passages_lus_par_une_seule": [x["ref"] for k in ("premiere_seule", "seconde_seule") for x in res[k]]}
 
 
 def rapprocher(ctx: Ctx, t: Tache) -> tuple[str, dict, str]:

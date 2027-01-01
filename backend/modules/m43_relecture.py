@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 
 from backend.agents import concordance, contexte
 from backend.agents.roles import registre
-from backend.analysis.textes import normaliser
+from backend.analysis import relectures
 from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 from backend.modules.m04_lectures import identifier
@@ -69,6 +69,9 @@ class Releve(Entree):
     borne_min: str | None = Field(None, title="Borne basse", description="Telle que lue, heure, durée ou quantité")
     borne_max: str | None = Field(None, title="Borne haute")
     incertitude: str | None = Field(None, title="Incertitude ou ambiguïté")
+    valeur: str | None = Field(None, title="Valeur lue", description="Nombre ou mesure, avec son unité, tels qu'écrits")
+    heure: str | None = Field(None, title="Heure lue", description="Telle qu'écrite")
+    negation: bool | None = Field(None, title="Le passage nie-t-il ?", description="Vrai si le passage dit qu'une chose n'est pas, n'a pas eu lieu ou n'a pas été vue")
 
 
 class Deposer(Entree):
@@ -210,10 +213,6 @@ class Comparer(Entree):
     qualifications: list[Qualifiee] = Field(default=[], title="Divergences qualifiées", description="Laissez vide pour voir d'abord la liste")
 
 
-def _forme(r: dict) -> tuple:
-    return tuple(" ".join(normaliser(r[k] or "").split()) for k in ("lecture", "borne_min", "borne_max"))
-
-
 @operation("M43.4", Comparer)
 def comparer(op: Op, e: Comparer) -> Sortie:
     s1, s2 = op.section(1), op.section(2)
@@ -223,24 +222,33 @@ def comparer(op: Op, e: Comparer) -> Sortie:
     for d, c in ((a, "premiere"), (b, "seconde")):
         for r in s2["lectures"][c]["releves"]:
             d.setdefault(r["citation"].split("[")[0], []).append(r)
-    quali = {op.citer(q.ref)["ref"].split("[")[0]: q for q in e.qualifications}
-    accords, ecarts = [], []
+    groupes = relectures.regrouper([*a, *b])   # « l5-l9 » d'un côté et « l6 » de l'autre se comparent ensemble
+    a, b = ({} if not d else _reunir(d, groupes) for d in (a, b))
+    quali = {groupes.get(r, r): q for q in e.qualifications for r in [op.citer(q.ref)["ref"].split("[")[0]]}
+    accords, accords_detail, ecarts = [], [], []
     for ref in sorted({*a, *b}):
         x, y = a.get(ref, []), b.get(ref, [])
-        if sorted(map(_forme, x)) == sorted(map(_forme, y)):
+        genre, precision = relectures.comparer(x, y)
+        if genre in relectures.ACCORDS:
             accords.append(ref)
+            accords_detail.append({"ref": ref, "genre": genre, "precision": precision, "premiere": [r["lecture"] for r in x], "seconde": [r["lecture"] for r in y]})
             continue
-        genre = "absent_de_la_seconde" if not y else "absent_de_la_premiere" if not x else \
-            "bornes" if sorted(_forme(r)[0] for r in x) == sorted(_forme(r)[0] for r in y) else "lecture"
         q = quali.pop(ref, None)
-        ecarts.append({"ref": ref, "genre": genre, "premiere": [_montrer(r) for r in x], "seconde": [_montrer(r) for r in y], "nature": q.nature if q else None, "motif": q.motif if q else None})
+        ecarts.append({"ref": ref, "genre": genre, "precision": precision, "premiere": [_montrer(r) for r in x], "seconde": [_montrer(r) for r in y], "nature": q.nature if q else None, "motif": q.motif if q else None})
         op.dependre(ref)
     if quali:
         raise Invalide(f"Aucune divergence en {next(iter(quali))}.")
     sans = [x["ref"] for x in ecarts if not x["nature"]]
     lus = len({*a, *b})
-    return Sortie({"accords": accords, "divergences": ecarts, "compte": {"passages_du_lot": len(s1["passages"]), "passages_releves": lus, "accords": len(accords), "divergences": len(ecarts)}},
+    return Sortie({"accords": accords, "accords_detail": accords_detail, "divergences": ecarts, "compte": {"passages_du_lot": len(s1["passages"]), "passages_releves": lus, "accords": len(accords), "divergences": len(ecarts)}},
                   "partielle" if sans else "realisee", f"Divergences à qualifier : {', '.join(sans[:20])}." if sans else "")
+
+
+def _reunir(d: dict[str, list], groupes: dict[str, str]) -> dict[str, list]:
+    res: dict[str, list] = {}
+    for ref, rs in d.items():
+        res.setdefault(groupes.get(ref, ref), []).extend(rs)
+    return res
 
 
 def _montrer(r: dict) -> dict:
