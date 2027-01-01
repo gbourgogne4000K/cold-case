@@ -152,6 +152,9 @@ def test_tout_changement_apres_l_accord_arrete_l_envoi(dossier, claude, geste): 
     vider()
     t = detail(dossier, r["code"])
     assert claude.appels() == [] and t["etat"] in ("attente_entree", "trop_ancien") and t["motif"]
+    if geste is _octets_changes:
+        from tests.modules.outils import oublier
+        oublier(dossier.case)   # son fichier est abîmé exprès : le contrôle global des sauvegardes le verrait
 
 
 def test_passage_masque_sur_la_page_arrete_l_image(dossier):
