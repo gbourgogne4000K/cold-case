@@ -127,3 +127,21 @@ def test_rapport_interne_pdf(client):
     hypothese(client, "Le passage a eu lieu à pied")
     t = relire("r.pdf", _fichier(client, "rapport"))
     assert "Le passage a eu lieu à pied" in " ".join(t.split()) and "Accès restreint" in t
+
+
+def test_identites_reelles_absentes_de_tout_export(client):
+    """La concordance entre codes et identités ne quitte jamais la base du dossier."""
+    client.importer("a.txt", "L01 — P1 est au quai.")
+    client.envoyer("PUT", "/correspondances", {"code": "P-1", "valeur": "Identité QZXWK"})
+    assert "QZXWK" in str(client.get("/correspondances"))
+    from backend.reports import sauvegarde
+    f = client.op("M52.1", {"limites": ["aucune"]})["code"]
+    client.op("M52.2", {"unites_et_signes_relus": True, "conclusions_negatives_relues": True}, f)
+    code = client.op("M52.3", {}, f)["sections"]["3"]["sortie"]["archive"]["code"]
+    sorties = [client.http.get(client.url(f"/exports/{code}/fichier")).content] + [_fichier(client, g) for g in ("json", "tables", "registre", "rapport")]
+    for o in sorties:
+        lu = b"".join(zipfile.ZipFile(io.BytesIO(o)).read(n) for n in zipfile.ZipFile(io.BytesIO(o)).namelist()) if o[:2] == b"PK" else o
+        assert b"QZXWK" not in lu
+    for ch in ("/events", "/revisions", "/exports"):
+        assert "QZXWK" not in str(client.get(ch))
+    assert "correspondances_identites" in sauvegarde.EXCLUES

@@ -1,6 +1,6 @@
 {
  "version": "1.0",
- "code": "ce2525421861f894",
+ "code": "5fd1865a9aaa9786",
  "operations": [
   {
    "module_id": "M01",
@@ -25,8 +25,8 @@
     "tests/modules/test_m01.py::test_premisse_et_nom"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -53,8 +53,8 @@
     "tests/modules/test_m01.py::test_boucle_d_actes"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -81,8 +81,8 @@
     "tests/modules/test_m01.py::test_alternatives_et_conclusions"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -109,8 +109,8 @@
     "tests/modules/test_m01.py::test_alternatives_et_conclusions"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -137,100 +137,152 @@
     "tests/modules/test_m01.py::test_alternatives_et_conclusions"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
   {
    "module_id": "M02",
    "operation_id": "M02.1",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M02",
+    "route": "POST /api/v1/cases/{case}/modules/M02/operations/1"
+   },
+   "implementation": [
+    "backend/modules/m02_perimetre.py:47"
+   ],
+   "artefact": {
+    "type": "fiche M02",
+    "section": "1",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m02.py::test_perimetre_complet_et_relu"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m02.py::test_refus_du_perimetre"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M02",
    "operation_id": "M02.2",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M02",
+    "route": "POST /api/v1/cases/{case}/modules/M02/operations/2"
+   },
+   "implementation": [
+    "backend/modules/m02_perimetre.py:86"
+   ],
+   "artefact": {
+    "type": "fiche M02",
+    "section": "2",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m02.py::test_perimetre_complet_et_relu"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m02.py::test_refus_du_perimetre"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M02",
    "operation_id": "M02.3",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M02",
+    "route": "POST /api/v1/cases/{case}/modules/M02/operations/3"
+   },
+   "implementation": [
+    "backend/modules/m02_perimetre.py:122"
+   ],
+   "artefact": {
+    "type": "fiche M02",
+    "section": "3",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m02.py::test_perimetre_complet_et_relu"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m02.py::test_concordance_reservee_au_responsable",
+    "tests/modules/test_m02.py::test_refus_du_perimetre"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M02",
    "operation_id": "M02.4",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M02",
+    "route": "POST /api/v1/cases/{case}/modules/M02/operations/4"
+   },
+   "implementation": [
+    "backend/modules/m02_perimetre.py:164"
+   ],
+   "artefact": {
+    "type": "fiche M02",
+    "section": "4",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m02.py::test_apercu_exact_et_masque",
+    "tests/modules/test_m02.py::test_autorisation_retiree_apres_preparation"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m02.py::test_refus_du_perimetre"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M02",
    "operation_id": "M02.5",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M02",
+    "route": "POST /api/v1/cases/{case}/modules/M02/operations/5"
+   },
+   "implementation": [
+    "backend/modules/m02_perimetre.py:207"
+   ],
+   "artefact": {
+    "type": "fiche M02",
+    "section": "5",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m02.py::test_perimetre_complet_et_relu"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m02.py::test_refus_du_perimetre"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M03",
@@ -255,8 +307,8 @@
     "tests/modules/test_m03.py::test_historique_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -283,8 +335,8 @@
     "tests/modules/test_m03.py::test_historique_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -311,8 +363,8 @@
     "tests/modules/test_m03.py::test_historique_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -339,8 +391,8 @@
     "tests/modules/test_m03.py::test_historique_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -367,100 +419,151 @@
     "tests/modules/test_m03.py::test_historique_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
   {
    "module_id": "M04",
    "operation_id": "M04.1",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M04",
+    "route": "POST /api/v1/cases/{case}/modules/M04/operations/1"
+   },
+   "implementation": [
+    "backend/modules/m04_lectures.py:39"
+   ],
+   "artefact": {
+    "type": "fiche M04",
+    "section": "1",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m04.py::test_plan_de_lecture_relu"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m04.py::test_refus_du_plan"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M04",
    "operation_id": "M04.2",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M04",
+    "route": "POST /api/v1/cases/{case}/modules/M04/operations/2"
+   },
+   "implementation": [
+    "backend/modules/m04_lectures.py:82"
+   ],
+   "artefact": {
+    "type": "fiche M04",
+    "section": "2",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m04.py::test_plan_de_lecture_relu"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m04.py::test_refus_du_plan"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M04",
    "operation_id": "M04.3",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M04",
+    "route": "POST /api/v1/cases/{case}/modules/M04/operations/3"
+   },
+   "implementation": [
+    "backend/modules/m04_lectures.py:120"
+   ],
+   "artefact": {
+    "type": "fiche M04",
+    "section": "3",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m04.py::test_plan_de_lecture_relu"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m04.py::test_refus_du_plan"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M04",
    "operation_id": "M04.4",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M04",
+    "route": "POST /api/v1/cases/{case}/modules/M04/operations/4"
+   },
+   "implementation": [
+    "backend/modules/m04_lectures.py:168"
+   ],
+   "artefact": {
+    "type": "fiche M04",
+    "section": "4",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m04.py::test_plan_de_lecture_relu"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m04.py::test_refus_du_plan"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M04",
    "operation_id": "M04.5",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M04",
+    "route": "POST /api/v1/cases/{case}/modules/M04/operations/5"
+   },
+   "implementation": [
+    "backend/modules/m04_lectures.py:198"
+   ],
+   "artefact": {
+    "type": "fiche M04",
+    "section": "5",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m04.py::test_plan_de_lecture_relu",
+    "tests/modules/test_m04.py::test_reserve_invisible_et_panne_d_un_lecteur"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m04.py::test_refus_du_plan"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M05",
@@ -485,8 +588,8 @@
     "tests/modules/test_m05.py::test_inventaire_refus"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -513,8 +616,8 @@
     "tests/modules/test_m05.py::test_natures_et_parents"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -541,8 +644,8 @@
     "tests/modules/test_m05.py::test_relecture_des_octets"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -569,8 +672,8 @@
     "tests/modules/test_m05.py::test_pagination_et_annexes"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -597,8 +700,8 @@
     "tests/modules/test_m05.py::test_inventaire_refus"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -625,8 +728,8 @@
     "tests/modules/test_m06.py::test_lacune_precise_et_recherche_d_abord_dans_le_dossier"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -653,8 +756,8 @@
     "tests/modules/test_m06.py::test_terme_protege_et_consultation_non_faite"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -681,8 +784,8 @@
     "tests/modules/test_m06.py::test_terme_protege_et_consultation_non_faite"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -709,8 +812,8 @@
     "tests/modules/test_m06.py::test_trois_controles_separes"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -737,8 +840,8 @@
     "tests/modules/test_m06.py::test_recherche_vide_ne_prouve_pas_l_absence"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -765,8 +868,8 @@
     "tests/modules/test_m07.py::test_types_d_unites_jamais_additionnes"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -793,8 +896,8 @@
     "tests/modules/test_m07.py::test_illisible_et_denominateur_partiel"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -821,8 +924,8 @@
     "tests/modules/test_m07.py::test_elements_sensibles_et_verdict_sur_l_image"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -849,8 +952,8 @@
     "tests/modules/test_m07.py::test_phrase_a_cheval_et_union_des_lots"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -877,8 +980,8 @@
     "tests/modules/test_m07.py::test_illisible_et_denominateur_partiel"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -905,8 +1008,8 @@
     "tests/modules/test_m08.py::test_cycle_sans_racine_ne_fonde_aucune_famille"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -933,8 +1036,8 @@
     "tests/modules/test_m08.py::test_cycle_sans_racine_ne_fonde_aucune_famille"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -961,8 +1064,8 @@
     "tests/modules/test_m08.py::test_deux_prises_ou_deux_recadrages"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -990,8 +1093,8 @@
     "tests/modules/test_m08.py::test_independance_inconnue_par_defaut"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1018,15 +1121,15 @@
     "tests/modules/test_m08.py::test_une_audition_dix_reprises_et_retrait_de_l_origine"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
   {
    "module_id": "M09",
    "operation_id": "M09.1",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M09",
     "route": "POST /api/v1/cases/{case}/modules/M09/operations/1"
@@ -1046,18 +1149,15 @@
     "tests/integration/test_l1_premiere_traversee.py::test_citation_alteree_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "preuve limite périmée"
-   ]
+   "limites": []
   },
   {
    "module_id": "M09",
    "operation_id": "M09.2",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M09",
     "route": "POST /api/v1/cases/{case}/modules/M09/operations/2"
@@ -1073,20 +1173,19 @@
    "tests_positifs": [
     "tests/integration/test_l1_premiere_traversee.py::test_assertion_retrouvee_apres_redemarrage"
    ],
-   "tests_limites": [],
+   "tests_limites": [
+    "tests/integration/test_l1_premiere_traversee.py::test_propositions_hors_passage_et_sans_nature"
+   ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "test limite absent"
-   ]
+   "limites": []
   },
   {
    "module_id": "M09",
    "operation_id": "M09.3",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M09",
     "route": "POST /api/v1/cases/{case}/modules/M09/operations/3"
@@ -1106,18 +1205,15 @@
     "tests/integration/test_l1_premiere_traversee.py::test_question_et_je_ne_sais_plus"
    ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "preuve limite périmée"
-   ]
+   "limites": []
   },
   {
    "module_id": "M09",
    "operation_id": "M09.4",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M09",
     "route": "POST /api/v1/cases/{case}/modules/M09/operations/4"
@@ -1137,18 +1233,15 @@
     "tests/integration/test_l1_premiere_traversee.py::test_question_et_je_ne_sais_plus"
    ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "preuve limite périmée"
-   ]
+   "limites": []
   },
   {
    "module_id": "M09",
    "operation_id": "M09.5",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M09",
     "route": "POST /api/v1/cases/{case}/modules/M09/operations/5"
@@ -1164,15 +1257,14 @@
    "tests_positifs": [
     "tests/integration/test_l1_premiere_traversee.py::test_assertion_retrouvee_apres_redemarrage"
    ],
-   "tests_limites": [],
+   "tests_limites": [
+    "tests/integration/test_l1_premiere_traversee.py::test_propositions_hors_passage_et_sans_nature"
+   ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "test limite absent"
-   ]
+   "limites": []
   },
   {
    "module_id": "M10",
@@ -1197,8 +1289,8 @@
     "tests/modules/test_m10.py::test_identites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1225,8 +1317,8 @@
     "tests/modules/test_m10.py::test_identites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1253,8 +1345,8 @@
     "tests/modules/test_m10.py::test_identites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1281,8 +1373,8 @@
     "tests/modules/test_m10.py::test_identites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1309,8 +1401,8 @@
     "tests/modules/test_m10.py::test_identites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1337,8 +1429,8 @@
     "tests/modules/test_m11.py::test_deductions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1365,8 +1457,8 @@
     "tests/modules/test_m11.py::test_deductions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1393,8 +1485,8 @@
     "tests/modules/test_m11.py::test_deductions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1421,8 +1513,8 @@
     "tests/modules/test_m11.py::test_deductions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1449,8 +1541,8 @@
     "tests/modules/test_m11.py::test_deductions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1477,8 +1569,8 @@
     "tests/modules/test_m12.py::test_dernier_contact_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1505,8 +1597,8 @@
     "tests/modules/test_m12.py::test_dernier_contact_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1533,8 +1625,8 @@
     "tests/modules/test_m12.py::test_dernier_contact_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1561,8 +1653,8 @@
     "tests/modules/test_m12.py::test_dernier_contact_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1589,8 +1681,8 @@
     "tests/modules/test_m12.py::test_dernier_contact_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1617,8 +1709,8 @@
     "tests/modules/test_m13.py::test_refus_du_contexte"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1645,8 +1737,8 @@
     "tests/modules/test_m13.py::test_refus_du_contexte"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1673,8 +1765,8 @@
     "tests/modules/test_m13.py::test_refus_du_contexte"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1701,8 +1793,8 @@
     "tests/modules/test_m13.py::test_alignement_repere_la_negation_perdue_et_la_coupure"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1729,8 +1821,8 @@
     "tests/modules/test_m13.py::test_mineur_conditions_documentees_sans_evaluation"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1757,8 +1849,8 @@
     "tests/modules/test_m14.py::test_grille_et_corrections_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1785,8 +1877,8 @@
     "tests/modules/test_m14.py::test_formulations_et_nuances"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1814,8 +1906,8 @@
     "tests/modules/test_m14.py::test_omission_non_demande_et_dementi_sont_distincts"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1842,8 +1934,8 @@
     "tests/modules/test_m14.py::test_grille_et_corrections_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1870,8 +1962,8 @@
     "tests/modules/test_m14.py::test_exposition_entre_deux_entretiens"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1898,8 +1990,8 @@
     "tests/modules/test_m15.py::test_champs_portee_et_obstacle"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1926,8 +2018,8 @@
     "tests/modules/test_m15.py::test_oui_dire_n_est_pas_une_observation"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1955,8 +2047,8 @@
     "tests/modules/test_m15.py::test_desaccord_ordre_indetermine_et_surveillance_continue"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -1983,8 +2075,8 @@
     "tests/modules/test_m15.py::test_element_exterieur_pertinent_et_independant"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2011,8 +2103,8 @@
     "tests/modules/test_m15.py::test_desaccord_ordre_indetermine_et_surveillance_continue"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2039,8 +2131,8 @@
     "tests/modules/test_m16.py::test_criteres_a_confirmer"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2068,8 +2160,8 @@
     "tests/modules/test_m16.py::test_ne_pas_avoir_vu_n_est_pas_nier"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2096,8 +2188,8 @@
     "tests/modules/test_m16.py::test_ne_pas_avoir_vu_n_est_pas_nier"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2124,8 +2216,8 @@
     "tests/modules/test_m16.py::test_explications_et_resolution"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2152,8 +2244,8 @@
     "tests/modules/test_m16.py::test_explications_et_resolution"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2180,8 +2272,8 @@
     "tests/modules/test_m17.py::test_expression_absente_reprise_circulaire_ou_anterieure"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2208,8 +2300,8 @@
     "tests/modules/test_m17.py::test_type_manquant_ou_contraire_au_passage"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2236,8 +2328,8 @@
     "tests/modules/test_m17.py::test_approximation_jamais_mesure"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2264,8 +2356,8 @@
     "tests/modules/test_m17.py::test_comparaison_attend_types_et_qualites"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2292,8 +2384,8 @@
     "tests/modules/test_m17.py::test_branche_hors_piece_ou_sans_document"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2320,8 +2412,8 @@
     "tests/modules/test_m18.py::test_heure_ambigue_inexistante_et_minuit"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2348,8 +2440,8 @@
     "tests/modules/test_m18.py::test_signe_inverse_refuse_et_signe_non_verifie"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2376,8 +2468,8 @@
     "tests/modules/test_m18.py::test_erreurs_non_bornees_et_export_inconnu"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2404,8 +2496,8 @@
     "tests/modules/test_m18.py::test_calibration_contredite_ou_non_independante"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2432,8 +2524,8 @@
     "tests/modules/test_m18.py::test_jamais_de_double_correction"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2460,8 +2552,8 @@
     "tests/modules/test_m19.py::test_action_sans_source_ou_double"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2488,8 +2580,8 @@
     "tests/modules/test_m19.py::test_instant_zero_libre_et_inconnu_ne_se_melangent_pas"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2516,8 +2608,8 @@
     "tests/modules/test_m19.py::test_conflit_et_liste_partielle"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2544,8 +2636,8 @@
     "tests/modules/test_m19.py::test_conflit_et_liste_partielle"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2572,8 +2664,8 @@
     "tests/modules/test_m19.py::test_limite_de_calcul_et_contrainte_inconnue"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2600,8 +2692,8 @@
     "tests/modules/test_m20.py::test_bornes_sans_source_inversees_ou_ambigues"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2628,8 +2720,8 @@
     "tests/modules/test_m20.py::test_ordre_des_operations_bornes_inconnues_et_dependances"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2656,8 +2748,8 @@
     "tests/modules/test_m20.py::test_ordre_des_operations_bornes_inconnues_et_dependances"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2684,8 +2776,8 @@
     "tests/modules/test_m20.py::test_ordre_des_operations_bornes_inconnues_et_dependances"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2712,8 +2804,8 @@
     "tests/modules/test_m20.py::test_ordre_des_operations_bornes_inconnues_et_dependances"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2740,8 +2832,8 @@
     "tests/modules/test_m21.py::test_plan_sans_echelle_ou_incoherent"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2768,8 +2860,8 @@
     "tests/modules/test_m21.py::test_masque_ne_vaut_pas_absent_et_zone_non_couverte"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2796,8 +2888,8 @@
     "tests/modules/test_m21.py::test_etats_contradictoires_au_meme_instant"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2824,8 +2916,8 @@
     "tests/modules/test_m21.py::test_intervention_ne_restaure_pas_l_etat_initial"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2852,8 +2944,8 @@
     "tests/modules/test_m21.py::test_comparaison_de_periodes_inconnues"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2880,8 +2972,8 @@
     "tests/modules/test_m22.py::test_graphe_et_reperes_incoherents"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2908,8 +3000,8 @@
     "tests/modules/test_m22.py::test_graphe_et_reperes_incoherents"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2936,8 +3028,8 @@
     "tests/modules/test_m22.py::test_taches_paralleles_et_operations_en_attente"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2964,8 +3056,8 @@
     "tests/modules/test_m22.py::test_taches_paralleles_et_operations_en_attente"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -2992,8 +3084,8 @@
     "tests/modules/test_m22.py::test_taches_paralleles_et_operations_en_attente"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3020,8 +3112,8 @@
     "tests/modules/test_m23.py::test_cotes_sans_source_ou_impossibles"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3048,8 +3140,8 @@
     "tests/modules/test_m23.py::test_part_visible_avec_denominateur_et_surface_plate"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3076,8 +3168,8 @@
     "tests/modules/test_m23.py::test_lux_sans_mesure_cote_inconnue_et_identification_sans_piece"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3104,8 +3196,8 @@
     "tests/modules/test_m23.py::test_lux_sans_mesure_cote_inconnue_et_identification_sans_piece"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3132,8 +3224,8 @@
     "tests/modules/test_m23.py::test_lux_sans_mesure_cote_inconnue_et_identification_sans_piece"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3160,8 +3252,8 @@
     "tests/modules/test_m24.py::test_mots_absents_du_passage_et_durees_inconnues"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3188,8 +3280,8 @@
     "tests/modules/test_m24.py::test_releves_dates_et_etat_actuel_distinct"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3216,8 +3308,8 @@
     "tests/modules/test_m24.py::test_etapes_dans_l_ordre_et_autre_origine"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3244,8 +3336,8 @@
     "tests/modules/test_m24.py::test_situation_contredite_niveau_ecrit_et_mesures"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3272,8 +3364,8 @@
     "tests/modules/test_m24.py::test_reponse_sans_question_ou_sans_piece"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3300,8 +3392,8 @@
     "tests/modules/test_m25_m26.py::test_photographies_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3328,8 +3420,8 @@
     "tests/modules/test_m25_m26.py::test_photographies_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3356,8 +3448,8 @@
     "tests/modules/test_m25_m26.py::test_photographies_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3384,8 +3476,8 @@
     "tests/modules/test_m25_m26.py::test_photographies_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3412,8 +3504,8 @@
     "tests/modules/test_m25_m26.py::test_photographies_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3440,8 +3532,8 @@
     "tests/modules/test_m25_m26.py::test_enregistrements_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3468,8 +3560,8 @@
     "tests/modules/test_m25_m26.py::test_enregistrements_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3496,8 +3588,8 @@
     "tests/modules/test_m25_m26.py::test_enregistrements_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3524,8 +3616,8 @@
     "tests/modules/test_m25_m26.py::test_enregistrements_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3552,8 +3644,8 @@
     "tests/modules/test_m25_m26.py::test_enregistrements_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3580,8 +3672,8 @@
     "tests/modules/test_m27_m28.py::test_traces_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3608,8 +3700,8 @@
     "tests/modules/test_m27_m28.py::test_traces_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3636,8 +3728,8 @@
     "tests/modules/test_m27_m28.py::test_traces_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3664,8 +3756,8 @@
     "tests/modules/test_m27_m28.py::test_traces_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3692,8 +3784,8 @@
     "tests/modules/test_m27_m28.py::test_traces_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3720,8 +3812,8 @@
     "tests/modules/test_m27_m28.py::test_absence_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3748,8 +3840,8 @@
     "tests/modules/test_m27_m28.py::test_absence_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3776,8 +3868,8 @@
     "tests/modules/test_m27_m28.py::test_absence_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3804,8 +3896,8 @@
     "tests/modules/test_m27_m28.py::test_absence_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3832,8 +3924,8 @@
     "tests/modules/test_m27_m28.py::test_absence_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3860,8 +3952,8 @@
     "tests/modules/test_m29_m30.py::test_message_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3888,8 +3980,8 @@
     "tests/modules/test_m29_m30.py::test_message_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3916,8 +4008,8 @@
     "tests/modules/test_m29_m30.py::test_message_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3944,8 +4036,8 @@
     "tests/modules/test_m29_m30.py::test_message_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -3972,8 +4064,8 @@
     "tests/modules/test_m29_m30.py::test_message_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4000,8 +4092,8 @@
     "tests/modules/test_m29_m30.py::test_histoire_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4028,8 +4120,8 @@
     "tests/modules/test_m29_m30.py::test_histoire_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4056,8 +4148,8 @@
     "tests/modules/test_m29_m30.py::test_histoire_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4084,8 +4176,8 @@
     "tests/modules/test_m29_m30.py::test_histoire_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4112,8 +4204,8 @@
     "tests/modules/test_m29_m30.py::test_histoire_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4140,8 +4232,8 @@
     "tests/modules/test_m31_m32.py::test_corpus_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4168,8 +4260,8 @@
     "tests/modules/test_m31_m32.py::test_corpus_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4196,8 +4288,8 @@
     "tests/modules/test_m31_m32.py::test_corpus_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4224,8 +4316,8 @@
     "tests/modules/test_m31_m32.py::test_corpus_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4252,8 +4344,8 @@
     "tests/modules/test_m31_m32.py::test_corpus_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4280,8 +4372,8 @@
     "tests/modules/test_m31_m32.py::test_emprunt_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4308,8 +4400,8 @@
     "tests/modules/test_m31_m32.py::test_emprunt_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4336,8 +4428,8 @@
     "tests/modules/test_m31_m32.py::test_emprunt_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4364,8 +4456,8 @@
     "tests/modules/test_m31_m32.py::test_emprunt_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4392,8 +4484,8 @@
     "tests/modules/test_m31_m32.py::test_emprunt_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4420,8 +4512,8 @@
     "tests/modules/test_m33_m34.py::test_scelles_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4448,8 +4540,8 @@
     "tests/modules/test_m33_m34.py::test_scelles_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4476,8 +4568,8 @@
     "tests/modules/test_m33_m34.py::test_scelles_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4504,8 +4596,8 @@
     "tests/modules/test_m33_m34.py::test_scelles_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4532,8 +4624,8 @@
     "tests/modules/test_m33_m34.py::test_scelles_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4560,8 +4652,8 @@
     "tests/modules/test_m33_m34.py::test_biologie_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4588,8 +4680,8 @@
     "tests/modules/test_m33_m34.py::test_biologie_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4616,8 +4708,8 @@
     "tests/modules/test_m33_m34.py::test_biologie_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4644,8 +4736,8 @@
     "tests/modules/test_m33_m34.py::test_biologie_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4672,8 +4764,8 @@
     "tests/modules/test_m33_m34.py::test_biologie_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4700,8 +4792,8 @@
     "tests/modules/test_m35_m36.py::test_matieres_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4728,8 +4820,8 @@
     "tests/modules/test_m35_m36.py::test_matieres_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4756,8 +4848,8 @@
     "tests/modules/test_m35_m36.py::test_matieres_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4784,8 +4876,8 @@
     "tests/modules/test_m35_m36.py::test_matieres_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4812,8 +4904,8 @@
     "tests/modules/test_m35_m36.py::test_matieres_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4840,8 +4932,8 @@
     "tests/modules/test_m35_m36.py::test_medico_legal_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4868,8 +4960,8 @@
     "tests/modules/test_m35_m36.py::test_medico_legal_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4896,8 +4988,8 @@
     "tests/modules/test_m35_m36.py::test_medico_legal_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4924,8 +5016,8 @@
     "tests/modules/test_m35_m36.py::test_medico_legal_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4952,8 +5044,8 @@
     "tests/modules/test_m35_m36.py::test_medico_legal_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -4980,8 +5072,8 @@
     "tests/modules/test_m37_m39.py::test_branches_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5008,8 +5100,8 @@
     "tests/modules/test_m37_m39.py::test_branches_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5036,8 +5128,8 @@
     "tests/modules/test_m37_m39.py::test_branches_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5064,8 +5156,8 @@
     "tests/modules/test_m37_m39.py::test_branches_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5092,8 +5184,8 @@
     "tests/modules/test_m37_m39.py::test_branches_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5120,8 +5212,8 @@
     "tests/modules/test_m38_m42.py::test_scenarios_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5148,8 +5240,8 @@
     "tests/modules/test_m38_m42.py::test_scenarios_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5176,8 +5268,8 @@
     "tests/modules/test_m38_m42.py::test_scenarios_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5204,8 +5296,8 @@
     "tests/modules/test_m38_m42.py::test_scenarios_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5232,8 +5324,8 @@
     "tests/modules/test_m38_m42.py::test_scenarios_refuses"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5260,8 +5352,8 @@
     "tests/modules/test_m37_m39.py::test_predictions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5288,8 +5380,8 @@
     "tests/modules/test_m37_m39.py::test_predictions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5316,8 +5408,8 @@
     "tests/modules/test_m37_m39.py::test_predictions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5344,8 +5436,8 @@
     "tests/modules/test_m37_m39.py::test_predictions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5372,8 +5464,8 @@
     "tests/modules/test_m37_m39.py::test_prevision_rivale"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5400,8 +5492,8 @@
     "tests/modules/test_m40.py::test_matrice_refuse_les_raccourcis"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5428,8 +5520,8 @@
     "tests/modules/test_m40.py::test_matrice_refuse_les_raccourcis"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5456,8 +5548,8 @@
     "tests/modules/test_m40.py::test_matrice_refuse_les_raccourcis"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5484,8 +5576,8 @@
     "tests/modules/test_m40.py::test_matrice_refuse_les_raccourcis"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5512,8 +5604,8 @@
     "tests/modules/test_m40.py::test_matrice_refuse_les_raccourcis"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5540,8 +5632,8 @@
     "tests/modules/test_m41_m47.py::test_rivale_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5568,8 +5660,8 @@
     "tests/modules/test_m41_m47.py::test_rivale_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5596,8 +5688,8 @@
     "tests/modules/test_m41_m47.py::test_rivale_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5624,8 +5716,8 @@
     "tests/modules/test_m41_m47.py::test_rivale_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5652,8 +5744,8 @@
     "tests/modules/test_m41_m47.py::test_rivale_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5680,8 +5772,8 @@
     "tests/modules/test_m38_m42.py::test_fragilite_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5708,8 +5800,8 @@
     "tests/modules/test_m38_m42.py::test_fragilite_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5736,8 +5828,8 @@
     "tests/modules/test_m38_m42.py::test_fragilite_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5764,8 +5856,8 @@
     "tests/modules/test_m38_m42.py::test_fragilite_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -5792,190 +5884,293 @@
     "tests/modules/test_m38_m42.py::test_fragilite_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
   {
    "module_id": "M43",
    "operation_id": "M43.1",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M43",
+    "route": "POST /api/v1/cases/{case}/modules/M43/operations/1"
+   },
+   "implementation": [
+    "backend/modules/m43_relecture.py:41"
+   ],
+   "artefact": {
+    "type": "fiche M43",
+    "section": "1",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m43.py::test_deux_lectures_scellees_puis_arbitrees"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m43.py::test_refus_de_la_relecture"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M43",
    "operation_id": "M43.2",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M43",
+    "route": "POST /api/v1/cases/{case}/modules/M43/operations/2"
+   },
+   "implementation": [
+    "backend/modules/m43_relecture.py:87"
+   ],
+   "artefact": {
+    "type": "fiche M43",
+    "section": "2",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m43.py::test_deux_lectures_scellees_puis_arbitrees",
+    "tests/modules/test_m43.py::test_marqueur_du_premier_lecteur_absent_du_second"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m43.py::test_refus_de_la_relecture"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M43",
    "operation_id": "M43.3",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M43",
+    "route": "POST /api/v1/cases/{case}/modules/M43/operations/3"
+   },
+   "implementation": [
+    "backend/modules/m43_relecture.py:153"
+   ],
+   "artefact": {
+    "type": "fiche M43",
+    "section": "3",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m43.py::test_deux_lectures_scellees_puis_arbitrees",
+    "tests/modules/test_m43.py::test_marqueur_du_premier_lecteur_absent_du_second"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m43.py::test_exposition_enregistree_l_emporte",
+    "tests/modules/test_m43.py::test_refus_de_la_relecture"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M43",
    "operation_id": "M43.4",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M43",
+    "route": "POST /api/v1/cases/{case}/modules/M43/operations/4"
+   },
+   "implementation": [
+    "backend/modules/m43_relecture.py:211"
+   ],
+   "artefact": {
+    "type": "fiche M43",
+    "section": "4",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m43.py::test_deux_lectures_scellees_puis_arbitrees"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m43.py::test_refus_de_la_relecture"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M43",
    "operation_id": "M43.5",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M43",
+    "route": "POST /api/v1/cases/{case}/modules/M43/operations/5"
+   },
+   "implementation": [
+    "backend/modules/m43_relecture.py:257"
+   ],
+   "artefact": {
+    "type": "fiche M43",
+    "section": "5",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m43.py::test_deux_lectures_scellees_puis_arbitrees"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m43.py::test_refus_de_la_relecture"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M44",
    "operation_id": "M44.1",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M44",
+    "route": "POST /api/v1/cases/{case}/modules/M44/operations/1"
+   },
+   "implementation": [
+    "backend/modules/m44_biais.py:41"
+   ],
+   "artefact": {
+    "type": "fiche M44",
+    "section": "1",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m44.py::test_audit_de_selection"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m44.py::test_refus_des_rapprochements"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M44",
    "operation_id": "M44.2",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M44",
+    "route": "POST /api/v1/cases/{case}/modules/M44/operations/2"
+   },
+   "implementation": [
+    "backend/modules/m44_biais.py:83"
+   ],
+   "artefact": {
+    "type": "fiche M44",
+    "section": "2",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m44.py::test_expression_de_depeche_dependante"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m44.py::test_refus_des_rapprochements"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M44",
    "operation_id": "M44.3",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M44",
+    "route": "POST /api/v1/cases/{case}/modules/M44/operations/3"
+   },
+   "implementation": [
+    "backend/modules/m44_biais.py:142"
+   ],
+   "artefact": {
+    "type": "fiche M44",
+    "section": "3",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m44.py::test_expression_de_depeche_dependante"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m44.py::test_refus_des_rapprochements"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M44",
    "operation_id": "M44.4",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M44",
+    "route": "POST /api/v1/cases/{case}/modules/M44/operations/4"
+   },
+   "implementation": [
+    "backend/modules/m44_biais.py:209"
+   ],
+   "artefact": {
+    "type": "fiche M44",
+    "section": "4",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m44.py::test_expression_de_depeche_dependante"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m44.py::test_refus_des_rapprochements"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M44",
    "operation_id": "M44.5",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M44",
+    "route": "POST /api/v1/cases/{case}/modules/M44/operations/5"
+   },
+   "implementation": [
+    "backend/modules/m44_biais.py:246"
+   ],
+   "artefact": {
+    "type": "fiche M44",
+    "section": "5",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m44.py::test_expression_de_depeche_dependante"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m44.py::test_refus_des_rapprochements"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M45",
@@ -6000,8 +6195,8 @@
     "tests/modules/test_m45_m46.py::test_priorites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6028,8 +6223,8 @@
     "tests/modules/test_m45_m46.py::test_priorites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6056,8 +6251,8 @@
     "tests/modules/test_m45_m46.py::test_priorites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6084,8 +6279,8 @@
     "tests/modules/test_m45_m46.py::test_priorites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6112,8 +6307,8 @@
     "tests/modules/test_m45_m46.py::test_priorites_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6140,8 +6335,8 @@
     "tests/modules/test_m45_m46.py::test_demande_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6168,8 +6363,8 @@
     "tests/modules/test_m45_m46.py::test_demande_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6196,8 +6391,8 @@
     "tests/modules/test_m45_m46.py::test_demande_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6224,8 +6419,8 @@
     "tests/modules/test_m45_m46.py::test_demande_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6252,8 +6447,8 @@
     "tests/modules/test_m45_m46.py::test_demande_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6280,8 +6475,8 @@
     "tests/modules/test_m41_m47.py::test_reexamen_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6308,8 +6503,8 @@
     "tests/modules/test_m41_m47.py::test_reexamen_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6336,8 +6531,8 @@
     "tests/modules/test_m41_m47.py::test_reexamen_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6364,8 +6559,8 @@
     "tests/modules/test_m41_m47.py::test_reexamen_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6392,8 +6587,8 @@
     "tests/modules/test_m41_m47.py::test_reexamen_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6420,8 +6615,8 @@
     "tests/modules/test_m48_m50.py::test_guide_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6448,8 +6643,8 @@
     "tests/modules/test_m48_m50.py::test_guide_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6476,8 +6671,8 @@
     "tests/modules/test_m48_m50.py::test_guide_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6504,8 +6699,8 @@
     "tests/modules/test_m48_m50.py::test_guide_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6532,15 +6727,15 @@
     "tests/modules/test_m48_m50.py::test_guide_refuse"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
   {
    "module_id": "M49",
    "operation_id": "M49.1",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M49",
     "route": "POST /api/v1/cases/{case}/modules/M49/operations/1"
@@ -6560,18 +6755,15 @@
     "tests/integration/test_brumes_deux_lots.py::test_integration_refusee_ou_incomplete"
    ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "preuve limite périmée"
-   ]
+   "limites": []
   },
   {
    "module_id": "M49",
    "operation_id": "M49.2",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M49",
     "route": "POST /api/v1/cases/{case}/modules/M49/operations/2"
@@ -6591,18 +6783,15 @@
     "tests/integration/test_brumes_deux_lots.py::test_integration_refusee_ou_incomplete"
    ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "preuve limite périmée"
-   ]
+   "limites": []
   },
   {
    "module_id": "M49",
    "operation_id": "M49.3",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M49",
     "route": "POST /api/v1/cases/{case}/modules/M49/operations/3"
@@ -6622,18 +6811,15 @@
     "tests/integration/test_brumes_deux_lots.py::test_integration_refusee_ou_incomplete"
    ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "preuve limite périmée"
-   ]
+   "limites": []
   },
   {
    "module_id": "M49",
    "operation_id": "M49.4",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M49",
     "route": "POST /api/v1/cases/{case}/modules/M49/operations/4"
@@ -6653,18 +6839,15 @@
     "tests/integration/test_brumes_deux_lots.py::test_integration_refusee_ou_incomplete"
    ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "preuve limite périmée"
-   ]
+   "limites": []
   },
   {
    "module_id": "M49",
    "operation_id": "M49.5",
-   "statut": "implemente",
+   "statut": "verifie",
    "entree_utilisateur": {
     "ecran": "/methode/M49",
     "route": "POST /api/v1/cases/{case}/modules/M49/operations/5"
@@ -6684,13 +6867,10 @@
     "tests/integration/test_brumes_deux_lots.py::test_integration_refusee_ou_incomplete"
    ],
    "preuve": {
-    "le": "2027-01-01T15:17:10+01:00",
-    "code": "perimee"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
-   "limites": [
-    "preuve positif périmée",
-    "preuve limite périmée"
-   ]
+   "limites": []
   },
   {
    "module_id": "M50",
@@ -6715,8 +6895,8 @@
     "tests/modules/test_m48_m50.py::test_fermeture_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6743,8 +6923,8 @@
     "tests/modules/test_m48_m50.py::test_fermeture_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6771,8 +6951,8 @@
     "tests/modules/test_m48_m50.py::test_fermeture_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6799,8 +6979,8 @@
     "tests/modules/test_m48_m50.py::test_fermeture_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6827,8 +7007,8 @@
     "tests/modules/test_m48_m50.py::test_fermeture_refusee"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6855,8 +7035,8 @@
     "tests/modules/test_m51.py::test_conclusions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6883,8 +7063,8 @@
     "tests/modules/test_m51.py::test_conclusions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6911,8 +7091,8 @@
     "tests/modules/test_m51.py::test_conclusions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6939,8 +7119,8 @@
     "tests/modules/test_m51.py::test_conclusions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
@@ -6967,140 +7147,235 @@
     "tests/modules/test_m51.py::test_conclusions_refusees"
    ],
    "preuve": {
-    "le": "2027-01-01T15:22:32+01:00",
-    "code": "ce2525421861f894"
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
    },
    "limites": []
   },
   {
    "module_id": "M52",
    "operation_id": "M52.1",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M52",
+    "route": "POST /api/v1/cases/{case}/modules/M52/operations/1"
+   },
+   "implementation": [
+    "backend/modules/m52_transmission.py:23"
+   ],
+   "artefact": {
+    "type": "fiche M52",
+    "section": "1",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m52.py::test_restauration_equivalente_puis_piece_manquante"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m52.py::test_transmission_refusee"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M52",
    "operation_id": "M52.2",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M52",
+    "route": "POST /api/v1/cases/{case}/modules/M52/operations/2"
+   },
+   "implementation": [
+    "backend/modules/m52_transmission.py:45"
+   ],
+   "artefact": {
+    "type": "fiche M52",
+    "section": "2",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m52.py::test_restauration_equivalente_puis_piece_manquante"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m52.py::test_transmission_refusee"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M52",
    "operation_id": "M52.3",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M52",
+    "route": "POST /api/v1/cases/{case}/modules/M52/operations/3"
+   },
+   "implementation": [
+    "backend/modules/m52_transmission.py:64"
+   ],
+   "artefact": {
+    "type": "fiche M52",
+    "section": "3",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m52.py::test_restauration_equivalente_puis_piece_manquante"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m52.py::test_restauration_equivalente_puis_piece_manquante"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M52",
    "operation_id": "M52.4",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M52",
+    "route": "POST /api/v1/cases/{case}/modules/M52/operations/4"
+   },
+   "implementation": [
+    "backend/modules/m52_transmission.py:96"
+   ],
+   "artefact": {
+    "type": "fiche M52",
+    "section": "4",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m52.py::test_restauration_equivalente_puis_piece_manquante"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m52.py::test_transmission_refusee"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   },
   {
    "module_id": "M52",
    "operation_id": "M52.5",
-   "statut": "a_faire",
-   "entree_utilisateur": null,
-   "implementation": [],
-   "artefact": null,
-   "tests_positifs": [],
-   "tests_limites": [],
-   "preuve": null,
-   "limites": [
-    "opération non implémentée",
-    "route absente",
-    "module sans vue",
-    "test positif absent",
-    "test limite absent"
-   ]
+   "statut": "verifie",
+   "entree_utilisateur": {
+    "ecran": "/methode/M52",
+    "route": "POST /api/v1/cases/{case}/modules/M52/operations/5"
+   },
+   "implementation": [
+    "backend/modules/m52_transmission.py:125"
+   ],
+   "artefact": {
+    "type": "fiche M52",
+    "section": "5",
+    "table": "revisions"
+   },
+   "tests_positifs": [
+    "tests/modules/test_m52.py::test_synthese_expurgee[md]",
+    "tests/modules/test_m52.py::test_synthese_expurgee[pdf]"
+   ],
+   "tests_limites": [
+    "tests/modules/test_m52.py::test_transmission_refusee"
+   ],
+   "preuve": {
+    "le": "2027-01-01T15:48:25+01:00",
+    "code": "5fd1865a9aaa9786"
+   },
+   "limites": []
   }
  ],
  "transversaux": {
+  "Q20": {
+   "statut": "verifie",
+   "tests": [
+    "scripts/conformite.py"
+   ]
+  },
   "Q01": {
-   "statut": "a_faire",
-   "tests": []
+   "statut": "verifie",
+   "tests": [
+    "tests/agents/test_file.py::test_branche_independante_finit_avant_la_plus_lente",
+    "tests/agents/test_file.py::test_deux_lectures_ensemble_jamais_trois_puis_jonction"
+   ]
   },
   "Q02": {
-   "statut": "a_faire",
-   "tests": []
+   "statut": "verifie",
+   "tests": [
+    "tests/agents/test_file.py::test_correction_humaine_pendant_deux_lectures[ordre0]",
+    "tests/agents/test_file.py::test_correction_humaine_pendant_deux_lectures[ordre1]",
+    "tests/agents/test_file.py::test_proposition_deposee_puis_source_corrigee"
+   ]
   },
   "Q03": {
-   "statut": "a_faire",
-   "tests": []
+   "statut": "verifie",
+   "tests": [
+    "tests/agents/test_file.py::test_appel_d_issue_inconnue_en_rapprochement",
+    "tests/agents/test_file.py::test_double_livraison_apres_depot",
+    "tests/agents/test_file.py::test_panne_avant_depot_puis_reprise",
+    "tests/agents/test_file.py::test_travailleur_perdu_apres_un_appel_distant"
+   ]
   },
   "Q04": {
-   "statut": "a_rejouer",
+   "statut": "verifie",
    "tests": [
-    "tests/contracts/test_routes_vues.py::test_aucune_vue_ne_revele_une_reserve"
+    "tests/agents/test_file.py::test_annulation_puis_retour_tardif",
+    "tests/agents/test_file.py::test_bail_expire_avant_reprise_refuse_aussi",
+    "tests/agents/test_file.py::test_bail_perime_ne_publie_plus"
    ]
   },
   "Q05": {
-   "statut": "a_rejouer",
+   "statut": "verifie",
    "tests": [
-    "tests/documents/test_recherche.py::test_pieces_cachees_absentes_jusque_dans_les_compteurs"
+    "tests/agents/test_agents.py::test_marqueurs_interdits_absents_des_requetes_reelles",
+    "tests/documents/test_recherche.py::test_pieces_cachees_absentes_jusque_dans_les_compteurs",
+    "tests/modules/test_m02.py::test_autorisation_retiree_apres_preparation",
+    "tests/modules/test_m43.py::test_marqueur_du_premier_lecteur_absent_du_second"
    ]
   },
   "Q06": {
-   "statut": "a_rejouer",
+   "statut": "verifie",
    "tests": [
-    "tests/documents/test_recherche.py::test_pieces_cachees_absentes_jusque_dans_les_compteurs"
+    "tests/agents/test_agents.py::test_acces_revoque_pendant_la_tache",
+    "tests/agents/test_agents.py::test_deux_dossiers_portent_s001",
+    "tests/agents/test_agents.py::test_flux_n_oublie_pas_un_evenement_valide_en_retard",
+    "tests/agents/test_agents.py::test_flux_ouvert_coupe_au_retrait_des_droits",
+    "tests/agents/test_agents.py::test_piece_restreinte_masque_ce_qui_en_vient",
+    "tests/agents/test_agents.py::test_piece_retiree_pendant_l_appel",
+    "tests/documents/test_recherche.py::test_pieces_cachees_absentes_jusque_dans_les_compteurs",
+    "tests/integration/test_transversaux.py::test_acces_revoque_partout"
    ]
   },
   "Q07": {
-   "statut": "a_faire",
-   "tests": []
+   "statut": "verifie",
+   "tests": [
+    "tests/agents/test_agents.py::test_instruction_dans_une_piece_reste_du_texte"
+   ]
   },
   "Q08": {
-   "statut": "a_rejouer",
+   "statut": "verifie",
    "tests": [
+    "tests/agents/test_agents.py::test_citation_invalide_corrigee_une_fois_puis_refusee",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop0-introuvable]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop1-non accessible]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop10-pas demand\\xe9e]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop2-non accessible]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop3-ne fait pas partie]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop4-ne correspond pas]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop5-inconnu]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop6-absente]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop7-calcul inconnue]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop8-doit citer son r\\xe9sultat]",
+    "tests/agents/test_agents.py::test_propositions_refusees_avec_motif[prop9-proposition pr\\xe9c\\xe9dente]",
     "tests/documents/test_couverture.py::test_citation_absente_negation_retiree_ou_tronquee",
     "tests/integration/test_l1_premiere_traversee.py::test_citation_alteree_refusee"
    ]
@@ -7112,16 +7387,39 @@
    ]
   },
   "Q10": {
-   "statut": "a_faire",
-   "tests": []
+   "statut": "verifie",
+   "tests": [
+    "tests/agents/test_agents.py::test_injections_du_simule[definitive-echoue-1]",
+    "tests/agents/test_agents.py::test_injections_du_simule[hors_schema-echoue-2]",
+    "tests/agents/test_agents.py::test_injections_du_simule[refus-echoue-1]",
+    "tests/agents/test_agents.py::test_injections_du_simule[temporaire-echoue-3]",
+    "tests/agents/test_agents.py::test_injections_du_simule[tronquee-echoue-1]",
+    "tests/agents/test_fournisseurs.py::test_delai_depasse_du_modele_local",
+    "tests/agents/test_fournisseurs.py::test_modele_local_eteint_sans_bascule",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_fournisseur_distant[None-rapprochement-envoi]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_fournisseur_distant[corps0-echoue-tronqu\\xe9e]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_fournisseur_distant[corps1-echoue-cyber]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_fournisseur_distant[corps2-echoue-529]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_fournisseur_distant[corps3-echoue-401]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_modele_local[reponse0-echoue-1-1-tronqu\\xe9e]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_modele_local[reponse1-echoue-1-1-refus\\xe9]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_modele_local[reponse2-echoue-3-3-limite atteinte]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_modele_local[reponse3-echoue-1-1-400]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_modele_local[reponse4-echoue-1-1-hors protocole]",
+    "tests/agents/test_fournisseurs.py::test_pannes_du_modele_local[reponse5-echoue-1-2-JSON]"
+   ]
   },
   "Q11": {
-   "statut": "a_faire",
-   "tests": []
+   "statut": "verifie",
+   "tests": [
+    "tests/agents/test_file.py::test_budget_de_jetons",
+    "tests/agents/test_file.py::test_dernier_budget_dispute"
+   ]
   },
   "Q12": {
    "statut": "verifie",
    "tests": [
+    "tests/integration/test_transversaux.py::test_horloge_partagee_minuit_et_heure_ambigue",
     "tests/modules/test_m18.py::test_heure_ambigue_inexistante_et_minuit",
     "tests/modules/test_m18.py::test_jamais_de_double_correction",
     "tests/modules/test_m19.py::test_horloge_commune_dans_le_reseau",
@@ -7129,46 +7427,62 @@
    ]
   },
   "Q13": {
-   "statut": "a_rejouer",
+   "statut": "verifie",
    "tests": [
     "tests/documents/test_couverture.py::test_cent_pages_trois_plages_et_pages_illisibles"
    ]
   },
   "Q14": {
-   "statut": "a_rejouer",
+   "statut": "verifie",
    "tests": [
-    "tests/documents/test_recherche.py::test_retrait_masque_la_piece_et_signale_le_reste"
+    "tests/agents/test_agents.py::test_piece_restreinte_masque_ce_qui_en_vient",
+    "tests/documents/test_recherche.py::test_retrait_masque_la_piece_et_signale_le_reste",
+    "tests/modules/test_m02.py::test_autorisation_retiree_apres_preparation",
+    "tests/reports/test_registre.py::test_exports_suivent_les_droits_et_periment"
    ]
   },
   "Q15": {
-   "statut": "a_faire",
-   "tests": []
+   "statut": "verifie",
+   "tests": [
+    "tests/modules/test_m52.py::test_controle_retrouve_les_marqueurs_caches",
+    "tests/modules/test_m52.py::test_synthese_expurgee[md]",
+    "tests/modules/test_m52.py::test_synthese_expurgee[pdf]"
+   ]
   },
   "Q16": {
-   "statut": "a_faire",
-   "tests": []
+   "statut": "verifie",
+   "tests": [
+    "tests/integration/test_exploitation.py::test_sauvegarde_globale_verifiee_puis_alteree",
+    "tests/modules/test_m52.py::test_restauration_equivalente_puis_piece_manquante"
+   ]
   },
   "Q17": {
-   "statut": "a_faire",
-   "tests": []
-  },
-  "Q18": {
-   "statut": "a_faire",
-   "tests": []
-  },
-  "Q19": {
    "statut": "a_rejouer",
    "tests": [
+    "tests/integration/test_transversaux.py::test_aucune_ressource_distante_dans_l_interface",
+    "tests/integration/test_transversaux.py::test_fonctionne_reseau_coupe"
+   ]
+  },
+  "Q18": {
+   "statut": "verifie",
+   "tests": [
+    "tests/reports/test_registre.py::test_aller_retour_du_registre"
+   ]
+  },
+  "Q19": {
+   "statut": "verifie",
+   "tests": [
     "tests/integration/test_brumes_deux_lots.py::test_revelation_correction_et_rejeu",
+    "tests/integration/test_transversaux.py::test_code_metier_sans_nom_ni_resultat_du_cas",
+    "tests/integration/test_transversaux.py::test_le_moteur_reagit_a_des_valeurs_inedites[1000-3-333]",
+    "tests/integration/test_transversaux.py::test_le_moteur_reagit_a_des_valeurs_inedites[700-2-349]",
+    "tests/integration/test_transversaux.py::test_le_moteur_reagit_a_des_valeurs_inedites[701-2-351]",
+    "tests/integration/test_transversaux.py::test_le_moteur_reagit_a_des_valeurs_inedites[999-3-333]",
     "tests/modules/test_m20.py::test_le_moteur_suit_les_parametres[480-0-compatible-0]",
     "tests/modules/test_m20.py::test_le_moteur_suit_les_parametres[600-0-incompatible-60]",
     "tests/modules/test_m20.py::test_le_moteur_suit_les_parametres[600-60-compatible-0]",
     "tests/modules/test_m20.py::test_le_moteur_suit_les_parametres[720-61-incompatible-59]"
    ]
-  },
-  "Q20": {
-   "statut": "a_faire",
-   "tests": []
   }
  }
 }
