@@ -105,6 +105,15 @@ def objets_masques(ctx: Ctx) -> set[uuid.UUID]:
     return {r[0] for r in lignes}
 
 
+def codes_masques(ctx: Ctx) -> set[str]:
+    """Codes de pièces et d'objets que ce lecteur ne doit pas voir, même dans un fil d'événements."""
+    vis, masques = sources_visibles(ctx), objets_masques(ctx)
+    res = {c for i, c in ctx.db.execute(select(Source.id, Source.code).where(Source.case_id == ctx.case.id)) if i not in vis}
+    if masques:
+        res |= set(ctx.db.scalars(select(Objet.code).where(Objet.id.in_(masques))))
+    return res
+
+
 def source(ctx: Ctx, code: str, *, visible: bool = True) -> Source:
     s = ctx.db.scalar(select(Source).where(Source.case_id == ctx.case.id, Source.code == code))
     if s is None or (visible and s.id not in sources_visibles(ctx)):
@@ -374,7 +383,7 @@ def propager(ctx: Ctx, *, objet_id=None, source_id=None, motif: str) -> list[str
     codes = []
     for oid in descendants(ctx, objet_id=objet_id, source_id=source_id):
         o = ctx.db.get(Objet, oid)
-        if o.categorie == "J":
+        if o.categorie == "J" or o.code == ctx.fiche:
             continue
         o.a_reexaminer, o.motif_reexamen = True, motif
         codes.append(o.code)

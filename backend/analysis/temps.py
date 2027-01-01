@@ -28,7 +28,7 @@ _ESP = r"[\s\u00a0\u202f]*"
 _JOURS = rf"(?:{_ESP}\(?\+{_ESP}(?P<j>\d+){_ESP}j(?:ours?)?\)?)?"
 _H_MOTS = re.compile(rf"^(?P<h>\d{{1,2}}){_ESP}(?:h|heures?)(?:{_ESP}(?P<m>\d{{1,2}})(?:{_ESP}(?:min|mn|minutes?)?(?:{_ESP}(?P<s>\d{{1,2}}(?:[.,]\d+)?){_ESP}(?:s|secondes?)?)?)?)?{_JOURS}$", re.I)
 _H_POINTS = re.compile(rf"^(?P<h>\d{{1,2}}):(?P<m>\d{{2}})(?::(?P<s>\d{{2}}(?:[.,]\d+)?))?{_JOURS}$")
-_DANS_TEXTE = re.compile(rf"(?<!\w)\d{{1,2}}{_ESP}(?:h(?!\w)|heures?)(?:{_ESP}\d{{2}}(?!\d)(?:{_ESP}(?:min|mn|minutes?)(?!\w))?(?:{_ESP}\d{{1,2}}(?:[.,]\d+)?{_ESP}(?:s|secondes?)(?!\w))?)?"
+_DANS_TEXTE = re.compile(rf"(?<!\w)\d{{1,2}}{_ESP}(?:h(?![^\W\d])|heures?)(?:{_ESP}\d{{2}}(?!\d)(?:{_ESP}(?:min|mn|minutes?)(?!\w))?(?:{_ESP}\d{{1,2}}(?:[.,]\d+)?{_ESP}(?:s|secondes?)(?!\w))?)?"
                          r"|(?<![\d:])\d{1,2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?(?![\d:])|(?<!\w)(?:midi|minuit)(?!\w)", re.I)
 
 

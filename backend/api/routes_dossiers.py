@@ -340,5 +340,17 @@ def revisions(ctx: Lecture, depuis: int = 0, limite: Annotated[int, Query(ge=1, 
 
 @router.get("/cases/{case}/events")
 def evenements(ctx: Lecture, apres: int = 0) -> list[dict]:
+    caches = depot.codes_masques(ctx)
     q = select(Evenement).where(Evenement.case_id == ctx.case.id, Evenement.id > apres).order_by(Evenement.id).limit(500)
-    return [{"id": e.id, "type": e.type, "donnees": e.donnees, "le": e.cree_le.isoformat()} for e in ctx.db.scalars(q)]
+    return [x for e in ctx.db.scalars(q) if (x := presenter_evenement(e, caches)) is not None]
+
+
+def presenter_evenement(e: Evenement, caches: set[str]) -> dict | None:
+    """Un événement qui vise un élément masqué n'est pas montré ; une liste de codes est filtrée."""
+    d = dict(e.donnees)
+    if any(isinstance(v, str) and v.split("#")[0] in caches for v in d.values()):
+        return None
+    for k, v in d.items():
+        if isinstance(v, list):
+            d[k] = [x for x in v if x not in caches]
+    return {"id": e.id, "type": e.type, "donnees": d, "le": e.cree_le.isoformat()}

@@ -23,6 +23,8 @@ class Ctx:
     origine: str = "humain"  # humain, agent, calcul, import
     # Liste positive de sources pour une tâche ; None = droits de l'utilisateur.
     lot: frozenset[str] | None = None
+    # Fiche en cours d'écriture : elle ne se marque pas elle-même « à réexaminer ».
+    fiche: str | None = None
     _visibles: frozenset | None = None
 
     def exiger(self, action: str) -> None:

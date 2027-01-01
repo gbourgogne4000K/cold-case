@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -35,7 +36,14 @@ def base_de_test():
     yield
     from backend.storage.base import moteur
     moteur(os.environ["CC_DATABASE_URL"]).dispose()
-    _sql(f'DROP DATABASE IF EXISTS "{BASE}" WITH (FORCE)')
+    for essai in range(20):  # la maintenance automatique de PostgreSQL peut occuper la base un instant
+        try:
+            _sql(f'DROP DATABASE IF EXISTS "{BASE}" WITH (FORCE)')
+            break
+        except (psycopg.errors.InsufficientPrivilege, psycopg.errors.ObjectInUse):
+            if essai == 19:
+                raise
+            time.sleep(0.5)
     shutil.rmtree(DONNEES, ignore_errors=True)
 
 
@@ -152,8 +160,14 @@ def pytest_sessionfinish(session):
     import json
     from scripts.conformite import empreinte_code
     PREUVES.mkdir(parents=True, exist_ok=True)
+    import fcntl
     f = PREUVES / "tests.json"
+    verrou = open(PREUVES / ".verrou", "w")
+    fcntl.flock(verrou, fcntl.LOCK_EX)  # plusieurs séries de tests peuvent finir ensemble
     anciens = json.loads(f.read_text()) if f.exists() else {}
     le, code = dt.datetime.now().astimezone().isoformat(timespec="seconds"), empreinte_code()
     anciens.update({k: {**v, "le": le, "code": code} for k, v in _resultats.items()})
-    f.write_text(json.dumps(anciens, ensure_ascii=False, indent=1))
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(anciens, ensure_ascii=False, indent=1))
+    tmp.replace(f)
+    verrou.close()

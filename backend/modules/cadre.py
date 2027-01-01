@@ -92,10 +92,15 @@ class Op:
         self.deps: list[Dep] = []
         self.calculs: list[str] = []
         self.crees: list[str] = []
+        self.alertes: list[str] = []
 
     # lectures
     def citer(self, ref: str, texte: str | None = None, zone: dict | None = None, nature: str = "derivation") -> dict:
+        from backend.documents import fidelite
         ex = depot.citer(self.ctx, ref, texte, zone)
+        if zone is None:
+            # Une sélection exacte peut perdre la négation de sa phrase : elle reste citable, avec l'alerte.
+            self.alertes += [a for a in fidelite.alertes(self.ctx, ex, texte) if a not in self.alertes]
         self.deps.append(Dep(ex.ref, nature))
         return {"ref": ex.ref, "texte": ex.texte}
 
@@ -252,9 +257,11 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
         code = depot.prochain_code(ctx.db, ctx.case.id, f"{module}-", Objet, Objet.code, Objet.module == module, Objet.categorie == "MOD")
         art = Artefact(code, module, {})
     op = Op(ctx, art, d)
+    precedente, ctx.fiche = ctx.fiche, art.code
     try:
         with ctx.db.begin_nested():  # un échec ne laisse aucun objet fantôme
             s = d.fonction(op, e)
+            s.alertes = list(dict.fromkeys([*s.alertes, *op.alertes]))
             if not s.section:
                 raise Invalide(f"{op_id} n'a produit aucune sortie vérifiable.")
             if s.etat == "partielle" and not s.motif:
@@ -273,6 +280,8 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
         etat_operation(ctx, op_id, "en_attente", att.message)
         depot.evenement(ctx, "operation", {"operation": op_id, "etat": "en_attente"})
         raise
+    finally:
+        ctx.fiche = precedente
     art.vue = v
     etat_operation(ctx, op_id, s.etat, s.motif, f"{art.code}#{k}")
     depot.evenement(ctx, "operation", {"operation": op_id, "etat": s.etat, "artefact": art.code})

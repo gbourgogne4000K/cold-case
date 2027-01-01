@@ -55,3 +55,13 @@ Un test déclare ce qu'il prouve ; l'enregistreur de `tests/conftest.py` aliment
 @pytest.mark.transversal("Q12")         # contrôle Q01 à Q20
 ```
 Chaque opération a au moins un `couvre` et un `limite`, par la route HTTP réelle (`client.op("M20.1", {...})`). Un test qui marque plusieurs opérations contient une assertion propre à chacune. Chaque module a un `recette`, et un de ses tests relit la fiche par une nouvelle requête après validation de la transaction. Les tests des modules vont dans `tests/modules/test_mNN.py`.
+
+## Conventions ajoutées en cours de chantier
+- **Lire un E** : toujours par `m18_horloges.lire_evenement(op, code)`. Sans `horloge`, ses bornes sont en heure de référence ; avec `horloge`, la fonction applique la calibration courante depuis la valeur brute, une seule fois.
+- **Entrées numériques et horaires** : chaînes (« 1,60 », « 8/5 », « 21 h 04 min 30 s », « 2 min 45 s »), jamais de flottant JSON. Aides dans `m17_heures` (`Justifie`, `appui`, `Heure`, `Duree`, `calculer`) et `dates.py` (dates partielles « 2005 », « 2005-03 »).
+- **ENTR** (entretien) : forme décrite en tête de `backend/documents/recits.py`.
+- **Unités** : `ligne`, `page`, `paragraphe`, `cellule`, `image`, `segment`, `commentaire`, `note`.
+- **Famille G** : une assertion rattachée à une famille devient invisible si la pièce d'origine de la famille est retirée.
+- **Extrait tronqué** : `op.citer` ajoute seul une alerte si la sélection laisse de côté une négation ou une réserve de la même phrase.
+- **Vues** : `coupe` accepte `x_fin` par obstacle ; `scene3d` accepte `forme` par volume. `tests/analysis/vues.py::verifier_vues(blocs, *types)` contrôle le format.
+- **Fil d'événements** : `depot.codes_masques(ctx)` et `routes_dossiers.presenter_evenement` filtrent ce qu'un lecteur ne doit pas voir. Tout flux doit y passer.
