@@ -87,6 +87,22 @@ class Artefact:
         s = self.sections.get(str(k))
         return s["sortie"] if s else None
 
+    def empreinte(self, k: int | str) -> str:
+        """Empreinte du résultat de la section k. Le même résultat recalculé garde la même empreinte."""
+        return hashlib.sha256(json.dumps(self.sortie(k), sort_keys=True).encode()).hexdigest()[:16]
+
+    def perimee(self, k: int | str) -> tuple[str, str] | None:
+        """(section à refaire, section qui a changé) si la section k repose, même indirectement, sur un résultat remplacé depuis.
+
+        Une section enregistrée avant l'existence de « lus » ne dit pas ce qu'elle a lu : elle est tenue pour à jour.
+        """
+        lus = {j: e for j, e in sorted(self.sections.get(str(k), {}).get("lus", {}).items()) if j < str(k)}   # une section ne lit que celles qui la précèdent
+        # La plus ancienne à refaire d'abord : c'est elle qu'il faut nommer.
+        return next((c for j in lus if (c := self.perimee(j))), None) or next(((str(k), j) for j, e in lus.items() if self.empreinte(j) != e), None)
+
+    def perimees(self) -> dict[str, tuple[str, str]]:
+        return {k: c for k in sorted(self.sections) if (c := self.perimee(k))}
+
 
 class Op:
     """Ce qu'une opération peut faire. Toute lecture passe par les droits et crée une dépendance."""
@@ -99,6 +115,7 @@ class Op:
         self.alertes: list[str] = []
         self.saisie: set[str] = set()
         self._parcourus: dict[str, list[str]] = {}
+        self.lus: dict[str, str] = {}
 
     # lectures
     def citer(self, ref: str, texte: str | None = None, zone: dict | None = None, nature: str = "derivation") -> dict:
@@ -137,7 +154,15 @@ class Op:
         s = self.art.sortie(k)
         if s is None:
             raise EnAttente(f"Il faut d'abord {self.art.module}.{k}.", manque=f"{self.art.module}.{k}")
+        if p := self.art.perimee(k):
+            m = self.art.module
+            raise EnAttente(f"{m}.{p[0]} a été calculée avant la dernière version de {m}.{p[1]}. Relancez d'abord {m}.{p[0]}.", manque=f"{m}.{p[0]}")
+        self.lus[str(k)] = self.art.empreinte(k)
         return s
+
+    def facultative(self, k: int) -> dict | None:
+        """Section utile mais non obligatoire : None si elle n'a pas été faite ; faite, elle doit être à jour comme les autres."""
+        return None if self.art.sortie(k) is None else self.section(k)
 
     def recopies(self, contenu) -> list[Dep]:
         """Garde automatique : un élément seulement parcouru (« perimetre ») dont le texte ressort dans `contenu` devient une dépendance pleine.
@@ -222,7 +247,15 @@ def operation(id_: str, entree: type[Entree], *, permission: str = droits.ECRIRE
 
 def vues(module: str):
     def deco(f):
-        VUES[module] = f
+        def affichables(art: Artefact) -> list[dict]:
+            try:
+                return f(art)
+            except Exception:  # noqa: BLE001 - relancée si les sections s'accordent : seule une section périmée explique ce cas
+                perimees = art.perimees()
+                if not perimees:
+                    raise
+                return f(Artefact(art.code, art.module, {k: s for k, s in art.sections.items() if k not in perimees}, art.vue))
+        VUES[module] = affichables
         return f
     return deco
 
@@ -280,7 +313,7 @@ def presenter(art: Artefact) -> dict:
     f = VUES.get(art.module)
     return {"code": art.code, "module": art.module, "titre": o.titre, "etat": o.etat, "rev": art.vue.revision.rev, "rev_courante": o.rev,
             "a_reexaminer": o.a_reexaminer, "motif_reexamen": o.motif_reexamen, "modifie_le": art.vue.revision.cree_le.isoformat(),
-            "sections": art.sections, "vues": f(art) if f else []}
+            "sections": art.sections, "perimees": {k: f"{art.module}.{c[0]}" for k, c in art.perimees().items()}, "vues": f(art) if f else []}
 
 
 def etat_operation(ctx: Ctx, op_id: str, etat: str, motif: str = "", sortie: str | None = None) -> OperationMethode:
@@ -337,7 +370,7 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
             op.deps += op.recopies([brut, s.motif, s.alertes, s.titre or ""])
             ancienne = art.sortie(k)
             art.sections = {**art.sections, k: {"entree": e.model_dump(mode="json"), "sortie": brut, "etat": s.etat, "motif": s.motif,
-                                                "alertes": s.alertes, "calculs": op.calculs, "crees": op.crees,
+                                                "alertes": s.alertes, "calculs": op.calculs, "crees": op.crees, "lus": op.lus,
                                                 "deps": [[x.ref, x.nature] for x in dict.fromkeys(op.deps)]}}
             deps = [Dep(r, n) for sec in art.sections.values() for r, n in sec["deps"]]
             titre = s.titre or (art.vue.objet.titre if art.vue else definition(module)["titre"])

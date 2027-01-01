@@ -170,7 +170,16 @@ def _par_objet(observations: list[dict]) -> dict[str, list[dict]]:
     res: dict[str, list] = {}
     for o in observations:
         res.setdefault(o["objet"], []).append({"instant_min": o["instant_min"], "instant_max": o["instant_max"], "etat": o["etat"], "ref": o["citation"]})
-    return res
+    return {k: sorted(v, key=lambda o: (exact(o["instant_min"]), exact(o["instant_max"]), o["ref"])) for k, v in res.items()}
+
+
+def _dernier_etat(vus: list[dict]) -> dict | None:
+    """Dernière vue, si l'état qu'elle donne est certain : toutes celles qui ont pu être la dernière doivent dire la même chose."""
+    if not vus:
+        return None
+    plancher = max(exact(x["instant_min"]) for x in vus)
+    possibles = [x for x in vus if exact(x["instant_max"]) >= plancher]
+    return possibles[-1] if len({x["etat"] for x in possibles}) == 1 else None
 
 
 def _touche(a, b, c, d) -> bool:
@@ -236,7 +245,8 @@ def integrer(op: Op, e: Integrer) -> Sortie:
         touchantes = [i for i in lignes if o["objet"] in i["objets"] or not i["objets"]]
         premiere = min((exact(i["debut"]) for i in touchantes), default=None)
         avant = [x for x in series[o["objet"]] if x["etat"] and (premiere is None or exact(x["instant_max"]) <= premiere)]
-        initiaux.append({"objet": o["objet"], "etat": avant[-1]["etat"] if avant else None, "statut": "atteste_avant_intervention" if avant else "indetermine", "ref": avant[-1]["ref"] if avant else None})
+        d = _dernier_etat(avant)
+        initiaux.append({"objet": o["objet"], "etat": d and d["etat"], "statut": "atteste_avant_intervention" if d else "indetermine", "ref": d and d["ref"]})
         for c in o["changements"]:
             pendant = [{"nom": i["nom"], "type": i["type"], "designe_l_objet": o["objet"] in i["objets"], "ref": i["citation"]} for i in touchantes if _touche(c["min"], c["max"], i["debut"], i["fin"])]
             explications.append({"objet": o["objet"], "de": c["avant"], "a": c["apres"], "interventions_possibles": pendant})

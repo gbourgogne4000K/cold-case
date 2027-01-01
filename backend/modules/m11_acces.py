@@ -1,11 +1,11 @@
 """M11 • Croiser accès, information et présence : une colonne par proposition, aucune déduction d'une colonne à l'autre."""
 from __future__ import annotations
 
-from itertools import combinations
 from typing import Literal
 
 from pydantic import Field
 
+from backend.analysis.couvertures import minimales
 from backend.domain.erreurs import Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 from backend.modules.dates import DateCivile, avant, couvre
@@ -186,20 +186,21 @@ def varier(op: Op, e: Varier) -> Sortie:
     actes = {a["id"] for a in s2["actes"]}
     if inc := [v.acte for v in e.variantes if v.acte not in actes]:
         raise Invalide(f"Acte inconnu : {inc[0]}.")
-    combos = []
+    combos, tronques = [], []
     for c in s4["criteres"]:
         ls = [m for m in s2["matrice"] if m["acte"] == c["acte"]]
         oui = {m["entite"]: {k for k in c["necessaires"] if m["cellules"][k]["valeur"] == "oui"} for m in ls}
-        besoin = set(c["necessaires"])
-        for a, b in combinations(oui, 2):
-            if oui[a] | oui[b] == besoin and oui[a] != besoin and oui[b] != besoin:
-                combos.append({"acte": c["acte"], "entites": [a, b], "constat": "critères documentés seulement si les rôles sont répartis"})
+        reparties, complet = minimales(oui, set(c["necessaires"]))
+        combos += [{"acte": c["acte"], "entites": g, "constat": "critères documentés seulement si les rôles sont répartis"} for g in reparties if len(g) > 1]
+        if not complet:
+            tronques.append(c["acte"])
     vides = [c["acte"] for c in s4["criteres"] if not any(r["acte"] == c["acte"] and r["situation"] == "critères documentés" for r in s4["croisements"])]
     faits = {v.genre for v in e.variantes}
     man = {"acces_occasionnel", "partage_d_information", "autre_canal"} - faits
     return Sortie({"variantes": [v.model_dump() for v in e.variantes], "roles_repartis": combos, "intersections_vides": vides}, "partielle" if man else "realisee",
                   "Variantes non examinées : " + ", ".join(sorted(x.replace("_", " ") for x in man)) if man else "",
-                  [f"Intersection vide pour « {a} » : les listes sont peut-être incomplètes." for a in vides])
+                  [f"Intersection vide pour « {a} » : les listes sont peut-être incomplètes." for a in vides]
+                  + [f"« {a} » : trop de répartitions possibles, la liste est tronquée." for a in tronques])
 
 
 @vues("M11")

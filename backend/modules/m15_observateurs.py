@@ -189,15 +189,22 @@ def comparer(op: Op, e: Comparer) -> Sortie:
             raise Invalide("Une observation continue a une durée.")
         points.append({"ref": p["ref"], "min": a, "max": b, "sens": "pendant", "etat": recits.sans_accent(c.etat).strip(), "famille": None, "personne": p["ref"]})
     transmis = {(t["de"], t["vers"]) for t in s2["transmissions"]}
-    paires, conflit = [], set()
+    paires, conflit, jointures = [], set(), {}
     for i, x in enumerate(points):
         for y in points[i + 1:]:
             commun = [max(x["min"], y["min"]), min(x["max"], y["max"])]
             chevauche, sur = commun[0] <= commun[1], x["sens"] == y["sens"] == "pendant"
+            # Deux périodes qui se suivent partagent leur borne : l'état change à cet instant, il ne se contredit pas.
+            p = commun[0]
+            bout_a_bout = p == commun[1] and not any(z["min"] < p < z["max"] for z in (x, y)) and any(z["min"] < z["max"] for z in (x, y))
             lies = (x["famille"] and x["famille"] == y["famille"]) or (x["personne"], y["personne"]) in transmis or (y["personne"], x["personne"]) in transmis
             if x["etat"] == y["etat"]:
                 r = "reprise" if lies else "convergence"
                 motif = "même origine : un seul appui" if lies else "même état décrit" + (", au même moment" if chevauche else ", à des moments différents")
+            elif bout_a_bout and sur:
+                r, motif = "changement_possible", "les deux périodes se touchent en un seul instant : l'objet a pu changer d'état à ce moment"
+                avant, apres = (x, y) if x["min"] < p or y["max"] > p else (y, x)
+                jointures |= {(avant["ref"], p): "fin", (apres["ref"], p): "debut"}
             elif chevauche and sur:
                 r, motif = "desaccord", "deux états opposés pendant une période commune"
                 conflit |= {x["ref"], y["ref"]}
@@ -213,11 +220,12 @@ def comparer(op: Op, e: Comparer) -> Sortie:
         if x["ref"] in conflit:
             continue
         bornes = [(x["min"], x["min"]), (x["max"], x["max"])] if x["sens"] == "pendant" and x["max"] > x["min"] else [(x["min"], x["max"])]
-        suite += [{"instant_min": rendre(a), "instant_max": rendre(b), "etat": x["etat"], "ref": x["ref"]} for a, b in bornes]
+        suite += [{"instant_min": rendre(a), "instant_max": rendre(b), "etat": x["etat"], "ref": x["ref"], **({"borne": jointures[x["ref"], a]} if a == b and (x["ref"], a) in jointures else {})} for a, b in bornes]
     r = etats.encadrer(suite)
     op.calcul("changements_d_etat", etats.VERSION, {"observations": suite}, r)
     changements = [{**c, "avant": noms[c["avant"]], "apres": noms[c["apres"]], "entre": [temps.iso_depuis(s1["origine"], exact(c["min"])), temps.iso_depuis(s1["origine"], exact(c["max"]))], "heure": None,
-                    "constat": "Un changement d'état entre ces deux vues suffit à concilier les récits. Son heure reste ouverte."} for c in r["changements"]]
+                    "constat": "Un changement d'état entre ces deux vues suffit à concilier les récits. Son heure reste ouverte." if c["min"] != c["max"] else
+                     "Un changement d'état à l'instant où les deux périodes se touchent suffit à concilier les récits."} for c in r["changements"]]
     if conflit:
         alertes.append("Deux états opposés sur une période commune : vérifiez l'objet, l'horloge et la position de chacun avant de conclure.")
     reste = sorted(set(obs) - set(dits))
@@ -302,7 +310,7 @@ def conclure(op: Op, e: Conclure) -> Sortie:
     sans = [{"assertion": o["assertion"], "motif": next((x["motif"] for x in s3["ecartes"] if x["assertion"] == o["assertion"]), "état non décrit")} for o in s1["observateurs"] if o["assertion"] not in compares]
     dependantes = [[p["a"], p["b"]] for p in s3["paires"] if p["relation"] == "convergence" and p["independance"] == "inconnue"]
     desaccord = bool(tri["desaccords"])
-    return Sortie({**tri, "sans_comparaison": sans, "convergences_d_independance_inconnue": dependantes, "explication": e.explication, "reserves": e.reserves, "elements_exterieurs": [x["passage"]["ref"] for x in (op.art.sortie(4) or {"elements": []})["elements"] if x["statut"] == "independant"],
+    return Sortie({**tri, "sans_comparaison": sans, "convergences_d_independance_inconnue": dependantes, "explication": e.explication, "reserves": e.reserves, "elements_exterieurs": [x["passage"]["ref"] for x in (op.facultative(4) or {"elements": []})["elements"] if x["statut"] == "independant"],
                    "mention": "Aucune conclusion n'est tirée de l'attitude ou du style des personnes."},
                   "partielle" if desaccord and not e.explication else "realisee", "Un désaccord subsiste sans explication proposée par la position, l'instant ou l'objet." if desaccord and not e.explication else "",
                   ["Convergence d'indépendance inconnue : elle ne compte pas comme deux confirmations."] if dependantes else [])

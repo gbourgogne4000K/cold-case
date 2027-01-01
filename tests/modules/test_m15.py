@@ -55,6 +55,8 @@ def test_desaccord_ordre_indetermine_et_surveillance_continue(client):
     o = section(client.get(f"/fiches/{f}"), 1)["observateurs"]
     client.op("M15.1", {"evenement": "État de la porte", "lieu": "hangar", "objet": "porte", "observateurs": [
         {"personne": x["personne"], "assertion": x["assertion"], "debut": J + "07:00", "fin": J + "07:30", "duree": "entre"} for x in o]}, f)
+    assert client.op("M15.3", e, f, statut=409)["erreur"]["details"]["manque"] == "M15.2"      # la nature des propos portait sur l'ancienne version
+    qualifier(client, f, a, b)
     assert section(client.op("M15.3", e, f), 3)["paires"][0]["relation"] == "ordre_indetermine"
 
 

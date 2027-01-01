@@ -215,25 +215,59 @@ class Variation(Entree):
     motif: str = Field(min_length=3, title="Pourquoi cette plage")
 
 
+class Angle(Entree):
+    nom: str = Field(min_length=1, title="Orientation essayée")
+    direction: tuple[Exact, Exact, Exact] = Field(title="Direction regardée", description="Vecteur x, y, z")
+    demi_largeur: Exact = Field(title="Demi-largeur couverte à 1 m")
+    motif: str = Field(min_length=3, title="Pourquoi cette orientation")
+
+
+class Luminaire(Justifie):
+    nom: str = Field(min_length=1, title="Luminaire")
+    x: Exact = Field(title="x (m)")
+    y: Exact = Field(title="y (m)")
+    z: Exact = Field(title="Hauteur (m)")
+    motif: str = Field(min_length=3, title="Pourquoi cette lumière")
+
+
 class Varier(Entree):
-    variations: list[Variation] = Field(min_length=1, title="Variations, une cote à la fois")
+    variations: list[Variation] = Field(default=[], title="Variations, une cote à la fois")
+    angles: list[Angle] = Field(default=[], title="Orientations essayées", description="Même position, autre direction ou autre ouverture")
+    luminaires: list[Luminaire] = Field(default=[], title="Luminaires essayés", description="Seul l'éclairage direct de la cible est calculé, pas son intensité")
 
 
 @operation("M23.4", Varier)
 def varier(op: Op, e: Varier) -> Sortie:
     s1 = op.section(1)
     scene, ref, res = _scene(s1), op.section(2)["ligne"], []
+    if not (e.variations or e.angles or e.luminaires):
+        raise EnAttente("Donnez au moins une cote, une orientation ou un luminaire à faire varier.")
+    for quoi, xs in (("orientations", e.angles), ("luminaires", e.luminaires)):
+        if len({x.nom for x in xs}) != len(xs):
+            raise Invalide(f"Deux {quoi} portent le même nom.")
     for v in e.variations:
         r = calculer(geo.faire_varier, scene, v.parametre, v.valeurs)
         res.append({**r, "motif": v.motif, "camera": "inchangée" if not v.parametre.startswith("oeil.") else "déplacée : vues non superposables", "change": any(x["etat"] != ref["etat"] for x in r["essais"])})
+    angles = []
+    for a in e.angles:
+        if exact(a.demi_largeur) <= 0:
+            raise Invalide(f"« {a.nom} » : la demi-largeur du champ doit être positive.")
+        angles.append({**a.model_dump(mode="json"), "dans_le_champ": calculer(geo.dans_champ, scene["oeil"], a.direction, a.demi_largeur, scene["cible"])})
+    lumieres = []
+    for x in e.luminaires:
+        v = calculer(geo.visee, [x.x, x.y, x.z], scene["cible"], scene["volumes"])
+        lumieres.append({"nom": x.nom, "position": [x.x, x.y, x.z], "motif": x.motif, "source": appui(op, x, f"Luminaire « {x.nom} »"), "eclaire_directement": v["etat"], "bloquants": v["bloquants"]})
     extremes = calculer(geo.cotes_extremes, scene, s1["incertitudes"]) if s1["incertitudes"] else None
-    op.calcul("sensibilite_visee", geo.VERSION, {**scene, "variations": [v.model_dump(mode="json") for v in e.variations], "incertitudes": s1["incertitudes"]},
-              {"seuils": [r["seuil"] for r in res], "extremes": extremes}, "Variation des cotes")
+    op.calcul("sensibilite_visee", geo.VERSION, {**scene, "variations": [v.model_dump(mode="json") for v in e.variations], "incertitudes": s1["incertitudes"],
+                                                     **({"angles": [[a["direction"], a["demi_largeur"]] for a in angles]} if angles else {}), **({"luminaires": [x["position"] for x in lumieres]} if lumieres else {})},
+              {"seuils": [r["seuil"] for r in res], "extremes": extremes, **({"dans_le_champ": [a["dans_le_champ"] for a in angles]} if angles else {}), **({"eclairage_direct": [x["eclaire_directement"] for x in lumieres]} if lumieres else {})}, "Variation des cotes")
     alertes = []
     if extremes and not extremes["stable_sur_les_essais"]:
         alertes.append("Le résultat change à l'intérieur des incertitudes déclarées : il n'est pas établi.")
+    if len({a["dans_le_champ"] for a in angles}) > 1:
+        alertes.append("La cible entre dans le champ ou en sort selon l'orientation : celle-ci doit être établie.")
     partiel = bool(extremes and extremes["partiel"])
-    return Sortie({"reference": ref["etat"], "variations": res, "incertitudes": extremes}, "partielle" if partiel else "realisee", "Toutes les incertitudes n'ont pas été combinées." if partiel else "", alertes)
+    return Sortie({"reference": ref["etat"], "variations": res, "angles": angles, "luminaires": lumieres, "incertitudes": extremes}, "partielle" if partiel else "realisee", "Toutes les incertitudes n'ont pas été combinées." if partiel else "", alertes)
 
 
 # --- M23.5 -----------------------------------------------------------------------------------------
@@ -254,7 +288,8 @@ class Conclure(Entree):
 @operation("M23.5", Conclure)
 def conclure(op: Op, e: Conclure) -> Sortie:
     s1, s2 = op.section(1), op.section(2)
-    if not e.etablis and op.art.sortie(3) is None:
+    s3, s4 = op.facultative(3), op.facultative(4)
+    if not e.etablis and s3 is None:
         raise EnAttente("Décrivez d'abord au moins un moment en M23.3, ou citez une pièce qui établit la perception.", manque="M23.3")
     refs: dict[str, str] = {}
     for a in e.etablis:
@@ -273,9 +308,9 @@ def conclure(op: Op, e: Conclure) -> Sortie:
     essai += [f"Mesurer la cote de « {n} », aujourd'hui supposée" for n, x in s1["sources"].items() if x["hypothese"]]
     if s1["champ"] is None:
         essai.append("Relever l'orientation et l'ouverture du champ")
-    for m in (op.art.sortie(3) or {}).get("moments", []):
+    for m in (s3 or {}).get("moments", []):
         essai += [f"{m['nom']} : documenter {x}" for x in m["a_documenter"]]
-    relatif = [f"{r['parametre']} : bascule à {lisible(r['seuil']['valeur'], 'm')}" for r in (op.art.sortie(4) or {}).get("variations", []) if r["seuil"]]
+    relatif = [f"{r['parametre']} : bascule à {lisible(r['seuil']['valeur'], 'm')}" for r in (s4 or {}).get("variations", []) if r["seuil"]]
     return Sortie({"niveaux": niveaux, "plan_d_essai": list(dict.fromkeys(essai)), "resultats_relatifs": relatif, "mesures_suffisantes": not essai}, "partielle" if essai else "realisee",
                   f"{len(dict.fromkeys(essai))} mesures manquent : résultat relatif et plan d'essai." if essai else "")
 
@@ -312,6 +347,12 @@ def _vues(art: Artefact) -> list[dict]:
         res.append({"type": "tableau", "titre": "Occultation et lumière, séparées", "colonnes": ["Moment", "Heure", "Occultation", "Éclairage", "Lecture"],
                     "lignes": [[m["nom"], temps.afficher_heure(m["instant"]), {"etat": m["occultation"], "texte": m["occultation"]}, m["eclairage"].replace("_", " "), m["lecture"]] for m in s3["moments"]]})
     if s4:
+        if s4.get("angles"):
+            res.append({"type": "tableau", "titre": "Orientations essayées", "colonnes": ["Orientation", "Cible", "Motif"],
+                        "lignes": [[a["nom"], "dans le champ" if a["dans_le_champ"] else "hors du champ", a["motif"]] for a in s4["angles"]]})
+        if s4.get("luminaires"):
+            res.append({"type": "tableau", "titre": "Éclairage direct de la cible", "colonnes": ["Luminaire", "Trajet de la lumière", "Masqué par", "Motif"],
+                        "lignes": [[x["nom"], {"etat": x["eclaire_directement"], "texte": x["eclaire_directement"]}, ", ".join(x["bloquants"]), x["motif"]] for x in s4["luminaires"]]})
         res.append({"type": "tableau", "titre": "Variations documentées", "colonnes": ["Cote", "Valeur (m)", "Ligne de vue", "Caméra"],
                     "lignes": [[v["parametre"], lisible(x["valeur"]), {"etat": x["etat"], "texte": x["etat"]}, v["camera"]] for v in s4["variations"] for x in v["essais"]]})
         for v in s4["variations"]:
