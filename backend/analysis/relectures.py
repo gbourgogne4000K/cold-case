@@ -42,7 +42,9 @@ def comparer(a: list[dict], b: list[dict]) -> tuple[str, str]:
     ba, bb = _bornes(a), _bornes(b)
     bornes = bool(ba and bb) and ba != bb
     if sorted(_uni(r["lecture"]) for r in a) == sorted(_uni(r["lecture"]) for r in b):
-        return ("bornes", "les mêmes mots, mais d'autres bornes") if ba != bb else ("identique", "")
+        ecrites = nombres(" ".join(r["lecture"] for r in a))   # noter à part une heure déjà lue dans la phrase n'ajoute rien
+        autres = [x for x in [*ba, *bb] if not x <= ecrites]
+        return ("bornes", "les mêmes mots, mais d'autres bornes") if ba != bb and (autres or (ba and bb)) else ("identique", "")
     na, nb = any(_niee(r) for r in a), any(_niee(r) for r in b)
     if na != nb and not (len(a) > 1 or len(b) > 1):
         return "negation", "l'une affirme ce que l'autre nie"

@@ -77,7 +77,7 @@ def test_deux_lectures_ensemble_jamais_trois_puis_jonction(dossier):
     depart = ev.index((ts["jonction"]["code"], "actif"))
     assert all(ev.index((ts[x]["code"], "a_revoir")) < depart for x in ("R03", "R14"))
     j = c.get(f"/runs/{r['code']}/tasks/{ts['jonction']['code']}")["resultat"]
-    assert j["manquantes"] == [] and len(j["communs"]) == 4 and j["premiere_seule"] == j["seconde_seule"] == []
+    assert j["manquantes"] == [] and len(j["communs"]) == 3 and j["ecarts"] == [] and j["premiere_seule"] == j["seconde_seule"] == []
 
 
 @pytest.mark.transversal("Q01")

@@ -181,3 +181,24 @@ def test_effacer_une_piece_efface_le_provisoire(etude):
     c.post("/sources/S001/effacement", {"confirmation": "S001", "motif": "droit retiré"})
     with transaction() as db:
         assert db.scalar(select(func.count()).select_from(Provisoire).where(Provisoire.case_id == uuid.UUID(c.case))) == 0
+
+
+def test_un_element_provisoire_porte_toutes_les_pieces_de_ses_appuis(etude):
+    """H01 repose sur S002. Une proposition qui cite S001 et s'appuie sur H01 ne se montre pas à qui n'a que S001."""
+    from backend.domain.contexte import Ctx
+    from backend.storage.models import Case, Execution
+    from tests.modules.outils import objet
+    c = etude
+    c.importer("b.txt", "Un carnet secret.\n", droit="autorise", transmissible=True)
+    h = [objet(c, "H", {"question": "Question ?", "proposition": x}, etat="ouverte", deps=["S002@1:l1"]) for x in ("une", "deux")]
+    sequence = {"initial": {"possede": ["barque"]}, "scenarios": [{"hypothese": x, "etapes": [{"action": "partir", "acteur": "passeur"}]} for x in h]}
+    c.claude.jouer(_sortie([{**P, "operation_id": "M38.1", "statement": "Séquence d'essai.", "source_spans": ["S001@1:l1"], "entree": json.dumps(sequence)}]), _sortie([]))
+    r = lancer(c, "/HYPOTHESES", modules=["M38"], fournisseur="claude_code", enchainer=True)
+    a = c.get(f"/runs/{r['code']}/envoi")
+    c.post(f"/runs/{r['code']}/accord", {"empreinte": a["empreinte"]})
+    vider()
+    with transaction() as db:
+        cid = uuid.UUID(c.case)
+        rid = db.scalar(select(Execution.id).where(Execution.case_id == cid, Execution.code == r["code"]))
+        voir = lambda lot: [v.code for v in provisoire.vues(Ctx(db, db.get(Case, cid), None, "responsable", lot=lot), rid)]  # noqa: E731
+        assert voir(frozenset({"S001", "S002"})) == ["M38-5001"] and voir(frozenset({"S001"})) == []

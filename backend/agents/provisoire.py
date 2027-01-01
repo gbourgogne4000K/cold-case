@@ -199,12 +199,26 @@ def _suivants(ctx: Ctx, module: str) -> dict:
     return {k: maxi.get(k, PLANCHER) + 1 for k in (*CATEGORIES, f"{module}-")}
 
 
+def _fond(ctx: Ctx, code: str, connus: dict[str, set[str]]) -> set[str]:
+    """Toutes les pièces sur lesquelles repose un élément, à travers ceux dont il dépend. Qui n'a pas l'une d'elles ne doit pas le lire."""
+    if code in connus:
+        return connus[code]
+    connus[code] = res = set()
+    for d in depot.dependances(ctx, code):
+        if re.match(r"S\d+", d["ref"]):
+            res.add(d["ref"].split("@")[0].split(":")[0])
+        elif d["nature"] not in ("perimetre", "mention"):
+            res |= _fond(ctx, d["ref"], connus)
+    return res
+
+
 def deposer(ctx: Ctx, run_id, ps: list[Proposition]) -> list[str]:
     """Décrit ce que ces propositions acceptées par le contrôle produiraient. Le registre n'est pas touché. À appeler sous le verrou du dossier."""
     libre, faits = _libre(ctx), []
     codes = set().union(*(codes_dans([p.entree, p.contenu.get("artefact") or ""]) for p in ps)) if ps else set()
     point = ctx.db.begin_nested()
     neuves: list[dict] = []
+    pieces_de: dict[str, set[str]] = {}
     revision = ctx.case.revision
     try:
         jouees = monter(ctx, codes)
@@ -230,9 +244,10 @@ def deposer(ctx: Ctx, run_id, ps: list[Proposition]) -> list[str]:
                 r = ctx.db.scalar(select(Revision).where(Revision.objet_id == o.id, Revision.rev == rev))
                 deps = depot.dependances(libre, code)
                 libre.oublier_droits()
+                fond = _fond(libre, code, pieces_de)
                 neuves.append({"proposition_id": p.id, "code": code, "categorie": o.categorie, "module": o.module, "cree": code not in avant,
                                "contenu": {"donnees": r.donnees, "etat": o.etat, "titre": o.titre, "rev": rev, "appuis": sorted({d["ref"] for d in deps if ":" not in d["ref"]}),
-                                           "sources": sorted({d["ref"] for d in deps if re.match(r"S\d+", d["ref"])} | set(p.contenu["source_spans"]))}})
+                                           "sources": sorted({d["ref"] for d in deps if re.match(r"S\d+", d["ref"])} | set(p.contenu["source_spans"]) | fond)}})
             faits.append(p.code)
     finally:
         if point.is_active:

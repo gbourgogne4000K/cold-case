@@ -160,7 +160,7 @@ def test_chaque_route_reservee_refuse_l_ia(client, ia, role):
     avant = client.get("/revisions")["total"]
     for m, p, droit in rs:
         corps = {}
-        if (o := re.search(r"/modules/(M\d\d)/operations/(\d)$", p)):
+        if (o := re.search(r"/modules/([MX]\d\d)/operations/(\d)$", p)):
             corps = {"donnees": MINIMAL[f"{o[1]}.{o[2]}"]}
             assert cadre.OPERATIONS[f"{o[1]}.{o[2]}"].entree.model_validate(corps["donnees"])
         url = re.sub(r"\{\w+\}", "S001", p.replace("{case}", client.case))
@@ -172,7 +172,7 @@ def test_chaque_route_reservee_refuse_l_ia(client, ia, role):
 
 
 MINIMAL = {
-    "M10.5": {"decision": "garder_ambigu", "justification": "essai de refus"}, "M39.4": {"resultat_deja_connu": False}, "M50.5": {"decision": "suspendre", "motif": "essai de refus"}, "M52.3": {}, "M52.5": {"decision": "refuser", "relue": True, "motif": "essai"},
+    "M10.5": {"decision": "garder_ambigu", "justification": "essai de refus"}, "M39.4": {"resultat_deja_connu": False}, "M50.5": {"decision": "suspendre", "motif": "essai de refus"}, "M52.3": {}, "X07.3": {"decisions": [{"id": "c1", "decision": "indetermine", "motif": "essai de refus"}]}, "M52.5": {"decision": "refuser", "relue": True, "motif": "essai"},
 }
 
 

@@ -35,7 +35,8 @@ TEXTE_MAX = 3000
 
 
 def est_releve(p: Proposition) -> bool:
-    return p.operation in RELEVES and p.contenu["status"] in NATURES_SIMPLES
+    # Une lecture où l'agent croyait reconnaître l'affaire se relit une par une : elle a pu être complétée de mémoire.
+    return p.operation in RELEVES and p.contenu["status"] in NATURES_SIMPLES and not p.contenu.get("reconnaissance")
 
 
 # --- Groupes ----------------------------------------------------------------------------------------
