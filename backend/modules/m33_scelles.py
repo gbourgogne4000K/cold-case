@@ -165,7 +165,7 @@ def examens(op: Op, e: Examens) -> Sortie:
         if x.consommation == "totale" and not x.execute_le:
             raise Invalide(f"{x.id} : une consommation totale suppose un examen exécuté et daté.")
         if x.consommation == "totale" and not r["ambigue"]:
-            epuises[cible[0]] = x
+            epuises.setdefault(cible[0], []).append(x)
         if x.consommation == "non_precisee" and x.execute_le:
             alertes.append(f"{x.id} : quantité restante non précisée, à confirmer par le dépositaire.")
         res.append({**x.model_dump(), "citation": op.citer(x.citation)["ref"] if x.citation else None, "etat": "résultat signé" if x.resultat else "exécuté" if x.execute_le else "demandé", "affectations": cible})
@@ -174,7 +174,7 @@ def examens(op: Op, e: Examens) -> Sortie:
         r = refs[x.reference]
         if r["ambigue"]:
             continue
-        for c, y in epuises.items():
+        for c, y in ((c, y) for c, ys in epuises.items() for y in ys):
             if y.id != x.id and _descend(ns, c, r["affectations"][0]):
                 ordre = avant(y.execute_le, x.execute_le)
                 if ordre:
