@@ -1,4 +1,5 @@
 // Client HTTP typé depuis OpenAPI. Seule porte vers le serveur : jeton CSRF, clé d'idempotence, erreurs structurées.
+import type { Reponse } from './modeles'
 import type { Routes } from './schema'
 
 export const BASE = '/api/v1'
@@ -31,7 +32,7 @@ export function ecouterExpiration(f: Ecouteur) {
   return () => void surExpiration.delete(f)
 }
 
-type Cle = keyof Routes
+export type Cle = keyof Routes
 type SiVide<T, N extends string> = Record<never, never> extends T ? { [K in N]?: T } : { [K in N]: T }
 export type Options<K extends Cle> = SiVide<Routes[K]['chemin'], 'chemin'> & SiVide<Routes[K]['requete'], 'requete'> &
   (Routes[K]['corps'] extends undefined ? { corps?: undefined } : { corps: Routes[K]['corps'] }) & { cle?: string; signal?: AbortSignal }
@@ -80,10 +81,10 @@ async function envoyer<T>(methode: string, url: string, corps: unknown, cle?: st
 }
 
 /** Appel d'une route connue d'OpenAPI : chemin, paramètres et corps sont vérifiés à la compilation. */
-export function appeler<T, K extends Cle = Cle>(route: K, o: Options<K>): Promise<T> {
+export function appeler<K extends Cle>(route: K, o: Options<K>): Promise<Reponse<K>> {
   const i = (route as string).indexOf(' ')
   const p = o as { chemin?: Record<string, unknown>; requete?: Record<string, unknown>; corps?: unknown; cle?: string; signal?: AbortSignal }
-  return envoyer<T>((route as string).slice(0, i), adresse((route as string).slice(i + 1), p.chemin, p.requete), p.corps, p.cle, p.signal)
+  return envoyer<Reponse<K>>((route as string).slice(0, i), adresse((route as string).slice(i + 1), p.chemin, p.requete), p.corps, p.cle, p.signal)
 }
 
 /** Opération Mnn.k : la route est composée depuis le catalogue, l'entrée est validée par le serveur. */

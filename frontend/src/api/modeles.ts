@@ -1,5 +1,6 @@
 // Formes des réponses. OpenAPI décrit les requêtes ; les réponses sont des objets libres côté serveur, leur forme est donc tenue ici.
 import type { SchemaJson } from '../formulaire/schema'
+import type { Routes, Schemas } from './schema'
 
 export type Role = 'responsable' | 'analyste' | 'relecteur' | 'consultation' | 'service'
 export interface Profil { id: string; login: string; nom: string; admin_technique: boolean; csrf: string | null }
@@ -68,7 +69,7 @@ export interface Bilan {
   controles: { etat: string; debut: number; fin: number; operateur: string; note: string; le: string }[]
 }
 export interface CouverturePiece { source: string; titre: string; support: string; etat: string; transcription_rev: number; bilans: Bilan[] }
-export interface Capacites {
+export interface Installation {
   modules: { disponibles: number; total: number; absents: string[] }; operations: { disponibles: number; total: number }
   lecture_automatique: { disponible: boolean; langues: string[] }; demonstration: boolean
 }
@@ -125,3 +126,60 @@ export interface BlocScene { type: 'scene3d'; titre: string; unite: string; oeil
 export interface BlocBandes { type: 'bandes'; titre: string; unite: string; total: number | null; pistes: { nom: string; plages: [Nombre, Nombre][] }[] }
 export interface BlocCalcul { type: 'calcul'; titre: string; code: string; entrees: Record<string, unknown>; resultat: Record<string, unknown>; phrase: string }
 export type Bloc = BlocCitation | BlocTexte | BlocListe | BlocTableau | BlocFrise | BlocGraphe | BlocMatrice | BlocComparaison | BlocPlan | BlocCoupe | BlocScene | BlocBandes | BlocCalcul
+
+// --- Réponse de chaque route lue par l'interface ----------------------------------------------------
+type Libre = Record<string, unknown>
+export interface Reponses {
+  'GET /sante': { base: string; initialise: boolean }
+  'POST /initialisation': Profil; 'POST /session': Profil; 'GET /session': Profil; 'GET /utilisateurs': Compte[]
+  'GET /installation': Installation; 'POST /demonstration': { id: string; nouveau: boolean }; 'GET /methode': Module[]; 'GET /objets/schemas': Record<string, SchemaJson>
+  'GET /cases': Dossier[]; 'POST /cases': Dossier; 'GET /cases/{case}': Dossier; 'PATCH /cases/{case}': Dossier
+  'GET /cases/{case}/members': Membre[]; 'PUT /cases/{case}/members': Membre[]; 'DELETE /cases/{case}/members/{login}': Membre[]
+  'GET /cases/{case}/sources': Bibliotheque; 'GET /cases/{case}/sources/{source}': Piece; 'GET /cases/{case}/sources/{source}/units': Unites
+  'POST /cases/{case}/sources/{source}/spans': { ref: string; texte: string }; 'GET /cases/{case}/citation': Citation
+  'POST /cases/{case}/citation/controle': { ref: string; texte: string; alertes: string[]; fragilites: { repere: string; texte: string; nature: string }[] }
+  'POST /cases/{case}/sources/{source}/ocr': { source: string; lues: string[]; echecs: Record<string, string>; restantes: number; etat: string }
+  'GET /cases/{case}/hors-circuit': { pieces: { code: string; titre: string; etat: string; motif: string }[] }
+  'GET /cases/{case}/coverage': { pieces: CouverturePiece[] }; 'GET /cases/{case}/search': Recherche
+  'GET /cases/{case}/vues/tableau': TableauDeBord; 'GET /cases/{case}/vues/activite': Activite; 'GET /cases/{case}/vues/objets': ListeObjets
+  'GET /cases/{case}/vues/pieces/{source}/usages': { source: string; passages: PassageCite[] }
+  'GET /cases/{case}/graph': { total: number; tronque: boolean; isoles: number; noeuds: BlocGraphe['noeuds']; aretes: (BlocGraphe['aretes'][number] & { refs: string[] })[] }
+  'GET /cases/{case}/timeline': Chronologie; 'GET /cases/{case}/operations': Operation[]; 'GET /cases/{case}/modules/{module}': VueModule
+  'GET /cases/{case}/fiches/{code}': Fiche & { dependances: Objet['dependances'] }
+  'POST /cases/{case}/fiches/{code}/recalcul': { code: string; rev_avant: number; rev_apres: number; changees: string[]; avant: Record<string, Libre>; apres: Record<string, Libre>; a_revoir: string[]; erreurs: Record<string, string> }
+  'GET /cases/{case}/objects/{code}': Objet; 'POST /cases/{case}/objects/{code}/revisions': Objet; 'GET /cases/{case}/objects/{code}/revisions': RevisionObjet[]
+  'GET /cases/{case}/impacts': { elements: { code: string; categorie: string; titre: string; etat: string; a_reexaminer: boolean; motif: string | null }[] }
+  'GET /cases/{case}/revisions': { revision: number; total: number; decisions: Decision[] }
+  'POST /cases/{case}/tests/{test}/freeze': { code: string; rev: number; etat: string; qualification: string; reserve: string | null }
+  'POST /cases/{case}/holds/{hold}/release': { reserve: string; source: string; deja: boolean; impacts: string[] }
+  'GET /commandes': { plans: { commande: string; libelle: string; modules: string[] }[]; directes: Record<string, string> }; 'GET /roles': RoleAgent[]
+  'GET /fournisseurs': Fournisseur[]; 'PUT /fournisseurs/{nom}': Fournisseur[]; 'POST /fournisseurs/{nom}/verification': { joignable: boolean; modele_present?: boolean; motif?: string } & Libre
+  'GET /capacites': Plafonds; 'PUT /capacites': Plafonds; 'POST /cases/{case}/plans': PlanAgents; 'POST /cases/{case}/runs': DetailExecution; 'GET /cases/{case}/runs': Execution[]
+  'GET /cases/{case}/runs/{run}': DetailExecution; 'GET /cases/{case}/runs/{run}/envoi': EnvoiApercu; 'GET /cases/{case}/runs/{run}/tasks/{task}': TacheDetail
+  'GET /cases/{case}/proposals': { total: number; elements: Proposition[] }; 'GET /cases/{case}/proposals/{proposal}': Proposition
+  'POST /cases/{case}/proposals/{proposal}/review': { proposition: Proposition; fiche: Fiche | null }
+  'GET /cases/{case}/exports': Objet[]; 'POST /cases/{case}/exports': Objet; 'POST /cases/{case}/registre/apercu': LotRegistre; 'POST /restaurations/controle': ControleArchive
+  'POST /restaurations': { dossier: string; complete: boolean } & Libre
+  'GET /cases/{case}/correspondances': { code: string; valeur: string }[]
+}
+export type Reponse<K> = K extends keyof Reponses ? Reponses[K] : Libre
+
+// --- Agents, exports et registre : formes décrites par OpenAPI ou par backend/agents/LISEZ-MOI.md --------
+export type PlanAgents = Routes['POST /cases/{case}/plans']['reponse']
+export type Execution = Routes['GET /cases/{case}/runs']['reponse'][number]
+export type DetailExecution = Routes['GET /cases/{case}/runs/{run}']['reponse']
+export type TacheVue = Schemas['TacheVue']
+export type TacheDetail = Schemas['TacheDetail']
+export type Fournisseur = Schemas['FournisseurVue']
+export type RoleAgent = Schemas['RoleVue']
+export interface Proposition extends Omit<Schemas['PropositionVue'], 'etat'> {
+  etat: string; hypotheses?: string[]; calculs?: string[]; contrepoint?: string | null; prochaine_verification?: string | null; entree?: Record<string, unknown> | null
+  erreurs?: unknown[]; artefact?: string | null; changements?: string[]; desaccord_avec?: string | null; remplace?: string | null; resultat?: { fiche: string; rev: number } | null; details_calculs?: Record<string, unknown>
+}
+export interface EnvoiApercu {
+  run: string; envoyable: boolean; empreinte: string; accord: { nom: string; le: string } | null
+  envois: { tache: string; role: string; destination: string; modele: string | null; refus: { source: string | null; motif: string }[]; substitutions: number; fragments: { ref: string; montre: string; texte: string }[]; requete: unknown }[]
+}
+export interface Plafonds { serveur: number; categorie: Record<string, number>; fournisseur: Record<string, number>; dossier: number; utilisateur: number; actives?: number }
+export interface LotRegistre { lot: string; nombres: Record<string, number>; ignores: unknown[]; colonnes_absentes: Record<string, string[]>; lignes: { onglet: string; ligne: number; etat: string; motifs: string[]; code?: string; contenu?: Record<string, unknown> | null; brut?: Record<string, unknown> }[] }
+export interface ControleArchive extends Record<string, unknown> { code: string; revision: number; cree_le: string; nombres: Record<string, number>; manquants?: string[]; alteres?: string[] }

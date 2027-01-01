@@ -49,7 +49,9 @@ for (const [chemin, methodes] of Object.entries(api.paths).sort(([a], [b]) => (a
     const objet = (ps) => (ps.length ? `{ ${ps.map((p) => `${cle(p.name)}${p.required ? '' : '?'}: ${type(p.schema)}`).join('; ')} }` : 'Vide')
     const contenu = d.requestBody?.content ?? {}
     const corps = contenu['application/json'] ? type(contenu['application/json'].schema) : Object.keys(contenu).length ? 'FormData' : 'undefined'
-    l.push(`  ${JSON.stringify(`${m.toUpperCase()} ${chemin.replace('/api/v1', '')}`)}: { chemin: ${objet(par('path'))}; requete: ${objet(par('query'))}; corps: ${corps} }`)
+    const ok = d.responses?.['200'] ?? d.responses?.['201']
+    const reponse = ok?.content?.['application/json'] ? type(ok.content['application/json'].schema) : 'unknown'
+    l.push(`  ${JSON.stringify(`${m.toUpperCase()} ${chemin.replace('/api/v1', '')}`)}: { chemin: ${objet(par('path'))}; requete: ${objet(par('query'))}; corps: ${corps}; reponse: ${reponse} }`)
   }
 }
 l.push('}', '', 'export type Vide = Record<never, never>', '')

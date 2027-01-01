@@ -27,6 +27,7 @@ from backend.documents import importer as imp
 from backend.documents import plages_source
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import EnAttente, ErreurMetier, Introuvable, Invalide
+from backend.domain.objets import MODELES
 from backend.modules import cadre
 from backend.modules.m18_horloges import decalage_origines, lire_evenement
 from backend.storage import depot
@@ -59,8 +60,8 @@ def _langues() -> list[str]:
     return [x for x in r.stdout.splitlines()[1:] if x in ("fra", "eng")]
 
 
-@router.get("/capacites")
-def capacites(_: Utilisateur) -> dict:
+@router.get("/installation")
+def installation(_: Utilisateur) -> dict:
     """Ce que cette installation sait faire, constaté et non annoncé."""
     ops = [o["id"] for m in cadre.catalogue().values() for o in m["operations"]]
     complets = [m["id"] for m in cadre.catalogue().values() if all(o["id"] in cadre.OPERATIONS for o in m["operations"])]
@@ -68,6 +69,12 @@ def capacites(_: Utilisateur) -> dict:
             "operations": {"disponibles": sum(o in cadre.OPERATIONS for o in ops), "total": len(ops)},
             "lecture_automatique": {"disponible": bool(_langues()), "langues": _langues()},
             "demonstration": _demonstration() is not None}
+
+
+@router.get("/objets/schemas")
+def schemas_objets(_: Utilisateur) -> dict:
+    """Forme des objets partagés, pour le formulaire de révision."""
+    return {cat: m.model_json_schema() for cat, m in MODELES.items()}
 
 
 def _demonstration():

@@ -10,11 +10,11 @@ def _evenement(c, libelle, a, b, ref, **kw):
 
 
 def test_capacites_constatees(client):
-    r = client.http.get("/api/v1/capacites").json()
+    r = client.http.get("/api/v1/installation").json()
     assert r["modules"]["total"] == 52 and r["operations"]["total"] == 260
     assert r["modules"]["disponibles"] + len(r["modules"]["absents"]) == 52
     client.http.cookies.clear()
-    assert client.http.get("/api/v1/capacites").status_code == 401
+    assert client.http.get("/api/v1/installation").status_code == 401
 
 
 def test_demonstration_isolee_et_rouverte(compte):
