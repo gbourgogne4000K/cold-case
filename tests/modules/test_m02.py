@@ -8,7 +8,7 @@ from sqlalchemy import select
 from backend.storage.base import transaction
 from backend.storage.models import Audit, Evenement, Manifeste, Parametre, User
 from tests.agents.doubles import Double, flux_anthropic, sortie_m09
-from tests.agents.outils import vider
+from tests.agents.outils import file_vide, vider  # noqa: F401
 from tests.analysis.vues import verifier_vues
 
 

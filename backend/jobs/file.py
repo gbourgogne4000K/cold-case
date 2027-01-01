@@ -46,6 +46,7 @@ class Possession:
     numero: int
     travailleur: str
     fournisseur: str | None
+    reglages: Reglages = field(default_factory=Reglages)   # délais du travailleur qui la détient
 
 
 @dataclass
@@ -195,7 +196,7 @@ def reserver(travailleur: str, reglages: Reglages | None = None) -> Possession |
             t.bail_jusqu_a, t.demarre_le, t.pas_avant = maintenant + dt.timedelta(seconds=r.bail_s), maintenant, None
             db.add(Tentative(tache_id=t.id, numero=t.tentative, jeton=t.jeton, travailleur=travailleur, fournisseur=c.fournisseur))
             _passer(db, run, t, "actif")
-            return Possession(t.id, run.id, run.case_id, t.code, t.genre, t.role, t.jeton, t.tentative, travailleur, c.fournisseur)
+            return Possession(t.id, run.id, run.case_id, t.code, t.genre, t.role, t.jeton, t.tentative, travailleur, c.fournisseur, r)
     return None
 
 
@@ -226,12 +227,11 @@ def _rendre_budget(run: Execution, t: Tache, u: Usage) -> None:
 
 # --- Bail ------------------------------------------------------------------------------------------
 
-def renouveler(p: Possession, reglages: Reglages | None = None) -> bool:
+def renouveler(p: Possession) -> bool:
     """Prolonge le bail. Faux si la tâche a été annulée, reprise ou si le bail est déjà passé."""
-    r = reglages or Reglages()
     with transaction() as db:
         res = db.execute(text("update taches set bail_jusqu_a = clock_timestamp() + make_interval(secs => :s) "
-                              "where id = :t and jeton = :j and etat = 'actif' and bail_jusqu_a > clock_timestamp()"), {"s": r.bail_s, "t": p.tache, "j": p.jeton})
+                              "where id = :t and jeton = :j and etat = 'actif' and bail_jusqu_a > clock_timestamp()"), {"s": p.reglages.bail_s, "t": p.tache, "j": p.jeton})
         return res.rowcount == 1
 
 
@@ -300,7 +300,7 @@ def publier(db: Session, p: Possession, d: Depot, avant=None) -> str:
             _clore_tentative(db, tent, Depot("", issue="annulee" if annulee else "bail_perdu", usage=d.usage,
                                              erreur="Réponse arrivée après l'annulation." if annulee else "Réponse arrivée après l'expiration du bail."))
             if t.jeton == p.jeton and t.etat == "actif":   # bail passé, personne n'a encore repris la tâche
-                _reculer(db, run, t, "Bail expiré avant la publication.", Reglages())
+                _reculer(db, run, t, "Bail expiré avant la publication.", p.reglages)
                 propager(db, run)
         return "refuse"
     if avant is not None:
@@ -313,7 +313,7 @@ def publier(db: Session, p: Possession, d: Depot, avant=None) -> str:
     return "publie"
 
 
-def reculer(p: Possession, motif: str, issue: str, usage: Usage, reglages: Reglages | None = None) -> None:
+def reculer(p: Possession, motif: str, issue: str, usage: Usage) -> None:
     """Erreur passagère : nouvelle tentative plus tard, en nombre borné."""
     with transaction() as db:
         run = verrouiller_run(db, p.run)
@@ -323,7 +323,7 @@ def reculer(p: Possession, motif: str, issue: str, usage: Usage, reglages: Regla
             _rendre_budget(run, t, usage)
             _clore_tentative(db, tent, Depot("", issue=issue, erreur=motif, usage=usage))
         if t.jeton == p.jeton and t.etat == "actif":
-            _reculer(db, run, t, motif, reglages or Reglages())
+            _reculer(db, run, t, motif, p.reglages)
             propager(db, run)
 
 

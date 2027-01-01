@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from tests.agents.outils import Observateur, lancer, taches, vider
+from tests.agents.outils import file_vide, Observateur, lancer, taches, vider  # noqa: F401
 from tests.analysis.vues import verifier_vues
 from tests.modules.outils import hypothese
 

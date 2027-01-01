@@ -52,6 +52,7 @@ class _Depart:
     appels_max: int
     jetons_max: int
     distant: bool
+    perime: _Arret | None = None   # entrées changées pendant l'appel : la réponse sera gardée, sans être proposée
 
 
 def traiter(p: Possession, annule: threading.Event) -> None:
@@ -197,7 +198,11 @@ def _essayer(p: Possession, d: _Depart, sortie) -> list[contrat.Validee]:
     from backend.storage.base import fabrique
     db = fabrique()()
     try:
-        _, _, ctx = _charger(db, p)
+        try:
+            _, _, ctx = _charger(db, p)
+        except _Arret as a:
+            d.perime = a
+            return [contrat.Validee(x) for x in sortie.proposals]
         return contrat.valider(ctx, d.atelier.contexte, d.operations, sortie, d.atelier.calculs)
     finally:
         db.rollback()
@@ -211,7 +216,7 @@ def promouvoir(p: Possession, d: _Depart, sortie: contrat.SortieAgent, validees:
         depot.verrouiller(db, case)
         try:
             _charger(db, p)
-            perime = None
+            perime = d.perime
         except _Arret as a:
             perime = a
         bonnes = [v for v in validees if not v.erreurs]

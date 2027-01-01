@@ -55,7 +55,7 @@ class Travailleur:
         """Renouvelle le bail. Sa perte (annulation, reprise ailleurs) interrompt le traitement."""
         while not fini.wait(self.reglages.bail_s / 3):
             try:
-                if not file.renouveler(p, self.reglages):
+                if not file.renouveler(p):
                     annule.set()
                     return
             except OperationalError:

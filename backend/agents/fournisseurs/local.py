@@ -5,6 +5,7 @@ import ipaddress
 import json
 import socket
 import threading
+import time
 from urllib.parse import urlsplit
 
 import httpx
@@ -94,10 +95,11 @@ class ConversationLocale:
         # L'appel bloque dans son fil ; une annulation rend la main sans l'attendre, et sa réponse est ignorée.
         fil = threading.Thread(target=appel, daemon=True)
         fil.start()
-        while fil.is_alive() and not annule.is_set():
+        limite = time.monotonic() + self.r.delai_s + 1
+        while fil.is_alive() and not annule.is_set() and time.monotonic() < limite:
             fil.join(0.05)
-        if annule.is_set() and not res:
-            raise Passagere("Appel abandonné après annulation.")
+        if not res:
+            raise Passagere("Appel abandonné après annulation." if annule.is_set() else "Le modèle local n'a pas répondu dans le délai.")
         r = res[0]
         if isinstance(r, httpx.TimeoutException):
             raise Passagere("Le modèle local n'a pas répondu dans le délai.")

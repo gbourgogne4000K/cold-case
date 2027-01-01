@@ -5,6 +5,9 @@ import json
 import threading
 import uuid
 
+import pytest
+from sqlalchemy import text
+
 from backend.agents.fournisseurs import simule
 from backend.jobs.reglages import Reglages
 from backend.jobs.travailleur import Travailleur
@@ -13,6 +16,13 @@ from backend.storage.models import Tache
 
 VITE = Reglages(bail_s=30, pause_s=0.01, recul_s=0, recul_max_s=0)
 ATTENTE = 20   # garde-fou : une barrière jamais franchie fait échouer le test, elle ne le rend pas lent
+
+
+@pytest.fixture(autouse=True)
+def file_vide(base_de_test):
+    """La base sert à tous les tests d'un processus : aucune tâche d'un test précédent ne doit rester à prendre."""
+    with transaction() as db:
+        db.execute(text("update taches set etat = 'annule' where etat in ('planifie','pret','actif','nouvelle_tentative','pause')"))
 
 
 def lancer(c, commande="/LOT", statut=201, **o):

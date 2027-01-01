@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+import time
 
 from .base import (
     Definitive,
@@ -77,11 +78,14 @@ class ConversationAnthropic:
     def generer(self, annule: threading.Event) -> Reponse:
         import anthropic
         import httpx2
+        limite = time.monotonic() + self.r.delai_s
         try:
             with self.client.messages.stream(**self._parametres()) as flux:
                 for _ in flux:
                     if annule.is_set():
                         raise IssueInconnue("Appel interrompu après annulation.")
+                    if time.monotonic() > limite:
+                        raise IssueInconnue("Délai de la tâche dépassé pendant la réponse.")
                 m = flux.get_final_message()
         except anthropic.APITimeoutError as e:
             if isinstance(e.__cause__, httpx2.ConnectTimeout):

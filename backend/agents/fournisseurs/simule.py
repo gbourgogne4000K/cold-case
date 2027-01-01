@@ -32,7 +32,7 @@ OBSERVATEURS: list[Callable[[Requete], None]] = []
 _DOUTE = re.compile(r"\b(je ne sais (?:plus|pas)|je ne me (?:rappelle|souviens) (?:plus|pas)|aucun souvenir|peut[- ]être)\b", re.IGNORECASE)
 _RESERVE = re.compile(r"\b(je crois|il me semble|je pense|vers|environ|à peu près|probablement|peu après|peu avant)\b", re.IGNORECASE)
 _NEGATION = re.compile(r"(?:\bne\b|\bn['’])\s*\S+.*?\b(?:pas|plus|jamais|aucune?|rien|personne)\b|\b(?:aucune?|jamais|personne)\b", re.IGNORECASE)
-_PHRASE = re.compile(r"[^.!?]+(?:[.](?=\d)[^.!?]*)*[.!?]+")
+_PHRASE = re.compile(r"[^.!?]+(?:[.!?](?=[^\s.!?»\"])[^.!?]*)*[.!?]+")   # un point suivi d'une lettre ou d'un chiffre ne finit pas la phrase
 _QUANTITE = re.compile(r"\d[\d\s]*(?:[.,]\d+)?\s*(?:m|km|cm|s|min|h|m/s|km/h|kg|g|l|ans?|jours?)\b")
 _DISTANCE = re.compile(r"(?<![\d,.])(\d+(?:[.,]\d+)?)\s*(?:m|mètres)(?![/\w])")
 _VITESSE = re.compile(r"(?<![\d,.])(\d+(?:[.,]\d+)?)\s*m/s\b")

@@ -652,17 +652,29 @@ def extraits_compares(code: str, ctx: Lecture) -> dict:
 
 # --- Flux ------------------------------------------------------------------------------------------
 
+_ECRIVAINS = text("""select count(*) from pg_locks where locktype = 'relation' and relation = 'evenements'::regclass and mode = 'RowExclusiveLock' and granted
+                     and database = (select oid from pg_database where datname = current_database())""")
+_ANCIENS = text("age(evenements.xmin) > age(pg_snapshot_xmin(pg_current_snapshot())::xid)")
+
+
 def _lire_flux(case: str, run: str | None, jeton: str | None, apres: int) -> tuple[list[str], int]:
     """Un pas du flux, dans sa propre transaction. Session, droits et masquages sont relus à chaque pas.
 
-    Seuls les événements dont toutes les transactions antérieures sont closes sont lus : un numéro plus petit ne peut plus apparaître ensuite.
+    Un numéro plus petit ne doit pas apparaître après coup. Les événements d'une exécution sont écrits sous son verrou, donc dans l'ordre.
+    Pour le dossier entier : on relève le dernier numéro visible, on vérifie que plus personne n'écrit, puis on relit jusqu'à ce numéro.
+    S'il reste un écrivain, seuls passent les événements plus anciens que toute transaction ouverte.
     """
     with transaction() as db:
         u, _ = comptes.session(db, jeton)
         ctx = domaine.ouvrir(db, case, u, droits.LIRE)
-        q = select(Evenement).where(Evenement.case_id == ctx.case.id, Evenement.id > apres, text("age(evenements.xmin) > age(pg_snapshot_xmin(pg_current_snapshot())::xid)"))
+        q = select(Evenement).where(Evenement.case_id == ctx.case.id, Evenement.id > apres)
         if run is not None:
             q = q.where(Evenement.run_id == _run(ctx, run).id)
+        else:
+            dernier = db.scalar(select(func.max(Evenement.id)).where(Evenement.case_id == ctx.case.id, Evenement.id > apres))
+            if dernier is None:
+                return [], apres
+            q = q.where(Evenement.id <= dernier, *([_ANCIENS] if db.scalar(_ECRIVAINS) else []))
         es = list(db.scalars(q.order_by(Evenement.id).limit(200)))
         if not es:
             return [], apres
