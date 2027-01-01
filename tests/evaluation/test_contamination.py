@@ -201,7 +201,7 @@ def test_seul_le_paquet_d_evaluation_connait_ses_tables():
     """Aucun module, agent, recherche ou export n'importe le dispositif ; le scellé n'a qu'un lecteur."""
     for f in (RACINE / "backend").rglob("*.py"):
         t, r = f.read_text(encoding="utf-8"), f.relative_to(RACINE / "backend").as_posix()
-        if not r.startswith("evaluation/") and r != "api/routes_evaluation.py" and "versions/" not in r:
+        if not r.startswith("evaluation/") and r not in ("api/routes_evaluation.py", "migrations/env.py") and "versions/" not in r:   # env.py compare des schémas, il ne lit aucune ligne
             assert "backend.evaluation" not in t and "evaluation_scelles" not in t, r
         elif r not in ("evaluation/scelle.py", "evaluation/modeles.py") and "versions/" not in r:
             assert not re.search(r"\bScelle\b", t), r

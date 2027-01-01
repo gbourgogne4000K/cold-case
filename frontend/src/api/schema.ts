@@ -15,6 +15,7 @@ export interface Schemas {
   Alternatives: { alternatives: Array<Schemas["Alternative"]> }
   Ambigues: { mentions?: Array<Schemas["Mention"]> }
   Ancien: { rapport: string; ancienne_question: string; methode?: string | null; resultat: string; limites?: string | null; nouvelle_question: string }
+  Angle: { nom: string; direction: [string, string, string]; demi_largeur: string; motif: string }
   Annexe: { decharge?: Array<string>; incertitudes: Array<string>; corrections?: Array<string> }
   Annonce: { source: string; pages: number }
   Appel_Accompagner_: { donnees: Schemas["Accompagner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -377,6 +378,7 @@ export interface Schemas {
   Limite: { genre: "melange" | "qualite" | "controle" | "comparaison" | "quantite"; citation: string }
   Limites: { support: "rapport_complet" | "extrait" | "resume"; limites?: Array<Schemas["Limite"]> }
   Localiser: { sans_objet?: boolean; zone?: string | null; incertitude?: string | null; citation?: string | null; personne_placee_en_un_point?: boolean }
+  Luminaire: { citation?: string | null; hypothese?: boolean; nom: string; x: string; y: string; z: string; motif: string }
   Manques: { manques?: Array<Schemas["NonFait"]>; rien_d_autre?: boolean }
   Marquer: { marques: Array<Schemas["backend__modules__m38_scenarios__Marque"]> }
   Masque: { ref: string; nature: "coordonnees" | "detail_intime" | "proche" | "autre" }
@@ -760,7 +762,7 @@ export interface Schemas {
   backend__modules__m22_deplacements__Suivi: { personne: string; passage: string; citation: string }
   backend__modules__m23_visibilite__Conclure: { etablis?: Array<Schemas["Acquis"]> }
   backend__modules__m23_visibilite__Position: { citation?: string | null; hypothese?: boolean; x: string; y: string; z: string; incertitude_z?: string | null }
-  backend__modules__m23_visibilite__Varier: { variations: Array<Schemas["Variation"]> }
+  backend__modules__m23_visibilite__Varier: { variations?: Array<Schemas["Variation"]>; angles?: Array<Schemas["Angle"]>; luminaires?: Array<Schemas["Luminaire"]> }
   backend__modules__m24_environnement__Distinguer: { etapes: Array<Schemas["backend__modules__m24_environnement__Etape"]>; autres_origines?: Array<Schemas["AutreOrigine"]>; recherche?: string | null }
   backend__modules__m24_environnement__Element: { nom: string; type: "ouverture" | "cloison" | "bruit_de_fond" | "trafic" | "relief" | "meteo" | "eclairage"; etat_epoque?: string | null; citation?: string | null; etat_actuel?: string | null }
   backend__modules__m24_environnement__Etape: { etape: "transmission" | "audibilite" | "reconnaissance" | "localisation" | "datation"; statut: "etablie" | "contredite" | "ouverte"; citation?: string | null }
@@ -852,7 +854,7 @@ export interface Schemas {
   backend__modules__x01_reponses__Demande: { question: string; affaire: string; lignes: Array<Schemas["Ligne"]>; decision?: string | null; hypotheses?: Array<string>; depositaire?: string | null }
   backend__modules__x01_reponses__Rapprocher: { avis?: Array<Schemas["backend__modules__x01_reponses__Avis"]> }
   backend__modules__x01_reponses__Reponse: { objet?: string | null; face?: string | null; fraction?: string | null; examen?: string | null; lieu?: string | null; debut?: string | null; fin?: string | null; id: string; citation: string; affaire?: string | null; nature: "resultat" | "resultat_negatif" | "non_concluant" | "non_realisee" | "partielle" | "renvoi"; contenu: string; objets_couverts?: Array<string>; renvoi_vers?: string | null; plages_fournies?: Array<Array<string>> }
-  backend__modules__x02_precisions__Appui: { champ: "sujet" | "objet" | "verbe" | "heure" | "intervalle" | "polarite" | "mode" | "localisation" | "certitude"; citation: string; famille?: string | null; documente: string; ne_documente_pas: string; debut?: string | null; fin?: string | null; repond: boolean }
+  backend__modules__x02_precisions__Appui: { champ: "sujet" | "objet" | "verbe" | "heure" | "intervalle" | "polarite" | "mode" | "localisation" | "certitude"; maillon?: string | null; citation: string; famille?: string | null; documente: string; ne_documente_pas: string; debut?: string | null; fin?: string | null; repond: boolean }
   backend__modules__x02_precisions__Comparer: {  }
   backend__modules__x02_precisions__Maillon: { id: string; citation: string; assertion?: string | null; reprend?: Array<string>; sujet?: string | null; objet?: string | null; verbe?: string | null; localisation?: string | null; debut?: string | null; fin?: string | null; duree_affirmee?: boolean; marge?: boolean; polarite?: "affirmative" | "negative" | "indeterminee"; mode: "direct" | "rapporte"; certitude?: "inconnue" | "possible" | "probable" | "certain" }
   backend__modules__x03_fragments__Combiner: { meme_identifiant: boolean }
@@ -861,7 +863,7 @@ export interface Schemas {
   backend__modules__x04_inverse__Chercher: {  }
   backend__modules__x04_inverse__Detail: { citation?: string | null; hypothese?: boolean; nom: string; x: string; y: string; z: string }
   backend__modules__x04_inverse__Grille: { x_min: string; x_max: string; y_min: string; y_max: string; pas: string; hauteur: string }
-  backend__modules__x04_inverse__Obstacle: { citation?: string | null; hypothese?: boolean; nom: string; x1: string; y1: string; x2: string; y2: string; bas?: string; haut: string; depuis?: string | null; jusqu_a?: string | null }
+  backend__modules__x04_inverse__Obstacle: { citation?: string | null; hypothese?: boolean; nom: string; x1: string; y1: string; x2: string; y2: string; forme?: "mur" | "boite" | null; bas?: string; haut: string; depuis?: string | null; jusqu_a?: string | null }
   backend__modules__x04_inverse__Position: { nom: string; x: string; y: string; z: string }
   backend__modules__x04_inverse__Variante: { nom: string; changements: Record<string, string>; raison: string }
   backend__modules__x05_separation__Comparer: {  }
