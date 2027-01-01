@@ -77,7 +77,7 @@ def recus(r: Role, operations) -> tuple[tuple[str, ...], tuple[str, ...]]:
         if op in cadre.OPERATIONS:
             c, m = exigences(op)
             cats, modules = cats | c, modules | m
-    return tuple(dict.fromkeys([*r.categories, *sorted(cats)])), tuple(dict.fromkeys([*(m for m in r.modules if any(o.startswith(f"{m}.") for o in operations)), *sorted(modules)]))
+    return tuple(dict.fromkeys([*r.categories, *sorted(cats)])), tuple(dict.fromkeys([*(m for m in r.modules if any(o.startswith(f"{m}.") for o in operations)), *sorted({o[:3] for o in operations if o[0] == "X"}), *sorted(modules)]))
 
 
 def croisements(r: Role, operations) -> list[str]:

@@ -93,13 +93,19 @@ def role(id_: str) -> Role:
 
 
 def role_du_module(module: str) -> Role:
+    if module[0] == "X":   # une extension parle du registre : jamais à un lecteur cloisonné
+        x = cadre.extensions()[module]
+        return next(r for r in (registre()[i] for i in (x["role_principal"], *x["roles"])) if not r.cloisonne)
     return next(r for r in registre().values() if module in r.modules)
+
+
+DU_SERVEUR = frozenset({"X07.4"})   # bilan de tout le dossier : un agent n'en voit qu'une partie
 
 
 def proposable(op_id: str) -> bool:
     """Un gel, une révélation ou une décision de responsable ne se propose pas : ces gestes restent humains de bout en bout."""
     d = cadre.OPERATIONS.get(op_id)
-    return d is not None and d.permission == droits.ECRIRE
+    return d is not None and d.permission == droits.ECRIRE and op_id not in DU_SERVEUR
 
 
 def presenter(r: Role) -> dict:

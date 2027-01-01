@@ -30,6 +30,9 @@ from .fournisseurs import lister, reglage
 from .roles import VERSION, proposable, registre, role_du_module
 
 
+TRANSVERSALES = ("X01", "X02", "X07")   # ajoutées à une étude enchaînée
+
+
 def _m(a: int, b: int) -> list[str]:
     return [f"M{i:02d}" for i in range(a, b + 1)]
 
@@ -167,8 +170,11 @@ def planifier(ctx: Ctx, o: Options) -> dict:
     suivant = _suivant(ctx) if commande == "/SUIVANT" else None
     if suivant and suivant["type"] == "operation":
         modules = [suivant["module"]]
+    if o.enchainer and "M37" in modules and "M51" in modules:   # une étude entière regarde toute l'affaire avant de bâtir des explications
+        modules = [*modules, *TRANSVERSALES]
     if o.modules is not None:
-        if inconnus := set(o.modules) - set(cadre.catalogue()):
+        modules = [*modules, *(m for m in o.modules if m[0] == "X" and m not in modules)]   # une extension se demande par son nom, avec n'importe quelle commande
+        if inconnus := set(o.modules) - set(cadre.catalogue()) - set(cadre.extensions()):
             raise Invalide("Modules inconnus.", modules=sorted(inconnus))
         modules = [m for m in modules if m in o.modules]
     if o.simulation is not None:
@@ -180,9 +186,10 @@ def planifier(ctx: Ctx, o: Options) -> dict:
         except ValueError:
             raise Invalide("Injection d'essai invalide.") from None
     lot, sources = _lot_sources(ctx, o)
-    etats, operations, ecartees = cadre.etats(ctx), {}, {"indisponibles": [], "deja_faites": [], "decisions_humaines": []}
+    modules = [m for m in modules if cadre.extension_active(ctx, m)]
+    etats, operations, ecartees = {**cadre.etats(ctx), **cadre.etats(ctx, annexe=True)}, {}, {"indisponibles": [], "deja_faites": [], "decisions_humaines": []}
     for m in modules:
-        for op in (x["id"] for x in cadre.catalogue()[m]["operations"]):
+        for op in (x["id"] for x in cadre.definition(m)["operations"]):
             e = etats[op]
             if not e["disponible"]:
                 ecartees["indisponibles"].append(op)
@@ -239,7 +246,7 @@ def planifier(ctx: Ctx, o: Options) -> dict:
 # Étapes d'une étude enchaînée. Chacune lit ce que les précédentes ont déposé. Une opération va dans la première où ses entrées peuvent exister.
 VAGUES: list[tuple[str, tuple[str, ...]]] = [
     ("Lectures", (*_m(1, 9), "M12", "M43")), ("Registre", (*_m(10, 11), *_m(13, 19), *_m(25, 27), *_m(29, 36))), ("Scènes et trajets", tuple(_m(20, 24))),
-    ("Scénarios", ("M37",)), ("Séquences", ("M28", "M38")), ("Épreuves", (*_m(39, 42), *_m(44, 49))), ("Synthèse", tuple(_m(50, 52)))]
+    ("Couverture", ("X07",)), ("Scénarios", ("M37",)), ("Séquences", ("M28", "M38")), ("Épreuves", (*_m(39, 42), *_m(44, 49), "X01", "X02", "X03", "X04", "X05")), ("Synthèse", (*_m(50, 52),))]
 _CROISEMENTS = {"M08": 1, "M09": 1, "M12": 2}   # rapprochements : dès que les familles, puis les événements, existent
 
 
@@ -269,7 +276,7 @@ ACCORD = "Accord d'envoi attendu : lisez ce que cette étape ajoute."
 def poursuivre(ctx: Ctx, run: Execution, rang: int) -> dict:
     """Écrit les tâches de l'étape `rang`. Une étape vide laisse la place à la suivante. Le registre n'est pas modifié."""
     o = _ajuster(Options.model_validate(run.plan["options"]))
-    etats = cadre.etats(ctx)
+    etats = {**cadre.etats(ctx), **cadre.etats(ctx, annexe=True)}
     lot = [{"source": x, "rev": depot.source(ctx, x).transcription_rev, "reperes": o.reperes.get(x)} for x in run.plan["perimetre"]["sources"]]
     sources = [depot.source(ctx, x["source"]) for x in lot]
     vagues = run.plan["vagues"]
@@ -301,6 +308,18 @@ def poursuivre(ctx: Ctx, run: Execution, rang: int) -> dict:
     attend = (run.plan.get("fournisseur") or {}).get("distant") and not envoi.accord_etude(run, lot)
     _ecrire(ctx, run, ts, o, attente=ACCORD if attend else None)
     return {"etape": vagues[rang]["nom"], "taches": [t.code for t in ts]}
+
+
+def _sujets(ctx: Ctx, provisoires: list) -> list[dict]:
+    """Lignes de la dernière couverture à développer en scénarios, celle de l'étude en cours d'abord."""
+    fiches = [v for v in [*depot.lister(ctx, "MOD", module="X07"), *(v for v in provisoires if v.objet.module == "X07")] if "1" in v.donnees["sections"]]
+    if not fiches:
+        return []
+    derniere = max(fiches, key=lambda v: v.revision.cree_le)
+    return [x for x in derniere.donnees["sections"]["1"]["sortie"]["lignes"] if x["scenario"] and x["question"]][:SUJETS_MAX]
+
+
+SUJETS_MAX = 4
 
 
 def _servies(ctx: Ctx, operations: list[str], sans_objet: list[str], provisoires: list) -> tuple[list[str], list[str]]:
@@ -390,6 +409,8 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
                 if r.id == "R11" and "M38" in operations and "M37" not in operations and hs:   # une séquence par hypothèse, mêmes contraintes
                     variantes = [(f" • {v.code}", {"question": f"Séquence de {v.code} : {v.donnees['proposition']}", "question_de": v.code},
                                   partage.repartir(c, categories, modules, autour=v.code, provisoires=provisoires)[0]) for v in hs]
+                if r.id == "R11" and "M37" in operations and (sujets := _sujets(c, provisoires)):   # un arbre par sujet retenu dans la couverture
+                    variantes = [(f" • {x['sujet']}", {"question": x["question"], "sujet": x["sujet"]}, parties[0]) for x in sujets]
                 for suffixe, extra, partie in variantes:
                     absents = {k: x for k, x in (("omis", partie.omis), ("ailleurs", partie.ailleurs)) if x}
                     q = o.question_lecture if cloisonne else o.question

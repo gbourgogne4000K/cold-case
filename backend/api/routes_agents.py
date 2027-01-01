@@ -100,7 +100,7 @@ class Parent(BaseModel):
 
 class TachePlan(BaseModel):
     code: str
-    genre: Literal["agent", "calcul", "extraction", "jonction"]
+    genre: Literal["agent", "calcul", "extraction", "jonction", "vague"]
     role: str | None
     libelle: str
     categorie: str

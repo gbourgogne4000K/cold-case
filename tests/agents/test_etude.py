@@ -159,7 +159,7 @@ def test_toutes_les_operations_ont_une_etape():
     cadre.charger()
     ops = {m: [f"{m}.{k}" for k in range(1, 6)] for m in cadre.catalogue()}
     v = _vagues(ops)
-    assert [n for n, _ in v] == [n for n, _ in VAGUES] and sorted(o for _, x in v for os in x.values() for o in os) == sorted(o for os in ops.values() for o in os)
+    assert [n for n, _ in v] == [n for n, _ in VAGUES if n != "Couverture"] and sorted(o for _, x in v for os in x.values() for o in os) == sorted(o for os in ops.values() for o in os)
 
 
 def test_une_etude_s_archive_et_se_reprend(etude):

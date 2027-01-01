@@ -23,7 +23,7 @@ from . import campagnes, corpus
 from .modeles import Campagne, Cas, ExpositionConnue, Participant, Passage, PisteGelee
 from .version import empreintes
 
-EXTENSIONS = ["X01", "X02", "X03", "X04", "X05"]
+EXTENSIONS = ["X01", "X02", "X03", "X04", "X05", "X07"]
 OUTILS = {"recherche_seule": "Lecture des pièces et recherche dans leur texte, par les seules routes de ce passage.",
           "application_initiale": "Application complète sur la copie du dossier, extensions X01 à X05 désactivées.",
           "application_augmentee": "Application complète sur la copie du dossier, extensions X01 à X05 actives."}

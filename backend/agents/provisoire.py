@@ -22,7 +22,7 @@ from backend.storage.models import Objet, Proposition, Provisoire, Revision, Tac
 PLANCHER = 5000   # bien au-delà de ce qu'un registre contient : un code provisoire se reconnaît à son numéro
 OUVERTES = ("a_examiner", "approuvee")
 CATEGORIES = ("A", "E", "H", "T", "D", "G", "ENT", "ENTR", "HOR", "SCENE", "MEDIA", "OBJ", "CORPUS", "CONCL", "CALC", "VAR", "CONF", "PISTE", "LOT", "EXP")
-_CODE = re.compile(rf"(?<!\w)(M\d\d-|{'|'.join(CATEGORIES)})(\d+)(?!\w)")
+_CODE = re.compile(rf"(?<!\w)([MX]\d\d-|{'|'.join(CATEGORIES)})(\d+)(?!\w)")
 
 
 def est_provisoire(code: str) -> bool:

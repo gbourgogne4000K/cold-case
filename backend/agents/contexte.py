@@ -253,6 +253,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
         "schema_version": "1.0", "task_id": t.code, "case_id": ctx.case.code, "run_id": run.code, "branch": "base" if cloisonne or t.branche == "base" else "variante", "case_revision": t.case_revision,
         "role_id": r.id, "role_version": r.version, "module_ids": sorted({o.split(".")[0] for o in t.operations}), "operation_ids": list(t.operations),
         "question": masques.donnees(question),
+        **({"sujet_de_couverture": t.parametres["sujet"]} if t.parametres.get("sujet") else {}),
         "input_refs": [{"source": inverse.get(x["source"], x["source"]), "revision": x["rev"], "range": x.get("reperes") or "tout"} for x in
                        sorted((x for x in t.lot if "source" in x), key=lambda x: inverse.get(x["source"], x["source"]))],
         **_absents(ctx, t),
@@ -292,7 +293,7 @@ def citations_de(v) -> list[str]:
     return [r for x in v.values() for r in citations_de(x)] if isinstance(v, dict) else []
 
 
-_OBJET = re.compile(r"(?:[AE]\d{3,}|[GDHTJ]\d{2,}|(?:ENT|HOR|SCENE|MEDIA|OBJ|ENTR|CORPUS|VAR|CONF|CONCL|CALC|EXP|LOT)\d{2,}|M\d{2}-\d{2,})")
+_OBJET = re.compile(r"(?:[AE]\d{3,}|[GDHTJ]\d{2,}|(?:ENT|HOR|SCENE|MEDIA|OBJ|ENTR|CORPUS|VAR|CONF|CONCL|CALC|EXP|LOT)\d{2,}|[MX]\d{2}-\d{2,})")
 
 
 def objets_de(v) -> list[str]:

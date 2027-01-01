@@ -267,7 +267,7 @@ def catalogue() -> dict[str, dict]:
 
 @lru_cache(maxsize=1)
 def extensions() -> dict[str, dict]:
-    """Extensions transversales X01 à X06. Elles utilisent le même cadre, mais ne comptent pas parmi les 52 modules."""
+    """Extensions transversales X01 à X07. Elles utilisent le même cadre, mais ne comptent pas parmi les 52 modules."""
     return {x["id"]: x for x in json.loads((RACINE / "spec" / "extensions.json").read_text(encoding="utf-8"))["extensions"]}
 
 

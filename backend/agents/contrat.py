@@ -27,7 +27,7 @@ class _Strict(BaseModel):
 
 class PropositionAgent(_Strict):
     kind: str = Field("proposition", max_length=60)
-    operation_id: str = Field(pattern=r"^M\d\d\.\d$")
+    operation_id: str = Field(pattern=r"^[MX]\d\d\.\d$")
     status: Literal["observation", "declaration", "calculation", "deduction", "speculation", "unverified"]
     statement: str = Field(min_length=3, max_length=4000)
     source_spans: list[str] = Field(max_length=60)
@@ -36,7 +36,7 @@ class PropositionAgent(_Strict):
     counterpoint: str | None = Field(None, max_length=2000)
     next_test: str | None = Field(None, max_length=2000)
     entree: dict | None = Field(None, description="Entrée typée de l'opération, objet ou chaîne JSON")
-    artefact: str | None = Field(None, pattern=r"^M\d\d-\d+$", description="Fiche existante à continuer")
+    artefact: str | None = Field(None, pattern=r"^[MX]\d\d-\d+$", description="Fiche existante à continuer")
     suite_de: int | None = Field(None, ge=1, description="Rang de la proposition dont celle-ci continue la fiche")
     remplace: int | None = Field(None, ge=1, description="Dans une correction : rang de la proposition refusée que celle-ci remplace")
 
@@ -190,17 +190,24 @@ def _pieces(v, revs: dict[str, int], erreurs: list[str]):
     return {_pieces(k, revs, erreurs): _pieces(x, revs, erreurs) for k, x in v.items()} if isinstance(v, dict) else v
 
 
+def _pour_conclure(sortie: SortieAgent, c: Contexte) -> set[str]:
+    """La synthèse vérifie la couverture de l'affaire : le tableau et les scénarios de l'étude doivent être là, même si l'agent ne les nomme pas."""
+    if not any(p.operation_id.startswith("M51.") for p in sortie.proposals):
+        return set()
+    return {x for x in c.fragments if x[:3] in ("X07", "M37") and provisoire.est_provisoire(x)}
+
+
 def valider(ctx: Ctx, c: Contexte, operations: list[str], sortie: SortieAgent, calculs: dict[str, dict]) -> list[Validee]:
     """Contrôle chaque proposition puis l'essaie à blanc, avec celles dont elle est la suite. À appeler dans une transaction qui sera annulée."""
     depot.verrouiller(ctx.db, ctx.case)
-    if codes := provisoire.codes_dans([[p.entree, p.artefact or "", p.result_refs] for p in sortie.proposals]) & set(c.fragments):
+    if codes := provisoire.codes_dans([[p.entree, p.artefact or "", p.result_refs] for p in sortie.proposals]) & set(c.fragments) | _pour_conclure(sortie, c):
         provisoire.monter(ctx, codes)   # présents le temps de l'essai
     res: list[Validee] = []
     revs = {x.source: int(x.ref.split("@")[1].split(":")[0]) for x in c.passages}
     for p in sortie.proposals:
         v = Validee(p)
         res.append(v)
-        if p.operation_id not in operations or p.operation_id.split(".")[0] not in c.role.modules:
+        if p.operation_id not in operations or p.operation_id[0] == "M" and p.operation_id.split(".")[0] not in c.role.modules:
             v.erreurs.append(f"{p.operation_id} n'est pas demandée à cette tâche ou n'est pas permise au rôle {c.role.id}.")
             continue
         if p.operation_id not in cadre.OPERATIONS:

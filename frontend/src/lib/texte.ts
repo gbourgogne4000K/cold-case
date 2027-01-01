@@ -21,7 +21,7 @@ export function genreRef(ref: string): GenreRef | null {
   return null
 }
 
-const DANS_TEXTE = /(?<![\w@:.])(S\d{3,}(?:@\d+)?(?::[^\s,;()«»"]*[^\s,;()«»".:])?|[MX]\d\d-\d\d+|X0[1-6]\.[1-5]|M(?:0[1-9]|[1-4]\d|5[0-2])\.[1-5]|(?:CALC|ENTR|ENT|HOR|SCENE|MEDIA|OBJ|CORPUS|VAR|CONF|CONCL)\d{2,}|[AE]\d{3,}|[GDHTJ]\d{2,})(?![\w-])/g
+const DANS_TEXTE = /(?<![\w@:.])(S\d{3,}(?:@\d+)?(?::[^\s,;()«»"]*[^\s,;()«»".:])?|[MX]\d\d-\d\d+|X0[1-7]\.[1-5]|M(?:0[1-9]|[1-4]\d|5[0-2])\.[1-5]|(?:CALC|ENTR|ENT|HOR|SCENE|MEDIA|OBJ|CORPUS|VAR|CONF|CONCL)\d{2,}|[AE]\d{3,}|[GDHTJ]\d{2,})(?![\w-])/g
 /** Sépare un texte libre du serveur en morceaux simples et en références à rendre cliquables. */
 export function reperer(t: string): { texte: string; ref?: string }[] {
   const r: { texte: string; ref?: string }[] = []

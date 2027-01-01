@@ -8,6 +8,7 @@ from pydantic import Field
 
 from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
+from backend.modules.x07_couverture import Sujet
 
 
 class Cadre(Entree):
@@ -17,6 +18,7 @@ class Cadre(Entree):
     objet: str = Field(min_length=1, title="Objet")
     lieu: str = Field(min_length=1, title="Lieu")
     periode: str = Field(min_length=1, title="Période")
+    sujet: Sujet | None = Field(None, title="Sujet de la couverture", description="Celui du tableau X07.1 auquel ces scénarios répondent")
 
 
 @operation("M37.1", Cadre)
