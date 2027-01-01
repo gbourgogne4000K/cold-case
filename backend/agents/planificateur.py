@@ -252,7 +252,7 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
                 variantes: list[tuple[str, dict]] = [("", {})]
                 hs = [v for v in depot.lister(c, "H") if v.objet.etat != "ecartee_sous_condition"][:H_MAX]
                 if r.id == "R11" and "M38" in operations and "M37" not in operations and hs:   # une séquence par hypothèse, mêmes contraintes
-                    variantes = [(f" • {v.code}", {"question": f"Séquence de {v.code} : {v.donnees['proposition']}"}) for v in hs]
+                    variantes = [(f" • {v.code}", {"question": f"Séquence de {v.code} : {v.donnees['proposition']}", "question_de": v.code}) for v in hs]
                 for suffixe, extra in variantes:
                     q = o.question_lecture if r.cloisonne else o.question
                     t = ajouter(genre="agent", role=r.id, categorie="inference", operations=par_role[r.id], lot=[*morceau, *objets],

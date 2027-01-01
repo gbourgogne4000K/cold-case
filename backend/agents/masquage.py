@@ -16,6 +16,21 @@ from backend.storage.models import CorrespondanceIdentite, Extrait, Objet, Revis
 MASQUE = "[masqué]"
 
 
+_JOINT = r"[\s\-\u2010-\u2015_.,]+"   # espaces de toute sorte, traits d'union, point d'initiale, virgule de « Martelin, Jean »
+
+
+def motif_nom(valeur: str) -> re.Pattern:
+    """Toutes les écritures d'un même nom : accents, casse, espacement, trait d'union, et nom de famille placé devant ou derrière."""
+    mots = [re.escape(m) for m in re.split(_JOINT, sans_accent(valeur).strip()) if m] or [re.escape(sans_accent(valeur))]
+    ordres = {_JOINT.join(x) for x in (mots, [mots[-1], *mots[:-1]], [*mots[1:], mots[0]])}
+    return re.compile(rf"(?<!\w)(?:{'|'.join(sorted(ordres))})(?!\w)", re.IGNORECASE)
+
+
+def motif_passage(extrait: str) -> re.Pattern:
+    """Un passage recopié, sans tenir compte des accents, de la casse, des coupures de ligne ni de la ponctuation finale."""
+    return re.compile(r"\s+".join(re.escape(m) for m in (sans_accent(extrait).strip(" .,;:!?«»\"") or sans_accent(extrait)).split()), re.IGNORECASE)
+
+
 @dataclass
 class Masques:
     identites: list[tuple[str, str]] = field(default_factory=list)            # (valeur réelle, code), les plus longues d'abord
@@ -43,8 +58,7 @@ class Masques:
 
     def texte(self, t: str) -> str:
         for valeur, code in self.identites:
-            motif, reduit = re.compile(rf"(?<!\w){re.escape(sans_accent(valeur))}(?!\w)"), sans_accent(t)
-            for m in reversed(list(motif.finditer(reduit))):
+            for m in reversed(list(motif_nom(valeur).finditer(sans_accent(t)))):
                 t = t[:m.start()] + code + t[m.end():]
                 self.appliques += 1
         return t
@@ -61,8 +75,10 @@ class Masques:
         """Un passage masqué recopié dans un objet, une fiche ou un résultat d'outil y est masqué aussi."""
         for zs in self.zones.values():
             for _, extrait, debut, _, mention in zs:
-                if len(extrait.strip()) > 1 and extrait in t:
-                    t = t.replace(extrait, mention)
+                trouves = list(motif_passage(extrait).finditer(sans_accent(t))) if len(extrait.strip()) > 1 else []
+                if trouves:
+                    for m in reversed(trouves):   # longueur conservée : mêmes positions dans le texte d'origine
+                        t = t[:m.start()] + mention + t[m.end():]
                     self.appliques += 1
                 elif debut is None and len(t.strip()) > 3 and t.strip(" .«»") in extrait:   # fragment d'une unité entièrement masquée
                     self.appliques += 1

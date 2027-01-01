@@ -67,6 +67,11 @@ class Contexte:
     def empreinte(self) -> str:
         return empreinte(self.requete())
 
+    def montrer(self, t: str) -> str:
+        """Un texte du serveur tel que l'agent peut le lire : identités et passages masqués, pièces sous leurs codes de lecture."""
+        t, inverse = self.masques.donnees(t), {v: k for k, v in self.alias.items()}
+        return re.sub(r"(?<!\w)S\d+(?!\w)", lambda m: inverse.get(m[0], m[0]), t) if inverse else t
+
     def reel(self, v):
         """Traduit les alias d'une sortie d'agent vers les codes du dossier."""
         if not self.alias:
@@ -209,12 +214,14 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
         if r.exploratoire and not t.parametres.get("distant") and (amont := _amont(ctx, t)):
             donnees["propositions_non_revues"] = masques.donnees(amont)
     question = (t.parametres.get("question") or (QUESTION_NEUTRE if r.cloisonne else ctx.case.question or QUESTION_NEUTRE))
+    if (h := t.parametres.get("question_de")) and h in derives_masques(ctx, masques):   # l'énoncé reformule un passage masqué
+        question = f"Séquence de {h}, dont l'énoncé est masqué."
     inverse = {v: k for k, v in alias.items()}
     consignes = {o["id"]: o["consigne"] for m in [*cadre.catalogue().values(), *cadre.extensions().values()] for o in m["operations"]}
     contrat = {
-        "schema_version": "1.0", "task_id": t.code, "case_id": ctx.case.code, "run_id": run.code, "branch": "base" if r.cloisonne else t.branche, "case_revision": t.case_revision,
+        "schema_version": "1.0", "task_id": t.code, "case_id": ctx.case.code, "run_id": run.code, "branch": "base" if r.cloisonne or t.branche == "base" else "variante", "case_revision": t.case_revision,
         "role_id": r.id, "role_version": r.version, "module_ids": sorted({o.split(".")[0] for o in t.operations}), "operation_ids": list(t.operations),
-        "question": masques.texte(question),
+        "question": masques.donnees(question),
         "input_refs": [{"source": inverse.get(x["source"], x["source"]), "revision": x["rev"], "range": x.get("reperes") or "tout"} for x in
                        sorted((x for x in t.lot if "source" in x), key=lambda x: inverse.get(x["source"], x["source"]))],
         "capabilities": list(t.parametres.get("outils", r.outils)), "policy_ref": f"{ctx.case.mode_traitement}-v1",

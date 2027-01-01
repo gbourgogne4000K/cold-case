@@ -162,6 +162,8 @@ def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage)
                 motif = e.message
             corrigee = True
             d.atelier.propositions.clear()
+            motif = d.atelier.contexte.montrer(motif)   # le contrôle relit les vrais noms : son message ne doit pas les renvoyer au modèle
+            _consigner_correction(p, motif)
             conv.corriger(motif)
     finally:
         conv.fermer()
@@ -192,6 +194,15 @@ def _outils(p: Possession, d: _Depart, demandes) -> list[tuple[str, dict]]:
         if m.requete is not None:
             m.requete = {**m.requete, "echanges": [*m.requete.get("echanges", []), *({"outil": o.nom, "arguments": o.arguments, "reponse": r} for o, (_, r) in zip(demandes, res, strict=True))]}
     return res
+
+
+def _consigner_correction(p: Possession, motif: str) -> None:
+    """Le manifeste dit tout ce qui est parti, demande de correction comprise."""
+    with transaction() as db:
+        m = db.scalar(select(Manifeste).where(Manifeste.tache_id == p.tache, Manifeste.tentative == p.numero))
+        m.fragments = [*m.fragments, {"correction": True}]
+        if m.requete is not None:
+            m.requete = {**m.requete, "echanges": [*m.requete.get("echanges", []), {"correction": motif}]}
 
 
 def _essayer(p: Possession, d: _Depart, sortie) -> list[contrat.Validee]:
