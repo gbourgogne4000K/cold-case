@@ -40,8 +40,8 @@ from backend.storage.base import Base
 from backend.storage.models import MENTIONS, Case, CaseMember, Contenu, Objet, Revision, Source, User
 
 FORMAT = "coldcase-dossier/1"
-ANCIENS_SCHEMAS = {"0001", "0002"}   # lisibles : 0002 ajoute des colonnes facultatives et des liens recalculables, 0003 ne touche pas aux dossiers
-EXCLUES = {"users", "sessions", "parametres", "idempotences", "audit", "correspondances_identites", "case_members"}
+ANCIENS_SCHEMAS = {"0001", "0002", "0003"}   # lisibles : 0002 ajoute des colonnes facultatives et des liens recalculables, 0003 ne touche pas aux dossiers, 0004 n'ajoute qu'une origine et une table jamais exportée
+EXCLUES = {"users", "sessions", "parametres", "idempotences", "audit", "correspondances_identites", "termes_examines", "case_members"}
 # Tables sans case_id : rattachées par leur parent.
 PARENTS = {"revisions": ("objet_id", "objets"), "taches_dependances": ("tache_id", "taches"), "tentatives": ("tache_id", "taches")}
 MAX = 4 * 1024**3

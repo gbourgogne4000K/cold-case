@@ -49,6 +49,7 @@ class User(Base):
     mot_de_passe: Mapped[str] = mapped_column(Text)
     admin_technique: Mapped[bool] = mapped_column(Boolean, default=False)
     compte_service: Mapped[bool] = mapped_column(Boolean, default=False)
+    automate: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))   # tenu par une IA : ses écritures portent l'origine « ia »
     actif: Mapped[bool] = mapped_column(Boolean, default=True)
     cree_le: Mapped[dt.datetime] = _maintenant()
 
@@ -269,7 +270,7 @@ class Revision(Base):
     motif: Mapped[str] = mapped_column(Text, default="")
     case_revision: Mapped[int] = mapped_column(Integer)
     cree_le: Mapped[dt.datetime] = _maintenant()
-    __table_args__ = (UniqueConstraint("objet_id", "rev"), CheckConstraint("origine in ('humain','agent','calcul','import')"))
+    __table_args__ = (UniqueConstraint("objet_id", "rev"), CheckConstraint("origine in ('humain','agent','calcul','import','ia')"))
 
 
 class Lien(Base):
@@ -492,6 +493,18 @@ class CorrespondanceIdentite(Base):
     code: Mapped[str] = mapped_column(String(30))
     valeur: Mapped[str] = mapped_column(Text)
     __table_args__ = (UniqueConstraint("case_id", "code"),)
+
+
+class TermeExamine(Base):
+    """Terme repéré dans une pièce et déclaré « pas une donnée personnelle » par un responsable. Isolé et jamais exporté, comme la concordance."""
+    __tablename__ = "termes_examines"
+    id: Mapped[uuid.UUID] = _id()
+    case_id: Mapped[uuid.UUID] = _case()
+    terme: Mapped[str] = mapped_column(Text)      # forme réduite, sans casse ni accents, pour la comparaison
+    affiche: Mapped[str] = mapped_column(Text)
+    par: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    le: Mapped[dt.datetime] = _maintenant()
+    __table_args__ = (UniqueConstraint("case_id", "terme"),)
 
 
 AVANT_TABLES = [
