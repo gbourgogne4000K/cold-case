@@ -36,9 +36,14 @@ def _code(condition: str) -> str:
     return h.hexdigest()
 
 
+def _interface() -> bytes:
+    """La page d'entrée nomme ses fichiers par leur empreinte : elle change à chaque construction différente."""
+    index = config().dossier_web / "index.html"
+    return index.read_bytes() if index.is_file() else b""
+
+
 def empreintes(db: Session) -> dict[str, str]:
     """Code, et pour les deux conditions qui emploient l'application, interface construite et réglages des fournisseurs."""
-    index = config().dossier_web / "index.html"
-    interface = index.read_bytes() if index.is_file() else b""
+    interface = _interface()
     reglages = json.dumps([[p.nom, p.valeur] for p in db.scalars(select(Parametre).where(Parametre.nom.startswith("fournisseur:")).order_by(Parametre.nom))], sort_keys=True).encode()
     return {c: hashlib.sha256(_code(c).encode() + (b"" if c == "recherche_seule" else interface + reglages)).hexdigest() for c in CONDITIONS}
