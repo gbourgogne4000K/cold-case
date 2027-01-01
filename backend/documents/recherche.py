@@ -158,6 +158,11 @@ def chercher(ctx: Ctx, q: str, *, exact: bool = False, accents: bool = False, fl
         places = sorted({p for m in motifs for p in _concordances(u.texte, m, accents)})
         resultats.append({**_localiser(retenues[u.source_id], u), "statut": "concordance", **_extrait(u.texte, places), "voisins": _voisins(ctx, u, voisins)})
     suggestions = _suggerer(ctx, formes_ok[0], base.where(~cond), retenues) if flou or total == 0 else []
+    # Le texte est montré, parfois en entier : c'est une lecture de la pièce, que le gel d'une prédiction doit connaître.
+    lues = {r["source"] for r in [*resultats, *suggestions]}
+    for s in retenues.values():
+        if s.code in lues:
+            depot.constater_ouverture(ctx, s.id)
     indexees, non_lues = nombre_indexe(ctx, list(retenues)) if retenues else (0, 0)
     filtre = bool(sources or supports or droits or producteur or date or types or personne or phase or statuts)
     return {"q": q, "mode": "expression exacte" if exact else "tous les mots", "accents": accents, "total": total, "depuis": depuis,

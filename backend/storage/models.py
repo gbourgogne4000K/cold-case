@@ -503,11 +503,12 @@ AVANT_TABLES = [
       'aaaaaaceeeeiiiinooooouuuuyyAAAAAACEEEEIIIINOOOOOUUUUYY''')) $$""",
 ]
 # Liens « mention » des révisions qui n'en ont pas : bases et archives antérieures à la migration 0002.
+# Comme à l'écriture, le motif de chaque révision compte, et le titre pour la révision courante, la seule dont il soit connu.
 MENTIONS = """
     with vises as (
       select distinct o.case_id, o.id, r.rev, m[1] as code
       from objets o join revisions r on r.objet_id = o.id,
-           regexp_matches(replace(r.donnees::text, '\\n', ' '), '(?<![A-Za-z0-9_])([A-Z]+[0-9]+(?:-[0-9]+)?)(?![A-Za-z0-9_])', 'g') m
+           regexp_matches(replace(r.donnees::text, '\\n', ' ') || ' ' || r.motif || ' ' || case when r.rev = o.rev then o.titre else '' end, '(?<![A-Za-z0-9_])([A-Z]+[0-9]+(?:-[0-9]+)?)(?![A-Za-z0-9_])', 'g') m
       where (cast(:c as uuid) is null or o.case_id = cast(:c as uuid)) and m[1] <> o.code)
     insert into liens (id, case_id, objet_id, objet_rev, nature, cible_objet, cible_source, cible_rev)
     select gen_random_uuid(), v.case_id, v.id, v.rev, 'mention', x.id, s.id, coalesce(x.rev, s.transcription_rev)
