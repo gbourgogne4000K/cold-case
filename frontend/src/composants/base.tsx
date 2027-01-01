@@ -1,10 +1,10 @@
-import { Component, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { Component, useId, useState, type ButtonHTMLAttributes, type ReactNode, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ErreurApi } from '../api/client'
 import type { Cellule } from '../api/modeles'
 import { libelle, ton as tonDe, traduireValidation, type Ton } from '../lib/libelles'
 import { genreRef, reperer } from '../lib/texte'
-import { useDossier, usePreuve } from './contextes'
+import { CtxDossier, useDossier, usePreuve } from './contextes'
 import { Icone } from './Icone'
 import { Modale } from './Modale'
 
@@ -15,6 +15,10 @@ export function Etat({ etat, texte, ton }: { etat: string; texte?: string; ton?:
 
 /** Référence citable. Passage, pièce ou objet : ouvre le volet de preuve. Opération : ouvre le module. */
 export function Ref({ r, texte }: { r: string; texte?: string }) {
+  // Hors d'un dossier (bilan de restauration, installation), la référence se lit mais n'ouvre rien.
+  return useContext(CtxDossier) ? <RefOuvrable r={r} texte={texte} /> : <span className="code">{texte ?? r}</span>
+}
+function RefOuvrable({ r, texte }: { r: string; texte?: string }) {
   const preuve = usePreuve()
   const { lien } = useDossier()
   const aller = useNavigate()

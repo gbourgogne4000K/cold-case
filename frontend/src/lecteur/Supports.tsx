@@ -95,15 +95,17 @@ export function Media(p: PropsSupport & { video: boolean }) {
   const ref = useRef<HTMLVideoElement & HTMLAudioElement>(null)
   const [t, avancer] = useState(0)
   const [de, poserDe] = useState(''), [a, poserA] = useState('')
+  const [illisible, signaler] = useState(false)
   const src = adresse('/cases/{case}/sources/{source}/original', { case: p.dossier, source: p.code })
   const bornes = (u: Unite) => [versFlottant(u.geometrie.debut_s ?? null) ?? 0, versFlottant(u.geometrie.fin_s ?? null) ?? 0]
   const courant = p.unites.findIndex((u) => { const [x, y] = bornes(u); return t >= x && t < y })
   const aller = (s: number) => { if (ref.current) { ref.current.currentTime = s; void ref.current.play().catch(() => {}) } }
   const x = versFlottant(de), y = versFlottant(a), u = p.unites.find((v) => { const [b, c] = bornes(v); return x !== null && x >= b && x < c })
-  const P = { ref, src, controls: true, preload: 'metadata', onTimeUpdate: (e: React.SyntheticEvent<HTMLMediaElement>) => avancer(e.currentTarget.currentTime) } as const
+  const P = { ref, src, controls: true, preload: 'metadata', onError: () => signaler(true), onTimeUpdate: (e: React.SyntheticEvent<HTMLMediaElement>) => avancer(e.currentTarget.currentTime) } as const
   return (
     <div className="media">
       {p.video ? <video {...P} /> : <audio {...P} />}
+      {illisible && <p className="bandeau ton-revoir" role="status">Ce navigateur ne sait pas lire ce format. La pièce est intacte : ouvrez l'original avec un autre lecteur. Ses repères de temps restent citables ci-dessous.</p>}
       <div className="intervalle">
         <strong>{afficherDuree(Math.round(t * 10) / 10)}</strong>
         <button type="button" onClick={() => poserDe(t.toFixed(2))}>Début ici</button><button type="button" onClick={() => poserA(t.toFixed(2))}>Fin ici</button>
