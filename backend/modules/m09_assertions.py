@@ -66,7 +66,7 @@ def separer(op: Op, e: Separer) -> Sortie:
         ailleurs = not _dans_la_fiche(s1, lignes[-1])
         if re.search(r"\bet\b", p.enonce):
             alertes.append(f"Proposition {i} : plusieurs verbes reliés par « et », à scinder ?")
-        if concordance.sans_appui(p.enonce, passage["texte"], *([] if ailleurs else [s1["traduction"], (s1["question"] or {}).get("texte")])):
+        if passage["texte"] and concordance.sans_appui(p.enonce, passage["texte"], *([] if ailleurs else [s1["traduction"], (s1["question"] or {}).get("texte")])):
             alertes.append(f"Proposition {i} : aucun nombre ni mot important de l'énoncé ne se retrouve dans le passage cité ({ici}). Vérifiez la ligne, ou donnez à cette proposition sa propre citation.")
         dehors += [i] if ailleurs else []
     perdus = [n for n in ("question", "traduction") if s1[n]]

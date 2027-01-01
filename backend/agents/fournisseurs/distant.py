@@ -64,7 +64,7 @@ class ConversationAnthropic:
         self.f, self.r, self.client = f, r, f.client(r.delai_s)
         self.messages: list[dict] = [{"role": "user", "content": [
             {"type": "text", "text": json.dumps({"contrat": r.contrat}, ensure_ascii=False)},
-            {"type": "text", "text": json.dumps({"donnees": r.donnees}, ensure_ascii=False)}]}]
+            {"type": "text", "text": json.dumps({"donnees": r.donnees}, ensure_ascii=False)}, *(b for x in r.images for b in x.blocs())]}]
 
     def _parametres(self) -> dict:
         sortie: dict = {"format": {"type": "json_schema", "schema": self.r.schema}}

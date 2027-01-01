@@ -25,8 +25,16 @@ from backend.storage.models import (
     Unite,
 )
 
-from . import besoins, contexte, couverture_lignes, envoi, partage, provisoire
-from .fournisseurs import lister, reglage
+from . import (
+    besoins,
+    contexte,
+    couverture_lignes,
+    envoi,
+    images,
+    partage,
+    provisoire,
+)
+from .fournisseurs import LISENT_LES_IMAGES, SANS_IMAGE, lister, reglage
 from .roles import VERSION, proposable, registre, role_du_module
 
 
@@ -69,6 +77,7 @@ class Options(BaseModel):
     commande: str = Field(description="Commande de la palette, par exemple /LOT")
     sources: list[str] = Field([], max_length=500, title="Pièces du lot")
     reperes: dict[str, list[str]] = Field({}, title="Passages retenus par pièce", description="Vide : la pièce entière")
+    images: list[str] = Field([], max_length=images.PAR_PLAN, title="Images jointes", description="Images préparées, nommées une par une. Aucune ne part d'office")
     fournisseur: Literal["simule", "local", "anthropic", "claude_code"] | None = Field(None, title="Fournisseur", description="Vide : travail manuel et calculs du serveur")
     question: str | None = Field(None, max_length=2000, title="Question d'analyse", description="Jamais transmise aux lectures cloisonnées")
     question_lecture: str | None = Field(None, max_length=1000, title="Question neutre des lectures", description="Transmise telle quelle aux deux lecteurs")
@@ -132,7 +141,12 @@ def _lot_sources(ctx: Ctx, o: Options) -> tuple[list[dict], list[Source]]:
         ss = list(ctx.db.scalars(select(Source).where(Source.id.in_(depot.sources_visibles(ctx))).order_by(Source.code)))
     if hors := set(o.reperes) - {s.code for s in ss}:
         raise Invalide("Des passages visent une pièce hors du lot.", pieces=sorted(hors))
-    return [{"source": s.code, "rev": s.transcription_rev, "reperes": o.reperes.get(s.code)} for s in ss], ss
+    if not o.sources:   # une image préparée n'entre dans un lot que si on la nomme
+        remplacees = images.remplacees(ctx, o.images)
+        ss = [s for s in ss if ("preparation" not in s.meta or s.code in o.images) and s.code not in remplacees]
+    jointes = {c: images.nommer(ctx, c) for c in dict.fromkeys(o.images)}
+    ss += [depot.source(ctx, c) for c in jointes if c not in {s.code for s in ss}]
+    return [{"source": s.code, "rev": s.transcription_rev, "reperes": o.reperes.get(s.code), **({"image": jointes[s.code]} if s.code in jointes else {})} for s in ss], ss
 
 
 def _estimer(ctx: Ctx, t: TachePrevue, o: Options) -> None:
@@ -141,6 +155,7 @@ def _estimer(ctx: Ctx, t: TachePrevue, o: Options) -> None:
     n = ctx.db.scalar(select(func.coalesce(func.sum(func.length(Unite.texte)), 0)).join(Source, (Source.id == Unite.source_id) & (Source.transcription_rev == Unite.transcription_rev))
                       .where(Source.case_id == ctx.case.id, Source.code.in_(ids))) if ids else 0
     n += sum(len(json.dumps(cadre.OPERATIONS[x].entree.model_json_schema())) for x in t.operations) + 1200 * sum("objet" in x for x in t.lot) + 6000
+    n += 3 * images.JETONS * len(images.du_lot(t.lot))
     t.appels_max = 2 if t.parametres["fournisseur"] == "simule" else 6
     if t.parametres.get("simulation", {}).get("outils"):
         t.appels_max += 1
@@ -216,12 +231,20 @@ def planifier(ctx: Ctx, o: Options) -> dict:
     if not o.nouvelle_lecture:
         _reemployer(ctx, ts)
     refus = [] if not fournisseur or not fournisseur["distant"] else [{"source": None, "motif": m} for m in envoi.refus_dossier(ctx, fournisseur["nom"])] + envoi.refus_pieces(ctx, [x["source"] for x in lot])
+    if fournisseur and fournisseur["distant"]:
+        refus += images.refus(ctx, lot)
     agents = [t for t in ts if t.genre == "agent" and not t.deja]
     budget = {"appels": o.budget_appels if o.budget_appels is not None else sum(t.appels_max for t in agents) * 2,
               "jetons": o.budget_jetons if o.budget_jetons is not None else sum(t.jetons_max for t in agents) * 2}
     avert = []
     if not fournisseur and any(t.genre == "agent" for t in ts):
         avert.append("Aucun fournisseur choisi : les lectures attendront un travail manuel. Les calculs du serveur partiront.")
+    if o.images and not etapes and not any(images.du_lot(t.lot) for t in ts):
+        avert.append("Aucune tâche de ce plan ne regarde les images. Choisissez une commande qui lit les pièces, comme /LOT, ou les photographies, comme /TRACES.")
+    if not o.sources and (r := images.remplacees(ctx, o.images)):
+        avert.append("Remplacées dans ce lot par leur image préparée : " + ", ".join(f"{a} par {b}" for a, b in r.items()) + ".")
+    if not o.images and not o.sources and (n := ctx.db.scalar(select(func.count()).select_from(Source).where(Source.id.in_(depot.sources_visibles(ctx)), Source.meta.has_key("preparation")))):
+        avert.append(f"{n} image(s) préparée(s) ne sont pas jointes : elles ne partent que si vous les choisissez une par une.")
     if not lot:
         avert.append("Aucune pièce accessible dans ce lot.")
     if ecartees["indisponibles"]:
@@ -235,7 +258,7 @@ def planifier(ctx: Ctx, o: Options) -> dict:
         avert.append("Trop d'éléments pour tout transmettre. Laissé de côté : " + " ; ".join(f"{x['tache']} ({x['role']}), {x['nombre']} {x['categorie']} ({', '.join(x['codes'][:3])}{'…' if len(x['codes']) > 3 else ''})" for x in laisses[:8])
                      + (f" ; et {len(laisses) - 8} autre(s) cas." if len(laisses) > 8 else ".") + " La liste complète est dans le plan.")
     plan = {"commande": commande, "libelle": libelle, "case_revision": ctx.case.revision, "suivant": suivant, "modules": modules,
-            "perimetre": {"sources": [x["source"] for x in lot], "reperes": {k: v for k, v in o.reperes.items() if v}},
+            "perimetre": {"sources": [x["source"] for x in lot], "reperes": {k: v for k, v in o.reperes.items() if v}, **({"images": {x["source"]: x["image"] for x in images.du_lot(lot)}} if o.images else {})},
             "fournisseur": fournisseur, "mode": "manuel" if not fournisseur else "distant" if fournisseur["distant"] else "local",
             "taches": [{"code": t.code, "genre": t.genre, "role": t.role, "libelle": t.libelle, "categorie": t.categorie, "operations": t.operations, "branche": t.branche,
                         "lot": t.lot, "parents": [{"tache": c, "obligatoire": x} for c, x in t.parents], "appels_max": t.appels_max, "jetons_max": t.jetons_max,
@@ -283,7 +306,8 @@ def poursuivre(ctx: Ctx, run: Execution, rang: int) -> dict:
     """Écrit les tâches de l'étape `rang`. Une étape vide laisse la place à la suivante. Le registre n'est pas modifié."""
     o = _ajuster(Options.model_validate(run.plan["options"]))
     etats = {**cadre.etats(ctx), **cadre.etats(ctx, annexe=True)}
-    lot = [{"source": x, "rev": depot.source(ctx, x).transcription_rev, "reperes": run.plan["perimetre"]["reperes"].get(x)} for x in run.plan["perimetre"]["sources"]]
+    lot = [{"source": x, "rev": depot.source(ctx, x).transcription_rev, "reperes": run.plan["perimetre"]["reperes"].get(x),
+            **({"image": i} if (i := run.plan["perimetre"].get("images", {}).get(x)) else {})} for x in run.plan["perimetre"]["sources"]]
     sources = [depot.source(ctx, x["source"]) for x in lot]
     vagues = run.plan["vagues"]
     while rang < len(vagues):
@@ -311,7 +335,7 @@ def poursuivre(ctx: Ctx, run: Execution, rang: int) -> dict:
     if o.budget_jetons is None:
         run.budget_jetons = (run.budget_jetons or 0) + 2 * sum(t.jetons_max for t in agents)
     run.plan = {**run.plan, "etape": rang, "laisses_de_cote": [*run.plan.get("laisses_de_cote", []), *_laisses(agents)], "attendent_le_registre": sans_objet}
-    attend = (run.plan.get("fournisseur") or {}).get("distant") and not envoi.accord_etude(run, lot)
+    attend = (run.plan.get("fournisseur") or {}).get("distant") and not all(envoi.accord_etude(run, t.lot) for t in agents)
     _ecrire(ctx, run, ts, o, attente=ACCORD if attend else None)
     return {"etape": vagues[rang]["nom"], "taches": [t.code for t in ts]}
 
@@ -420,7 +444,7 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
                 for suffixe, extra, partie in variantes:
                     absents = {k: x for k, x in (("omis", partie.omis), ("ailleurs", partie.ailleurs)) if x}
                     q = o.question_lecture if cloisonne else o.question
-                    t = ajouter(genre="agent", role=r.id, categorie="inference", operations=ops_tache, lot=[*morceau, *partie.lot],
+                    t = ajouter(genre="agent", role=r.id, categorie="inference", operations=ops_tache, lot=[*(morceau if not croise and images.recoit(r.id, ops_tache) else images.sans(morceau)), *partie.lot],
                                 parametres={"outils": list(r.outils), "sortie_max": o.sortie_max, **({"question": q} if q else {}), **extra, **({"croisement": True} if croise else {}), **({"etude": True} if vague is not None else {}), **({"absents": absents} if absents else {})},
                                 parents=[*((attente[x["source"]].code, False) for x in morceau if x["source"] in attente), *parents], libelle=f"{r.nom}{', rapprochements' if croise else ''}{suffixe}")
                     faites.setdefault(r.id, []).append(t)
@@ -453,6 +477,8 @@ def _fournisseur(ctx: Ctx, o: Options, ts: list[TachePrevue]) -> dict | None:
         raise Invalide("Le fournisseur simulé est réservé aux dossiers déclarés fictifs.")
     if not f["disponible"]:
         raise Invalide(f"Le fournisseur {o.fournisseur} n'est pas disponible. {f['motif']}")
+    if o.images and o.fournisseur not in LISENT_LES_IMAGES:
+        raise Invalide(SANS_IMAGE, champ="images")
     r = reglage(ctx.db, o.fournisseur)
     for t in ts:
         if t.genre == "agent":

@@ -25,7 +25,9 @@ MODELE = "claude-opus-5-6"
 _ENV = ("HOME", "PATH", "USER", "LOGNAME", "LANG", "LC_ALL", "TMPDIR", "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS", "CLAUDE_CONFIG_DIR",
         "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy")
 _ISOLE = ("-p", "--restricted", "--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--no-chrome",
-          "--permission-mode", "dontAsk", "--setting-sources", "", "--output-format", "json")
+          "--permission-mode", "dontAsk", "--setting-sources", "")
+_TEXTE = ("--output-format", "json")
+_IMAGES = ("--input-format", "stream-json", "--output-format", "stream-json", "--verbose")   # seule forme qui accepte une image sans lui ouvrir un dossier
 _FORME = ("\n\nForme de la réponse : « sortie » porte le résultat final et « outils » reste vide. Pour consulter d'abord un outil listé dans « outils_disponibles », "
           "laissez « sortie » à null et remplissez « outils » (« arguments » est un objet JSON écrit en chaîne).")
 
@@ -75,6 +77,13 @@ class ConversationClaudeCode:
                                                   "properties": {"nom": {"type": "string"}, "arguments": {"type": "string"}}}}}}
 
     def _entree(self) -> str:
+        t = self._demande()
+        if not self.r.images:
+            return t
+        contenu = [{"type": "text", "text": t}, *(b for x in self.r.images for b in x.blocs())]
+        return json.dumps({"type": "user", "message": {"role": "user", "content": contenu}}, ensure_ascii=False) + "\n"
+
+    def _demande(self) -> str:
         return "\n\n".join(json.dumps(x, ensure_ascii=False) for x in (
             {"contrat": self.r.contrat}, {"donnees": self.r.donnees}, *([{"outils_disponibles": self.r.outils}] if self.r.outils else []), *self.echanges))
 
@@ -83,7 +92,7 @@ class ConversationClaudeCode:
             consignes, vide = Path(d) / "consignes.txt", Path(d) / "vide"
             consignes.write_text(self.r.consignes + _FORME, encoding="utf-8")
             vide.mkdir()
-            args = [self.f.commande, *_ISOLE, "--model", self.f.modele, *(("--effort", self.f.effort) if self.f.effort else ()),
+            args = [self.f.commande, *_ISOLE, *(_IMAGES if self.r.images else _TEXTE), "--model", self.f.modele, *(("--effort", self.f.effort) if self.f.effort else ()),
                     "--system-prompt-file", str(consignes), "--json-schema", json.dumps(self.schema, ensure_ascii=False)]
             try:
                 p = subprocess.Popen(args, cwd=vide, env=_environnement(), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
@@ -112,9 +121,18 @@ class ConversationClaudeCode:
                     p.kill()
                     p.communicate()
 
+    def _resultat(self, brut: str) -> dict:
+        """Avec des images, Claude Code rend une ligne par évènement ; le résultat est la dernière, sous la forme habituelle."""
+        if not self.r.images:
+            return json.loads(brut)
+        x = json.loads(brut.strip().rsplit("\n", 1)[-1])
+        if x.get("type") != "result":
+            raise ValueError("aucun résultat")
+        return x
+
     def _lire(self, brut: str) -> Reponse:
         try:
-            x = json.loads(brut)
+            x = self._resultat(brut)
             u = x.get("usage") or {}
             entree = sum(int(u.get(k) or 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
             base = {"jetons_entree": entree, "jetons_sortie": int(u.get("output_tokens") or 0), "modele": self.f.modele}

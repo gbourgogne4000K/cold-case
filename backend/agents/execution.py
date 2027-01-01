@@ -28,6 +28,7 @@ from backend.storage.models import (
 from . import contexte, contrat, envoi, outils, provisoire, reconnaissance
 from .fournisseurs import (
     Definitive,
+    ImageJointe,
     IssueInconnue,
     LimiteAtteinte,
     Passagere,
@@ -120,7 +121,8 @@ def _depart(p: Possession) -> _Depart:
         b = c.contrat["budget"]
         q = c.requete()
         db.add(Manifeste(case_id=ctx.case.id, tache_id=t.id, tentative=p.numero, empreinte=c.empreinte(),
-                         fragments=[{"ref": x, **({"montre": a} if a != x else {})} for x, a in [*((y.ref, y.alias) for y in c.passages), *((z, z) for z in c.fragments if ":" not in z)]],
+                         fragments=[{"ref": x, **({"montre": a} if a != x else {})} for x, a in [*((y.ref, y.alias) for y in c.passages), *((z, z) for z in c.fragments if ":" not in z)]]
+                         + [{"ref": x.ref, **({"montre": x.alias} if x.alias != x.ref else {}), "image": x.empreinte} for x in c.images],
                          requete=q if ctx.case.fictif else None))
         lecteur = f"{t.role}:{run.code}:{t.code}"
         connues = set(db.scalars(select(Exposition.source_id).where(Exposition.case_id == ctx.case.id, Exposition.lecteur == lecteur)))
@@ -130,7 +132,7 @@ def _depart(p: Possession) -> _Depart:
         tent = db.scalar(select(Tentative).where(Tentative.tache_id == t.id, Tentative.numero == p.numero))
         tent.modele, tent.version_role = f.modele, c.role.version
         return _Depart(outils.Atelier(c, permis), f, Requete(q["consignes"], q["contrat"], q["donnees"], contrat.schema_sortie(), outils.decrire(permis),
-                                                            b["max_output_tokens"], b["deadline_seconds"]), list(t.operations), t.appels_max, t.jetons_max, f.distant, getattr(f, "rejouable", not f.distant))
+                                                            b["max_output_tokens"], b["deadline_seconds"], tuple(ImageJointe(x.alias, x.octets) for x in c.images)), list(t.operations), t.appels_max, t.jetons_max, f.distant, getattr(f, "rejouable", not f.distant))
 
 
 def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage):

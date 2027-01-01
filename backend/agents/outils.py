@@ -133,7 +133,7 @@ class Piece(Arguments):
 
 
 def _piece(ctx: Ctx, at: Atelier, code: str):
-    if code not in {p.source for p in at.contexte.passages}:
+    if code not in {p.source for p in (*at.contexte.passages, *at.contexte.images)}:
         raise Introuvable("Pièce absente du lot.")
     return depot.source(ctx, code)
 

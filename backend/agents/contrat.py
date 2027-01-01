@@ -18,6 +18,7 @@ from .contexte import Contexte, citations_de, erreur_lisible, objets_de, verifie
 from .roles import proposable
 
 VERSION = "1.0"
+LECTURE_IMAGE = "lecture_image"   # posé par le serveur dès qu'une proposition cite une zone d'image
 _CITATIONS_EXACTES = frozenset({"texte", "fragment", "expression", "mots", "extrait"})   # champs comparés mot à mot au support
 
 
@@ -209,7 +210,7 @@ def valider(ctx: Ctx, c: Contexte, operations: list[str], sortie: SortieAgent, c
     if codes := provisoire.codes_dans([[p.entree, p.artefact or "", p.result_refs] for p in sortie.proposals]) & set(c.fragments) | _pour_conclure(sortie, c):
         provisoire.monter(ctx, codes)   # présents le temps de l'essai
     res: list[Validee] = []
-    revs = {x.source: int(x.ref.split("@")[1].split(":")[0]) for x in c.passages}
+    revs = {x.source: int(x.ref.split("@")[1].split(":")[0]) for x in (*c.passages, *c.images)}
     for p in sortie.proposals:
         v = Validee(p)
         res.append(v)
@@ -229,6 +230,8 @@ def valider(ctx: Ctx, c: Contexte, operations: list[str], sortie: SortieAgent, c
         v.erreurs += besoins.phrases(p.operation_id, p.entree)
         try:
             p.source_spans = list(dict.fromkeys(verifier_citation(ctx, c, r) for r in p.source_spans))
+            if any("#" in r for r in p.source_spans):
+                p.kind = LECTURE_IMAGE
             for r in citations_de(p.entree):
                 verifier_citation(ctx, c, r)
             # Même réponse que l'élément existe ou non : une proposition ne sert pas à sonder le dossier.

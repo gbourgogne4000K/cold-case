@@ -1,6 +1,7 @@
 """Contrat commun des fournisseurs, erreurs typées et réglages. Aucune clé ne passe par la base ni par les journaux."""
 from __future__ import annotations
 
+import base64
 import threading
 from dataclasses import dataclass, field
 from typing import Literal, Protocol
@@ -28,6 +29,19 @@ class IssueInconnue(Exception):
 
 
 @dataclass(frozen=True)
+class ImageJointe:
+    """PNG préparé et vérifié par une personne, avec le repère que l'agent citera."""
+    repere: str
+    octets: bytes = field(repr=False)
+    media_type: str = "image/png"
+
+    def blocs(self) -> list[dict]:
+        """Forme commune à l'API d'Anthropic et à l'entrée de Claude Code : le repère, puis l'image."""
+        return [{"type": "text", "text": f"Image {self.repere}"},
+                {"type": "image", "source": {"type": "base64", "media_type": self.media_type, "data": base64.b64encode(self.octets).decode()}}]
+
+
+@dataclass(frozen=True)
 class Requete:
     consignes: str                 # directives de confiance
     contrat: dict                  # tâche fixée par le serveur
@@ -36,6 +50,7 @@ class Requete:
     outils: list[dict]
     sortie_max: int
     delai_s: float
+    images: tuple[ImageJointe, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -79,6 +94,8 @@ class Fournisseur(Protocol):
 
 NOMS = ("simule", "local", "anthropic", "claude_code")
 DISTANTS = frozenset({"anthropic", "claude_code"})     # le contenu quitte ce poste
+LISENT_LES_IMAGES = frozenset({"anthropic", "claude_code"})
+SANS_IMAGE = "Ce fournisseur ne lit pas les images. Choisissez Claude, ou retirez les images du plan."
 _DEFAUT = {"simule": {"actif": True}, "local": {"actif": False, "adresse": None, "modele": None, "sortie_json": "schema", "outils": False, "tarif": None, "verifie": None},
            "anthropic": {"actif": False, "modele": None, "effort": None, "tarif": None, "verifie": None},
            "claude_code": {"actif": False, "modele": None, "effort": None, "tarif": None, "verifie": None}}

@@ -81,6 +81,7 @@ class Cadrage(Entree):
     vue: str = Field(title="Vue")
     objet: str = Field(min_length=2, title="Objet")
     visibilite: Literal["visible", "zone_non_visible", "masque"] = Field(title="Dans cette vue")
+    passage: str | None = Field(None, title="Où, sur l'image", description="Zone de l'image où l'objet se voit", json_schema_extra=C)
 
 
 class Parentes(Entree):
@@ -107,7 +108,7 @@ def parentes(op: Op, e: Parentes) -> Sortie:
             x = mere[x]
     if inc := [c.vue for c in e.cadrages if c.vue not in ids]:
         raise Invalide(f"Vue inconnue : {inc[0]}.")
-    return Sortie({"parentes": [p.model_dump() for p in e.parentes], "cadrages": [c.model_dump() for c in e.cadrages], "vues": len(ids), "prises_distinctes": len(ids) - len(mere)},
+    return Sortie({"parentes": [p.model_dump() for p in e.parentes], "cadrages": [{**c.model_dump(), "passage": op.citer(c.passage)["ref"] if c.passage else None} for c in e.cadrages], "vues": len(ids), "prises_distinctes": len(ids) - len(mere)},
                   alertes=[f"{c.vue} : « {c.objet} » est hors champ, la vue n'en dit rien." for c in e.cadrages if c.visibilite == "zone_non_visible"])
 
 
@@ -181,6 +182,10 @@ def _vues(art: Artefact) -> list[dict]:
     res = []
     if s1 := art.sortie(1):
         res.append({"type": "tableau", "titre": "Registre", "colonnes": ["Vue", "Série", "Numéro", "Cote", "Date déclarée", "Support"], "lignes": [[f"{v['id']} : {v['libelle']}", v["serie"], v["numero"], v["cote"], v["date_declaree"], {"ref": v["support"]}] for v in s1["vues"]]})
+    if cadrages := (art.sortie(3) or {}).get("cadrages"):
+        dire = {"visible": "visible", "zone_non_visible": "hors champ", "masque": "masqué"}
+        res.append({"type": "tableau", "titre": "Ce que chaque vue montre", "colonnes": ["Vue", "Objet", "Dans cette vue", "Où"],
+                    "lignes": [[c["vue"], c["objet"], dire[c["visibilite"]], {"ref": c["passage"]} if c.get("passage") else None] for c in cadrages]})
     if s5 := art.sortie(5):
         lib = {v["id"]: v["libelle"] for v in s1["vues"]}
         par = (art.sortie(3) or {"parentes": []})["parentes"]

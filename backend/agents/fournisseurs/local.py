@@ -12,7 +12,14 @@ import httpx
 
 from backend.domain.erreurs import Invalide
 
-from .base import Definitive, OutilsDemandes, Passagere, Reponse, Requete
+from .base import (
+    SANS_IMAGE,
+    Definitive,
+    OutilsDemandes,
+    Passagere,
+    Reponse,
+    Requete,
+)
 
 
 def verifier_adresse(adresse: str) -> str:
@@ -63,6 +70,8 @@ class Local:
             return {"joignable": False, "modele_present": False, "modeles": [], "sortie_json": False, "motif": type(e).__name__}
 
     def ouvrir(self, requete: Requete) -> ConversationLocale:
+        if requete.images:   # le protocole ne dit pas si le modèle voit : une image ignorée en silence donnerait une lecture inventée
+            raise Definitive(SANS_IMAGE)
         return ConversationLocale(self, requete)
 
 

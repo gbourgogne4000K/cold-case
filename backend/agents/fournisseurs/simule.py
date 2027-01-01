@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from backend.analysis import temps
 
 from .base import (
+    SANS_IMAGE,
     Definitive,
     IssueInconnue,
     OutilsDemandes,
@@ -61,6 +62,8 @@ class Simule:
         return {"joignable": True, "modele_present": True, "sortie_json": True, "outils": True}
 
     def ouvrir(self, requete: Requete) -> ConversationSimulee:
+        if requete.images:   # des règles sur du texte n'ont rien à dire d'une image
+            raise Definitive(SANS_IMAGE)
         return ConversationSimulee(self, requete)
 
 

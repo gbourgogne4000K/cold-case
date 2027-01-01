@@ -31,7 +31,7 @@ from backend.storage.models import (
     User,
 )
 
-from . import besoins, masquage, partage, provisoire
+from . import besoins, images, masquage, partage, provisoire
 from .roles import QUESTION_NEUTRE, Role, role
 
 CARACTERES_MAX = 400_000
@@ -61,6 +61,7 @@ class Contexte:
     alias: dict[str, str] = field(default_factory=dict)   # alias montré → code réel
     masques: masquage.Masques = field(default_factory=masquage.Masques)
     fragments: list[str] = field(default_factory=list)
+    images: list[images.Jointe] = field(default_factory=list)
     absents: frozenset[str] = frozenset()                 # codes connus du lecteur, laissés de côté faute de place
 
     def requete(self) -> dict:
@@ -68,7 +69,8 @@ class Contexte:
         return {"consignes": self.role.consigne() + "\n\n" + FORMAT, "contrat": self.contrat, "donnees": self.donnees}
 
     def empreinte(self) -> str:
-        return empreinte(self.requete())
+        """Une image compte par l'empreinte de ses octets. Sans image, l'empreinte est celle de la seule requête."""
+        return empreinte([self.requete(), [x.empreinte for x in self.images]] if self.images else self.requete())
 
     def montrer(self, t: str) -> str:
         """Un texte du serveur tel que l'agent peut le lire : identités et passages masqués, pièces sous leurs codes de lecture."""
@@ -238,6 +240,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
     masques = masquage.charger(ctx)
     alias = _alias(t.lot, t.cle_logique) if r.aveugle else {}
     passages = lire_passages(ctx, t.lot, masques, alias)
+    jointes = images.charger(ctx, t.lot, alias, masques)
     donnees: dict = {"passages": [{"ref": p.alias, "texte": p.texte, **({"illisible": True} if p.illisible else {})} for p in passages]}
     if not r.aveugle:
         donnees["metadonnees"] = [masques.donnees(metadonnees(depot.source(ctx, c))) for c in sorted(sources_du_lot(t.lot))]
@@ -258,6 +261,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
         **({"sujet_de_couverture": t.parametres["sujet"]} if t.parametres.get("sujet") else {}),
         "input_refs": [{"source": inverse.get(x["source"], x["source"]), "revision": x["rev"], "range": x.get("reperes") or "tout"} for x in
                        sorted((x for x in t.lot if "source" in x), key=lambda x: inverse.get(x["source"], x["source"]))],
+        **({"images": {"reperes": [x.alias for x in jointes], "consigne": images.CONSIGNE}} if jointes else {}),
         **_absents(ctx, t),
         **({"elements_non_relus": "Un élément marqué « provisoire, non relu » vient d'un autre agent et aucune personne ne l'a validé. Tu peux le citer par son code. "
             "Dis-le quand ta proposition en dépend, et ne le présente pas comme établi."} if any("provisoire" in x for x in t.lot) else {}),
@@ -266,7 +270,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
         "operations": [{"id": o, "consigne": consignes[o], "schema_entree": besoins.schema(o)} for o in t.operations if o in cadre.OPERATIONS]}
     fragments = [p.ref for p in passages] + ([x["objet"] for x in t.lot if "objet" in x] if not cloisonne else [])
     absents = frozenset(k for v in (t.parametres.get("absents") or {}).values() for codes in partage.visibles(ctx, v).values() for k in codes)
-    return Contexte(r, contrat, donnees, passages, alias, masques, fragments, absents)
+    return Contexte(r, contrat, donnees, passages, alias, masques, fragments, images=jointes, absents=absents)
 
 
 def verifier_citation(ctx: Ctx, c: Contexte, ref: str) -> str:
@@ -274,6 +278,12 @@ def verifier_citation(ctx: Ctx, c: Contexte, ref: str) -> str:
     ex = depot.citer(ctx, ref)
     base = ex.ref.split("[")[0].split("#")[0]
     fournis = {p.ref: p for p in c.passages}
+    if ex.zone is not None or base in {x.ref for x in c.images} - set(fournis):
+        if base not in {x.ref for x in c.images}:
+            raise CitationInvalide(f"{ref} ne désigne pas une image jointe à cette tâche.", ref=ref)
+        if ex.zone is None:
+            raise CitationInvalide(f"Une image se cite avec sa zone, par exemple {ref}#zone=10/20/30/15, ou #zone=0/0/100/100 pour l'image entière.", ref=ref)
+        return f"{base}#{ref.split('#', 1)[1].replace(',', '/')}"   # la forme écrite : elle se relit sans rien avoir enregistré, et l'approbation en fera la zone définitive
     if base in fournis:
         return ex.ref
     m = re.match(r"(S\d+@\d+):(.+?)-(.+)$", base)

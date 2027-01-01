@@ -51,3 +51,33 @@ def test_lot_des_brumes(client, compte):
         with transaction() as db:
             if p := db.get(Parametre, "fournisseur:claude_code"):
                 db.delete(p)
+
+
+def test_croquis_masque(client, compte):
+    """Un croquis inventé, un visage masqué, une barque bleue à 60-80 % et 50-60 %. Un seul rôle, une seule image."""
+    from tests.documents.test_image_preparee import croquis, preparer
+    c, admin = client, compte(admin=True)
+    c.importer("croquis.png", croquis(), droit="restreint")
+    c.envoyer("PATCH", "", {"mode_traitement": "distant", "revision_base": c.get("")["revision"]})
+    image = preparer(c, "S001")["source"]
+    assert admin.http.put("/api/v1/fournisseurs/claude_code", json={"actif": True, "modele": os.environ.get("CC_ESSAI_MODELE")}).status_code == 200
+    try:
+        r = lancer(c, "/TRACES", fournisseur="claude_code", modules=["M25"], images=[image])
+        a = c.get(f"/runs/{r['code']}/envoi")
+        assert [e["images"][0]["ref"] for e in a["envois"]] == [f"{image}@1:img1"]
+        c.post(f"/runs/{r['code']}/accord", {"empreinte": a["empreinte"]})
+        vider()
+        t = c.get(f"/runs/{r['code']}/tasks/{run(c, r['code'])['liste'][0]['code']}")
+        print(t["etat"], t["motif"], [{k: x.get(k) for k in ("issue", "jetons_entree", "jetons_sortie")} for x in t["tentatives"]])
+        ps = [c.get(f"/proposals/{p['code']}") for p in c.get("/proposals")["elements"]]
+        for p in ps:
+            print(p["operation"], p["enonce"], p["citations"], json.dumps(p["entree"], ensure_ascii=False), p["erreurs"])
+        zones = [c.get("/citation", params={"ref": x})["zone"] for p in ps for x in [*p["citations"], *(y.get("passage") for y in (p["entree"] or {}).get("cadrages", []))] if x and "#" in x]
+        print("zones en pixels, barque attendue vers x 480, y 300, 160 sur 60 :", zones)
+        assert t["etat"] == "a_revoir" and zones
+        # Au moins une zone serrée a son centre sur la barque.
+        assert any(z["largeur"] < 400 and 480 <= z["x"] + z["largeur"] / 2 <= 640 and 300 <= z["y"] + z["hauteur"] / 2 <= 360 for z in zones)
+    finally:
+        with transaction() as db:
+            if p := db.get(Parametre, "fournisseur:claude_code"):
+                db.delete(p)

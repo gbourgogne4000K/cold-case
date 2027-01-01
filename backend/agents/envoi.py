@@ -24,7 +24,7 @@ from backend.storage.models import (
     User,
 )
 
-from . import contexte, masquage, reperage
+from . import contexte, images, masquage, reperage
 from .fournisseurs import reglage
 
 PASSAGES_MAX = 5   # passages montrés par terme
@@ -135,9 +135,9 @@ def _taches(ctx: Ctx, run: Execution) -> list[Tache]:
 
 
 def accord_etude(run: Execution, lot: list[dict]) -> bool:
-    """L'accord couvre toute l'étude : mêmes pièces, aux mêmes versions, et ce que les agents en ont tiré."""
+    """L'accord couvre toute l'étude : mêmes pièces, aux mêmes versions, et ce que les agents en ont tiré. Une image n'est couverte que si elle a été montrée."""
     e = (run.plan.get("accord") or {}).get("etude")
-    return bool(e) and {f"{x['source']}@{x['rev']}" for x in lot if "source" in x} <= set(e["pieces"])
+    return bool(e) and {x["image"] for x in images.du_lot(lot)} <= set(e.get("images", ())) and {f"{x['source']}@{x['rev']}" for x in lot if "source" in x} <= set(e["pieces"])
 
 
 def _lisible(ctx: Ctx, t: Tache) -> bool:
@@ -153,6 +153,7 @@ def apercu(ctx: Ctx, run: Execution) -> dict:
     for t in _taches(ctx, run):
         c = contexte.ouvrir(ctx.db, t, run)
         refus = [{"source": None, "motif": m} for m in [*refus_dossier(c, t.parametres["fournisseur"]), *contexte.perimes(c, t.lot)]] + refus_pieces(c, contexte.sources_du_lot(t.lot))
+        refus += images.refus(c, t.lot) if not refus else []
         x = None if refus else contexte.construire(c, t, run)
         lisible = _lisible(ctx, t)
         if x and (ts := restes(c, textes(x), x.masques)):
@@ -167,8 +168,8 @@ def apercu(ctx: Ctx, run: Execution) -> dict:
             vu = x
         lignes.append({"tache": t.code, "role": t.role, "destination": t.parametres["fournisseur"], "modele": t.parametres.get("modele"), "refus": refus,
                        "empreinte": x.empreinte() if x and not refus else None, "fragments": [{"ref": p.ref, "montre": p.alias, "texte": p.texte} for p in vu.passages] if vu else [],
-                       "substitutions": x.masques.appliques if x else 0, "requete": vu.requete() if vu else None})
-    return {"run": run.code, "envois": lignes, "envoyable": bool(lignes) and not any(x["refus"] for x in lignes),
+                       "images": images.montrer(vu.images) if vu else [], "substitutions": x.masques.appliques if x else 0, "requete": vu.requete() if vu else None})
+    return {"run": run.code, "envois": lignes, "mention_images": images.MENTION if any(x["images"] for x in lignes) else None, "envoyable": bool(lignes) and not any(x["refus"] for x in lignes),
             "a_traiter": {"nombre": len(tous), "termes": montrables(ctx, sorted(tous.values(), key=lambda x: (-len(x.passages), x.reduit)))},
             "empreinte": contexte.empreinte([[x["tache"], x["empreinte"]] for x in lignes]), "accord": run.plan.get("accord")}
 
@@ -185,7 +186,8 @@ def accorder(ctx: Ctx, run: Execution, empreinte: str, *, etude: bool = False) -
         raise Conflit("Le contenu a changé depuis l'aperçu. Relisez-le avant d'accorder l'envoi.", empreinte=a["empreinte"])
     run.plan = {**run.plan, "accord": {"par": str(ctx.user.id), "nom": ctx.user.nom, "le": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
                                        "empreintes": {**(run.plan.get("accord") or {}).get("empreintes", {}), **{x["tache"]: x["empreinte"] for x in a["envois"]}},
-                                       **({"etude": {"pieces": sorted({f"{y['source']}@{y['rev']}" for t in _taches(ctx, run) for y in t.lot if "source" in y})}} if etude
+                                       **({"etude": {"pieces": sorted({f"{y['source']}@{y['rev']}" for t in _taches(ctx, run) for y in t.lot if "source" in y}),
+                                                     "images": sorted({y["image"] for t in _taches(ctx, run) for y in images.du_lot(t.lot)})}} if etude
                                           else {k: v for k, v in (run.plan.get("accord") or {}).items() if k == "etude"})}}
     depot.auditer(ctx.db, "envoi_accorde", user=ctx.user, case=ctx.case, objet=run.code, politique="distant-v1", correlation=ctx.correlation)
     ctx.db.flush()
@@ -198,6 +200,8 @@ def controler_depart(ctx: Ctx, run: Execution, t: Tache, c: contexte.Contexte) -
         raise Interdit(r[0])
     if p := refus_pieces(ctx, contexte.sources_du_lot(t.lot)):
         raise Interdit("Envoi refusé : " + " ; ".join(f"{x['source']}, {x['motif']}" for x in p) + ".")
+    if r := images.refus(ctx, t.lot, c.masques):
+        raise Interdit("Envoi refusé : " + " ; ".join(f"{x['source']}, {x['motif']}" for x in r) + ".")
     if ts := restes(ctx, textes(c), c.masques):   # le nombre seul : ce motif est lu par tous les membres
         raise Interdit(f"Envoi refusé : {phrase(len(ts))} Un responsable les trouve dans « Noms à protéger ».")
     accord = run.plan.get("accord")

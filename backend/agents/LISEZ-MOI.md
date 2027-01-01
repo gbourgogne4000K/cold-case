@@ -55,7 +55,7 @@ Le travail est fait par un processus séparé : `python -m backend.jobs.travaill
   elle-même avec l'abonnement de la personne ; aucun identifiant n'est lu ni copié. Un processus neuf par échange, sans outil, mémoire, réglage ni serveur MCP, dans un dossier vide.
   Destination distante : mêmes accords qu'`anthropic`. Claude Code ajoute de lui-même la date, le système et l'adresse de courriel du compte à ce qu'il envoie à Anthropic ;
   l'aperçu d'envoi ne montre pas ces lignes. Autre emplacement de la commande : `CC_CLAUDE_BIN`. Délai d'au moins 900 s et 16 000 jetons de sortie par appel.
-  Essai avec le vrai Claude : `CC_ESSAI_CLAUDE=1 pytest tests/agents/test_claude_reel.py -s`. Il consomme l'abonnement et ne mesure pas la qualité des analyses.
+  Essai avec le vrai Claude : `CC_ESSAI_CLAUDE=1 pytest tests/agents/test_claude_reel.py -s`, et avec `::test_croquis_masque` pour une seule image. Il consomme l'abonnement et ne mesure pas la qualité des analyses.
 - Réglages d'environnement : `CC_TRAVAILLEURS` (2), `CC_BAIL_S` (60), `CC_FILE_PAUSE_S`, `CC_RECUL_S`, `CC_RECUL_MAX_S`, `CC_FLUX_PAUSE_S`, `CC_FLUX_DUREE_S`.
 
 ## Noms à protéger avant un envoi distant
@@ -65,6 +65,20 @@ Un dossier non fictif ne part pas tant qu'un nom ou un identifiant probable rest
 - `POST …/termes/codes` `{"groupes": [{"termes": ["Jean Martelin", "Martelin"], "code": null}]}` : un groupe, un code. Plusieurs écritures peuvent porter le même code.
 - `POST …/termes/declarations` `{"termes"}` : pas une donnée personnelle, pour ce terme exact. `POST …/termes/retour` `{"termes"}` : annule un code ou une déclaration.
 - Le repérage laisse passer des noms, surtout en minuscules sans civilité ni prénom connu. `tests/agents/test_reperage.py` garde la mesure. Il ne remplace pas la relecture.
+
+## Images (`images.py`, `documents/preparation.py`, `documents/image_preparee.py`)
+Une image ne part que préparée, nommée dans le plan, montrée dans l'aperçu et accordée.
+- `POST /cases/{case}/sources/{source}/image-preparee/apercu` `{"page", "masques": [{"x", "y", "largeur", "hauteur"}]}`, en pourcentage : l'image exacte, rien n'est écrit. `page` pour un PDF.
+- `POST …/image-preparee`, mêmes champs, plus `empreinte` de l'aperçu vu, `confirmation: true`, `droit`, `transmissible`. 409 si l'image diffère de celle vérifiée. Refusé à un compte utilisé par une IA ;
+  `transmissible: true` demande un responsable. Rend une pièce dérivée : PNG neuf, sans métadonnée, 1 568 pixels et 3 Mo au plus, trace dans `meta.preparation`.
+- `Options.images` : codes des images préparées, six au plus. Elles vont aux lecteurs R03 et R14 et au rôle R08 quand M25.1 ou M25.3 est demandé, une seule fois chacun, jamais aux autres rôles.
+- L'accord porte l'empreinte des octets. À chaque départ, le serveur relit la confirmation, le fichier, les droits, l'original (retiré, remplacé) et les passages masqués par M02. Un accord pour toute l'étude
+  ne couvre que les images qu'il a montrées.
+- L'image suit l'original : retrait, rétablissement, effacement, accès nominatif, droits resserrés. Une archive restaurée demande une nouvelle vérification.
+- Citation : `S004@1:img1#zone=10/20/30/15`, soit gauche, haut, largeur, hauteur en pourcentage. Le serveur la convertit en pixels et rend la référence définitive `S004@1:img1#…`. Une proposition
+  qui cite une zone porte `kind: "lecture_image"`. M25.1 inscrit la vue, M25.3 situe chaque objet dans `passage`.
+- `claude_code` et `anthropic` lisent les images. `local` et `simule` les refusent.
+- Aucun repérage de noms ne lit une image : la confirmation d'une personne est le seul contrôle.
 
 ## M02, M43, M44
 - `POST /cases/{case}/apercu-contexte` : requête exacte qu'aurait un rôle sur un lot, substitutions faites.
