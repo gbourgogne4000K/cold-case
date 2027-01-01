@@ -1,8 +1,11 @@
 # Avancement
 
-## 01/01/2027, ouverture du chantier
-- Socle posé : PostgreSQL privé (socket Unix, sans mot de passe), schéma versionné, droits, citations vérifiées par le serveur, réserve et révélation, cadre des modules, M09.
-- Organisation : les six profils du kit sont employés à raison de deux à la fois. Le poste a 14 Go de mémoire et a déjà planté avec six agents.
-- Prochaine étape : moteurs de calcul et chaîne documentaire (chantiers cc-calculs et cc-documents).
+Reprise : `scripts/pg.sh start && .venv/bin/python -m pytest -n 4 && .venv/bin/python -m scripts.conformite --strict`
 
-Reprise : `scripts/pg.sh start && .venv/bin/python -m pytest -n 4 && .venv/bin/python -m scripts.conformite`
+## État au 01/01/2027
+- **Écrits et testés** : socle, neuf moteurs de calcul, chaîne documentaire (TXT, CSV, PDF, OCR, images, DOCX, XLSX, WAV, MP4), recherche, couverture, 47 modules. Les Brumes passent de bout en bout en deux lots, par l'API.
+- **En cours** : cc-orchestration (file durable, seize rôles, fournisseurs, M02, M04, M43, M44), cc-interface (application React).
+- **À faire** : M52 et sauvegarde de dossier, registre Excel, rapports, mesures de performance, installation propre, recette contradictoire par cc-recette.
+- **Non vérifié** : Docker (absent du poste), fournisseur IA réel (aucun configuré).
+
+Organisation : six profils, deux à la fois au plus (mémoire du poste). Aucun dépôt distant : la création d'un GitHub public attend l'accord explicite du propriétaire.

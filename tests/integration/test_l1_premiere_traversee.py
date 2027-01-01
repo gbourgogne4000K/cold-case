@@ -67,3 +67,16 @@ def test_operation_dans_le_desordre_attend_avec_motif(client):
     assert r["erreur"]["code"] == "en_attente"
     e = {x["operation"]: x for x in client.get("/operations")}
     assert len(e) == 260 and e["M09.4"]["etat"] == "en_attente" and "M09.2" in e["M09.4"]["motif"] and e["M09.1"]["etat"] == "realisee"
+
+
+@pytest.mark.limite("M09.2", "M09.5")
+def test_propositions_hors_passage_et_sans_nature(client):
+    client.importer("n.txt", "L01 — La lampe est allumée.")
+    f = client.op("M09.1", {"citation": "S001@1:L01"})["code"]
+    client.op("M09.2", {"propositions": [{"enonce": "La porte est ouverte", "fragment": "porte ouverte"}]}, f, statut=422)
+    client.op("M09.2", {"propositions": [{"enonce": "La lampe est allumée", "fragment": "lampe est allumée"}]}, f)
+    client.op("M09.5", {}, f, statut=409)
+    client.op("M09.3", {"codages": [{"rang": 1, "nature": "observation"}]}, f)
+    # Changer les propositions après coup remet le codage à l'examen.
+    client.op("M09.2", {"propositions": [{"enonce": "Une lampe est allumée", "fragment": "lampe est allumée"}]}, f)
+    assert {x["operation"]: x["etat"] for x in client.get("/operations")}["M09.3"] == "a_reexaminer"

@@ -267,6 +267,7 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
             if s.etat == "partielle" and not s.motif:
                 raise Invalide(f"{op_id} partielle sans motif.")
             brut = json.loads(json.dumps(s.section, default=_json))
+            ancienne = art.sortie(k)
             art.sections = {**art.sections, k: {"entree": e.model_dump(mode="json"), "sortie": brut, "etat": s.etat, "motif": s.motif,
                                                 "alertes": s.alertes, "calculs": op.calculs, "crees": op.crees,
                                                 "deps": [[x.ref, x.nature] for x in dict.fromkeys(op.deps)]}}
@@ -284,6 +285,12 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
         ctx.fiche = precedente
     art.vue = v
     etat_operation(ctx, op_id, s.etat, s.motif, f"{art.code}#{k}")
+    if ancienne is not None and ancienne != brut:
+        # Les opérations suivantes de la fiche s'appuyaient sur l'ancien résultat.
+        for j in art.sections:
+            e2 = ctx.db.get(OperationMethode, (ctx.case.id, f"{module}.{j}"))
+            if j > k and e2 is not None and e2.etat in ("realisee", "partielle") and f"{art.code}#{j}" in e2.sorties:
+                etat_operation(ctx, e2.operation, "a_reexaminer", f"{op_id} a changé dans {art.code}")
     depot.evenement(ctx, "operation", {"operation": op_id, "etat": s.etat, "artefact": art.code})
     return {**presenter(art), "operation": op_id, "etat_operation": s.etat, "alertes": s.alertes, "crees": op.crees, "calculs": op.calculs}
 
