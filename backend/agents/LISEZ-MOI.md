@@ -5,7 +5,7 @@ Le travail est fait par un processus séparé : `python -m backend.jobs.travaill
 
 ## Parcours normal
 1. `GET /commandes` : commandes de la palette qui donnent un plan, et gestes directs (`/GELER`, `/REGISTRE`, `/REPRISE`, `/MODULE`).
-2. `POST /cases/{case}/plans` : aperçu, rien n'est écrit. Corps `Options` : `commande`, `sources`, `reperes`, `fournisseur` (`simule`, `local`, `anthropic`, ou vide pour le
+2. `POST /cases/{case}/plans` : aperçu, rien n'est écrit. Corps `Options` : `commande`, `sources`, `reperes`, `fournisseur` (`simule`, `local`, `anthropic`, `claude_code`, ou vide pour le
    travail manuel), `question`, `question_lecture` (neutre, seule transmise aux deux lecteurs cloisonnés), `branche`, budgets, `concurrence`.
    La réponse porte `taches` avec leurs `parents`, `operations`, `indisponibles`, `deja_faites`, `decisions_humaines`, `droits`, `refus_envoi`, `cout`, `budget`, `avertissements`, `empreinte`.
 3. `POST /cases/{case}/runs` : mêmes champs, plus `empreinte` de l'aperçu accepté. 409 avec le nouveau plan dans `details.plan` si le dossier a changé. Accepte `Idempotency-Key`.
@@ -46,6 +46,11 @@ Le travail est fait par un processus séparé : `python -m backend.jobs.travaill
 - Local : `{"adresse": "http://127.0.0.1:8080/v1", "modele": "…", "actif": true}`. Boucle locale seulement.
 - Anthropic : clé dans la variable `CC_ANTHROPIC_API_KEY` du serveur, modèle et tarif saisis par l'administrateur, dossier en mode `distant`, pièces `transmissible`, accord sur l'aperçu.
   La durée de conservation chez le fournisseur dépend du modèle et du contrat : à vérifier avant tout dossier sensible.
+- Claude par Claude Code (`claude_code`) : `{"actif": true}` suffit, modèle `claude-opus-5-6` par défaut. Le serveur lance la commande `claude` du poste, qui se connecte
+  elle-même avec l'abonnement de la personne ; aucun identifiant n'est lu ni copié. Un processus neuf par échange, sans outil, mémoire, réglage ni serveur MCP, dans un dossier vide.
+  Destination distante : mêmes accords qu'`anthropic`. Claude Code ajoute de lui-même la date, le système et l'adresse de courriel du compte à ce qu'il envoie à Anthropic ;
+  l'aperçu d'envoi ne montre pas ces lignes. Autre emplacement de la commande : `CC_CLAUDE_BIN`. Délai d'au moins 900 s et 16 000 jetons de sortie par appel.
+  Essai avec le vrai Claude : `CC_ESSAI_CLAUDE=1 pytest tests/agents/test_claude_reel.py -s`. Il consomme l'abonnement et ne mesure pas la qualité des analyses.
 - Réglages d'environnement : `CC_TRAVAILLEURS` (2), `CC_BAIL_S` (60), `CC_FILE_PAUSE_S`, `CC_RECUL_S`, `CC_RECUL_MAX_S`, `CC_FLUX_PAUSE_S`, `CC_FLUX_DUREE_S`.
 
 ## M02, M43, M44

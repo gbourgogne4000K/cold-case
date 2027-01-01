@@ -7,7 +7,8 @@ import time
 from pathlib import Path
 
 ici = Path(__file__).resolve().parent
-s, a = json.loads((ici / "scenario.json").read_text()), sys.argv[1:]
+f = ici / "scenario.json"   # absent : il propose un relevé quand sa tâche le permet, et se dit bloqué sinon
+s, a = json.loads(f.read_text()) if f.exists() else [{"proposer": None}], sys.argv[1:]
 entree = [json.loads(x) for x in sys.stdin.read().split("\n\n")]
 n = len(list(ici.glob("recu-*.json")))
 (ici / f"recu-{n}-{os.getpid()}.json").write_text(json.dumps({
@@ -18,6 +19,9 @@ if "pause" in r:
 if "brut" in r:
     print(r["brut"])
     raise SystemExit(1)
+if "proposer" in r and "M09.1" not in entree[0]["contrat"]["operation_ids"]:
+    r = {"structured_output": {"outils": [], "sortie": {"schema_version": "1.0", "task_id": entree[0]["contrat"]["task_id"], "outcome": "blocked", "unresolved": ["Hors de ce double de test."],
+                                                       "completed_operations": [], "pending_operations": [], "proposals": []}}}
 if "proposer" in r:
     d = entree[1]["donnees"]
     ref = r["proposer"] or next(p["ref"] for p in d["passages"] if p["texte"].endswith("."))

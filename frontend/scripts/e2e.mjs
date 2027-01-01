@@ -2,7 +2,7 @@
 // node scripts/e2e.mjs [arguments Playwright]      lance les tests
 // node scripts/e2e.mjs --serveur                   garde le serveur ouvert jusqu'à Ctrl+C (essais à la main)
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,7 +19,11 @@ const port = Number(process.env.CC_E2E_PORT) || (await libre())
 execFileSync(join(racine, 'scripts', 'pg.sh'), ['start'], { stdio: 'inherit' })
 sql(`CREATE DATABASE "${base}"`)
 mkdirSync(donnees, { recursive: true })
-const env = { ...process.env, CC_DATABASE_URL: `postgresql+psycopg://coldcase@/${base}?host=${sock}`, CC_DATA_DIR: donnees, CC_PORT: String(port), CC_HOST: '127.0.0.1', CC_FILE_PAUSE_S: '0.2' }
+// Jamais le vrai Claude Code ici : un double, copié hors du dépôt parce qu'il note à côté de lui ce qu'il reçoit.
+const faux = `${donnees}-claude`
+mkdirSync(faux, { recursive: true })
+copyFileSync(join(racine, 'tests/agents/faux_claude.py'), join(faux, 'claude'))
+const env = { ...process.env, CC_DATABASE_URL: `postgresql+psycopg://coldcase@/${base}?host=${sock}`, CC_DATA_DIR: donnees, CC_PORT: String(port), CC_HOST: '127.0.0.1', CC_FILE_PAUSE_S: '0.2', CC_CLAUDE_BIN: join(faux, 'claude') }
 const serveur = spawn(python, ['-m', 'backend.cli', 'serveur'], { cwd: racine, env, stdio: ['ignore', 'ignore', 'inherit'] })
 let test = null, fini = false
 
@@ -36,6 +40,7 @@ async function finir(code) {
   }
   for (let i = 0; i < 10; i++) { try { sql(`DROP DATABASE IF EXISTS "${base}" WITH (FORCE)`); break } catch { await new Promise((ok) => setTimeout(ok, 500)) } }
   rmSync(donnees, { recursive: true, force: true })
+  rmSync(faux, { recursive: true, force: true })
   process.exit(code)
 }
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => void finir(130))

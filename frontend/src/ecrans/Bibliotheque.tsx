@@ -42,12 +42,14 @@ type Etape = 'attente' | 'envoi' | 'lecture' | 'fait' | 'echec' | 'annule'
 interface Envoi { id: number; fichier: File; cle: string; etape: Etape; part: number; resultat?: { source: string; nouveau: boolean; etat: string; reserve?: string; avertissements?: string[]; impacts?: string[] }; erreur?: ErreurApi; infos: Record<string, unknown> }
 let numero = 1
 
+const TRANSMISSIBLES = ['public', 'autorise', 'extrait']
 function Import({ precedente, finPrecedente }: { precedente: string | null; finPrecedente: () => void }) {
-  const { case_ } = useDossier()
+  const { case_, dossier } = useDossier()
+  const distant = dossier.mode_traitement === 'distant'
   const rafraichir = useRafraichir(case_)
   const [file, poser] = useState<Envoi[]>([])
   const [survol, survoler] = useState(false)
-  const [options, regler] = useMemoire(`import:${case_}`, { droit: 'indetermine', nature_version: 'original_recu', detenteur: '', provenance: '', reserver: false, non_lue: false, motif_reserve: '' })
+  const [options, regler] = useMemoire(`import:${case_}`, { droit: 'indetermine', nature_version: 'original_recu', detenteur: '', provenance: '', reserver: false, non_lue: false, motif_reserve: '', transmissible: false })
   const actif = useRef<AbortController | null>(null)
   const entree = useRef<HTMLInputElement>(null)
   const maj = useCallback((id: number, x: Partial<Envoi>) => poser((l) => l.map((e) => (e.id === id ? { ...e, ...x } : e))), [])
@@ -66,7 +68,7 @@ function Import({ precedente, finPrecedente }: { precedente: string | null; finP
   const ajouter = (fs: FileList | File[]) => {
     const liste = [...fs]
     if (!liste.length) return
-    const infos = Object.fromEntries(Object.entries({ ...options, motif_reserve: options.reserver ? options.motif_reserve : '', non_lue: options.reserver && options.non_lue ? true : '', ...(precedente && liste.length === 1 ? { precedente } : {}) }).filter(([, v]) => v !== ''))
+    const infos = Object.fromEntries(Object.entries({ ...options, motif_reserve: options.reserver ? options.motif_reserve : '', non_lue: options.reserver && options.non_lue ? true : '', transmissible: distant && options.transmissible && TRANSMISSIBLES.includes(options.droit) ? true : '', ...(precedente && liste.length === 1 ? { precedente } : {}) }).filter(([, v]) => v !== ''))
     poser((l) => [...l, ...liste.map((fichier): Envoi => ({ id: numero++, fichier, cle: nouvelleCle(), etape: 'attente', part: 0, infos }))])
     if (precedente) finPrecedente()
   }
@@ -77,13 +79,14 @@ function Import({ precedente, finPrecedente }: { precedente: string | null; finP
       <div className={`depot ${survol ? 'survol' : ''}`} onDragOver={(e) => { e.preventDefault(); survoler(true) }} onDragLeave={() => survoler(false)} onDrop={(e) => { e.preventDefault(); survoler(false); ajouter(e.dataTransfer.files) }}>
         <div><button type="button" className="principal" onClick={() => entree.current?.click()}>{precedente ? 'Choisir la nouvelle version' : 'Importer des fichiers'}</button><span className="secondaire">ou déposez-les ici. Texte, CSV, PDF, Word, Excel, image, son, vidéo.</span>
           <input ref={entree} type="file" multiple={!precedente} className="hors-ecran" tabIndex={-1} aria-label="Fichiers à importer" onChange={(e) => { ajouter(e.target.files ?? []); e.target.value = '' }} /></div>
-        <details><summary>Réglages appliqués à ces fichiers : droit {libelleMin(options.droit)}{options.reserver ? ', pièces réservées' : ''}</summary>
+        <details><summary>Réglages appliqués à ces fichiers : droit {libelleMin(options.droit)}{distant ? (options.transmissible && TRANSMISSIBLES.includes(options.droit) ? ', lisibles par les agents' : ', non lisibles par les agents') : ''}{options.reserver ? ', pièces réservées' : ''}</summary>
           <div className="grille-champs">
             <Champ titre="Droit d'usage" aide="Indéterminé bloque toute transmission.">{(p) => <select {...p} value={options.droit} onChange={(e) => regler((o) => ({ ...o, droit: e.target.value }))}>{DROITS.map((d) => <option key={d} value={d}>{libelle(d)}</option>)}</select>}</Champ>
             <Champ titre="Nature">{(p) => <select {...p} value={options.nature_version} onChange={(e) => regler((o) => ({ ...o, nature_version: e.target.value }))}>{NATURES.map((d) => <option key={d} value={d}>{libelle(d)}</option>)}</select>}</Champ>
             <Champ titre="Détenteur">{(p) => <input {...p} value={options.detenteur} onChange={(e) => regler((o) => ({ ...o, detenteur: e.target.value }))} />}</Champ>
             <Champ titre="Provenance">{(p) => <input {...p} value={options.provenance} onChange={(e) => regler((o) => ({ ...o, provenance: e.target.value }))} />}</Champ>
           </div>
+          {distant && <label className="coche"><input type="checkbox" checked={!!options.transmissible && TRANSMISSIBLES.includes(options.droit)} onChange={(e) => regler((o) => ({ ...o, transmissible: e.target.checked, droit: e.target.checked && !TRANSMISSIBLES.includes(o.droit) ? 'autorise' : o.droit }))} /><span>Les agents peuvent lire ces fichiers<span className="aide">Leur texte pourra partir vers l'IA choisie, après votre accord à chaque lancement. Le droit passe à « autorisé » s'il était indéterminé.</span></span></label>}
           <label className="coche"><input type="checkbox" checked={options.reserver} onChange={(e) => regler((o) => ({ ...o, reserver: e.target.checked }))} /><span>Réserver ces pièces<span className="aide">Ni lecture, ni index, ni titre visible avant le gel d'une prédiction puis une révélation.</span></span></label>
           {options.reserver && <label className="coche"><input type="checkbox" checked={options.non_lue} onChange={(e) => regler((o) => ({ ...o, non_lue: e.target.checked }))} /><span>Je n'ai pas pris connaissance du contenu de ces fichiers<span className="aide">Sans cette déclaration, vous êtes réputé les avoir vus et vos prédictions à leur sujet seront rétrospectives.</span></span></label>}
           {options.reserver && <Champ titre="Motif de la réserve">{(p) => <input {...p} value={options.motif_reserve} onChange={(e) => regler((o) => ({ ...o, motif_reserve: e.target.value }))} />}</Champ>}
