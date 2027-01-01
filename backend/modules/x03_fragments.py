@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from itertools import combinations
 from typing import Literal
 
 from pydantic import Field
@@ -12,6 +13,25 @@ from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 
 C = {"widget": "citation"}
+_MOT = re.compile(r"[^\W\d_](?:[^\W\d_]|[?*](?=[^\W\d_]))*")
+# Un mot entier n'est pas une référence partielle, sauf une date ou ce qui annonce une référence.
+_ADMIS = re.compile(r"(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lots?|scell[ée]s?|cotes?|objets?|pi[èe]ces?|annexes?|"
+                    r"r[ée]f[ée]rences?|num[ée]ros?|s[ée]ries?|types?|mod[èe]les?)", re.I)
+_NOM_COMPOSE = re.compile(r"(?<!\w)([A-ZÀ-Þ][a-zà-ÿ]+(?:-[A-ZÀ-Þ][a-zà-ÿ]+)?\s+[A-ZÀ-Þ](?:[a-zà-ÿ'’-]+|[A-ZÀ-Þ'’-]+)|[A-ZÀ-Þ][A-ZÀ-Þ'’-]+\s+[A-ZÀ-Þ][a-zà-ÿ]+)(?!\w)")
+_CHAMPS_DE_PERSONNE = re.compile(r"(pr[ée])?noms?|titulaires?|propri[ée]taires?|d[ée]tenteurs?|personnes?|identit[ée]s?|t[ée]moins?|suspects?|victimes?|patronymes?|naissance|abonn[ée]s?|clients?|conducteurs?|porteurs?", re.I)
+
+
+def _refuser_nom(quoi: str, t: str) -> None:
+    """Une référence porte un chiffre ou un signe illisible à sa place. Un texte fait de mots entiers est peut-être un nom de personne."""
+    ms = [m for m in _MOT.findall(t) if not _ADMIS.fullmatch(m)]
+    if re.search(r"\d", t) is None and (any(len(m) >= 4 for m in ms) or sum(len(m) > 1 for m in ms) > 1) or _NOM_COMPOSE.fullmatch(t.strip()):
+        raise Invalide(f"{quoi} : « {t} » peut être un nom de personne. Cette recherche ne porte que sur des références, lots, mesures et objets.")
+
+
+def _refuser_champs(quoi: str, champs: dict[str, str]) -> None:
+    for k, v in champs.items():
+        if any(_CHAMPS_DE_PERSONNE.fullmatch(m) for m in re.findall(r"[^\W\d_]+", k)) or _NOM_COMPOSE.search(v):
+            raise Invalide(f"{quoi} : « {k} = {v} » peut désigner une personne. Gardez seulement des indications sur l'objet.")
 
 
 class Fragment(Entree):
@@ -38,15 +58,21 @@ def fragments(op: Op, e: Fragments) -> Sortie:
         for t in [f.lecture, *f.variantes]:
             if not re.search(r"[^?*\s]", t):
                 raise Invalide(f"{f.id} : un fragment entièrement illisible ne contraint rien.")
-            if re.fullmatch(r"[A-ZÉÈÀ][a-zà-ÿ'-]+( [A-ZÉÈÀ][a-zà-ÿ'-]+)+", t.strip()):
-                raise Invalide(f"{f.id} : « {t} » ressemble à un nom de personne. Cette recherche ne porte que sur des références, lots, mesures et objets.")
+            _refuser_nom(f.id, t)
+        _refuser_champs(f.id, f.contraintes)
         c = op.citer(f.citation)
         res.append({**f.model_dump(), "citation": c, "lectures": [f.lecture, *f.variantes]})
     groupes: dict[str, list[str]] = {}
     for r in res:
         groupes.setdefault((r["cliche"] or r["citation"]["ref"]).casefold(), []).append(r["id"])
     communs = [g for g in groupes.values() if len(g) > 1]
-    return Sortie({"fragments": res, "origines": list(groupes.values()), "origines_distinctes": len(groupes)}, alertes=[f"{', '.join(g)} viennent du même cliché ou passage : une seule origine." for g in communs], titre="Fragments à rapprocher")
+    # Deux passages d'une même pièce, ou de deux pièces de la même lignée, peuvent montrer deux fois la même chose.
+    gs, pieces = [set(g) for g in groupes.values()], {r["id"]: r["citation"]["ref"].split("@")[0] for r in res}
+    lignees = {p: {p, *pistes.apparentees(op.ctx, p)} for p in set(pieces.values())}
+    douteux = [[a["id"], b["id"]] for a, b in combinations(res, 2) if pieces[b["id"]] in lignees[pieces[a["id"]]] and not any({a["id"], b["id"]} <= g for g in gs) and not (a["cliche"] and b["cliche"])]
+    return Sortie({"fragments": res, "origines": list(groupes.values()), "origines_distinctes": len(groupes), "origine_commune_possible": douteux},
+                  alertes=[f"{', '.join(g)} viennent du même cliché ou passage : une seule origine." for g in communs]
+                  + [f"{a} et {b} viennent de la même pièce ou de deux pièces liées : précisez leur cliché, sinon une origine commune reste possible." for a, b in douteux], titre="Fragments à rapprocher")
 
 
 class Candidat(Entree):
@@ -65,7 +91,11 @@ class Registre(Entree):
 
 @operation("X03.2", Registre)
 def registre(op: Op, e: Registre) -> Sortie:
-    op.section(1)
+    if op.art.sortie(1) is None:     # le registre ne dépend pas des fragments : corriger ceux-ci ne le remet pas en cause
+        op.section(1)
+    for c in e.candidats:
+        _refuser_nom("Registre", c.code)
+        _refuser_champs(c.code, c.champs)
     if e.complet == "oui" and not e.appui_complet:
         raise Invalide("Dire qu'un registre est complet exige le passage qui l'établit.")
     cs = [c.code.strip().upper() for c in e.candidats]
@@ -120,8 +150,10 @@ def soumettre(op: Op, e: Soumettre) -> Sortie:
                         inconnu=["Le lien entre les fragments n'est pas établi.", f"Étendue du registre : {'complet' if s2['complet'] == 'oui' else 'incomplet ou inconnue'}."], actes=["rapprochement de références"], hypotheses=e.hypotheses, decision_anterieure=e.decision,
                         action={"genre": "controler", "libelle": e.controle, "document": e.document, "depositaire": e.depositaire, "point": "lecture de la référence", "cout": None, "delai": None},
                         consequences={"favorable": "La référence est lue en entier et le rapprochement peut être examiné.", "defavorable": "Les fragments sont séparés et le rapprochement est retiré.", "inexploitable": "Les candidats restants sont conservés.", "reste_indetermine": "L'identité physique de l'objet."},
-                        explication_ordinaire=e.explication_ordinaire, decharge=None if s1["origines_distinctes"] > 1 else "Les fragments viennent d'une seule origine : ils ne se confirment pas.",
-                        affaiblirait="Un caractère illisible relu autrement, ou une référence manquant au registre.", motif=f"{len(ret)} candidat(s) commun(s)", parametres={"volume": s3["volume"], "criteres_ajoutes": s2["criteres_ajoutes"]})
+                        explication_ordinaire=e.explication_ordinaire, decharge="Les fragments viennent d'une seule origine : ils ne se confirment pas." if s1["origines_distinctes"] == 1 and len(s1["fragments"]) > 1 else
+                        "Une origine commune des fragments n'est pas exclue : ils ne se confirment peut-être pas." if s1.get("origine_commune_possible") else None,
+                        affaiblirait="Un caractère illisible relu autrement, ou une référence manquant au registre.", motif=f"{len(ret)} candidat(s) commun(s)", parametres={"volume": s3["volume"], "criteres_ajoutes": s2["criteres_ajoutes"]},
+                        perimetre=" ".join(sorted({pistes.sans_revision(f["citation"]["ref"]) for f in s1["fragments"]})))
     return Sortie({"piste": p["code"], "candidats": ret, "fusion": "aucune entité fusionnée"})
 
 

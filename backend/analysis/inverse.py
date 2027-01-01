@@ -7,12 +7,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
-from itertools import combinations
 
 from .exact import exact, rendre
 from .geometrie import modifier, point, visee
 
-VERSION = "1.0"
+VERSION = "1.1"   # 1.1 : un seul regard couvre l'arc entier des cibles, et pas seulement chaque paire
 MAX_POINTS = 2500
 MAX_VISEES = 400_000
 MAX_PAIRES = 300_000
@@ -34,9 +33,15 @@ def meme_regard(oeil: Sequence, cibles: Sequence[Sequence], demi_ouverture) -> b
     if demi_ouverture is None or len(cibles) < 2:
         return True
     o, k = point(oeil), exact(demi_ouverture)
-    vs = [(point(c)[0] - o[0], point(c)[1] - o[1]) for c in cibles]
-    # angle(u, v) ≤ 2θ  ⇔  |u×v|(1 − k²) ≤ 2k (u·v) ; exact, sans trigonométrie.
-    return all(abs(u[0] * v[1] - u[1] * v[0]) * (1 - k * k) <= 2 * k * (u[0] * v[0] + u[1] * v[1]) for u, v in combinations(vs, 2))
+    # Une cible à l'aplomb de l'œil n'a pas de direction horizontale : elle ne contraint pas l'orientation.
+    vs = [v for c in cibles if any(v := (point(c)[0] - o[0], point(c)[1] - o[1]))]
+
+    def suit(u, v) -> bool:
+        """v est dans l'arc qui part de u vers la gauche et mesure 2θ. angle(u, v) ≤ 2θ  ⇔  |u×v|(1 − k²) ≤ 2k (u·v) ; exact, sans trigonométrie."""
+        croise, scalaire = u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]
+        return croise >= 0 and croise * (1 - k * k) <= 2 * k * scalaire
+    # Un arc couvre tout si et seulement si l'un de ceux qui commencent sur une cible couvre tout.
+    return not vs or any(all(suit(u, v) for v in vs) for u in vs)
 
 
 def _presents(volumes: Sequence[Mapping], instant) -> list[dict]:

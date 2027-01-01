@@ -39,13 +39,20 @@ def scenarios(op: Op, e: Scenarios) -> Sortie:
     # Même proposition mot pour mot, ou relation « identique » : c'est la même branche.
     for i, a in enumerate(hs):
         for b in hs[i + 1:]:
-            if _plat(vs[a].donnees["proposition"]) == _plat(vs[b].donnees["proposition"]) or any(r["avec"] == b and r["relation"] == "identique" for r in vs[a].donnees["relations"]):
+            if _plat(vs[a].donnees["proposition"]) == _plat(vs[b].donnees["proposition"]) or any(r["avec"] == y and r["relation"] == "identique" for x, y in ((a, b), (b, a)) for r in vs[x].donnees["relations"]):
                 copies.append((a, b))
     chef = separation.fusionner(hs, copies)
     distincts = list(dict.fromkeys(chef.values()))
     if len(distincts) < 2:
         raise EnAttente("Il ne reste qu'un scénario distinct : il n'y a rien à départager.")
-    chevauchent = [[a, r["avec"], r["relation"]] for a in distincts for r in vs[a].donnees["relations"] if r["avec"] in distincts and a < r["avec"] and r["relation"] in ("incluse", "contient", "recouvrement", "compatible")]
+    # La relation peut n'être écrite que sur l'une des deux hypothèses, ou sur une copie fusionnée.
+    liees = {}
+    for a in hs:
+        for r in vs[a].donnees["relations"]:
+            x, y = chef[a], chef.get(r["avec"])
+            if y and x != y and r["relation"] in ("incluse", "contient", "recouvrement", "compatible"):
+                liees.setdefault(frozenset((x, y)), [x, y, r["relation"]])
+    chevauchent = list(liees.values())
     disjoints = e.exclusifs and not chevauchent
     return Sortie({"question": e.question, "distincts": distincts, "fusions": {h: c for h, c in chef.items() if h != c}, "chevauchements": chevauchent, "exclusifs": disjoints, "exhaustifs": e.exhaustifs,
                    "classement_possible": disjoints and e.exhaustifs}, alertes=([f"{', '.join(k for k in chef if k != chef[k])} : copies fusionnées, elles ne pèsent pas deux fois."] if len(distincts) < len(hs) else [])
@@ -99,6 +106,12 @@ class Comparer(Entree):
     pass
 
 
+def _meilleurs(mesures: list[dict], autorises: set[str]) -> list[str]:
+    """Plus petit pire cas parmi les tests autorisés qui séparent. Un test interdit ne prend la place de personne."""
+    utiles = [x for x in mesures if x["id"] in autorises and x["separe"]]
+    return [x["id"] for x in utiles if x["pire_cas"] == min(y["pire_cas"] for y in utiles)]
+
+
 @operation("X05.3", Comparer)
 def comparer(op: Op, e: Comparer) -> Sortie:
     s1, s2 = op.section(1), op.section(2)
@@ -106,8 +119,7 @@ def comparer(op: Op, e: Comparer) -> Sortie:
     r = calculer(separation.evaluer, ts, s1["distincts"])
     code = op.calcul("separation", separation.VERSION, {"scenarios": s1["distincts"], "tests": ts}, {"tests": r}, "Scénarios restants par test")
     if s1["classement_possible"]:
-        mini = min(x["pire_cas"] for x in r)
-        meilleurs = [x["id"] for x in r if x["pire_cas"] == mini and x["separe"]]
+        meilleurs = _meilleurs(r, {t["test"] for t in s2["tests"] if t["autorise"]})
         return Sortie({"calcul": code, "mode": "pire cas interprétable", "tests": r, "separent_le_plus": meilleurs, "sans_effet": [x["id"] for x in r if not x["separe"]], "avertissement": "Nombre de scénarios restants, pas une probabilité."})
     return Sortie({"calcul": code, "mode": "par paires", "tests": [{k: x[k] for k in ("id", "paires_separees", "si_inexploitable")} for x in r], "separent_le_plus": [], "sans_effet": [x["id"] for x in r if not x["paires_separees"]],
                    "avertissement": "Scénarios chevauchants ou liste ouverte : aucun classement numérique."})
@@ -124,7 +136,15 @@ def recommander(op: Op, e: Recommander) -> Sortie:
     s1, s2, s3 = op.section(1), op.section(2), op.section(3)
     ok = {t["test"]: t for t in s2["tests"] if t["autorise"]}
     urg = [{"test": t["test"], "document": t["document"], "urgence": t["urgence_conservation"], "par": "responsable habilité"} for t in ok.values() if t["urgence_conservation"]]
-    choix = [x for x in s3["separent_le_plus"] if x in ok]
+    choix = _meilleurs(s3["tests"], set(ok)) if s1["classement_possible"] else []
+    if not ok:
+        sans_choix = "Aucun de ces tests n'est autorisé : aucune recommandation."
+    elif s1["classement_possible"]:
+        sans_choix = "Aucun test autorisé ne départage ces scénarios."
+    elif separants := [x["id"] for x in s3["tests"] if x["id"] in ok and x["paires_separees"]]:
+        sans_choix = f"Comparaison par paires : aucun classement, donc aucune recommandation. {', '.join(separants)} distingue{'nt' if len(separants) > 1 else ''} pourtant certaines paires."
+    else:
+        sans_choix = "Comparaison par paires : aucun test autorisé ne distingue deux de ces scénarios."
     strat = [s for s in calculer(separation.strategies, [{"id": t["test"], "issues": t["issues"]} for t in ok.values() if t["test"] not in s3["sans_effet"]], s1["distincts"])] if s1["classement_possible"] and len(ok) > 1 else []
     seul = min((x["pire_cas"] for x in s3["tests"] if x["id"] in ok), default=None) if s1["classement_possible"] else None
     # Utile si elle réduit le pire cas, ou si la seconde étape ne sert que dans certaines issues du test recommandé.
@@ -141,7 +161,7 @@ def recommander(op: Op, e: Recommander) -> Sortie:
     reserve = "" if e.conditions_comparables or not choix else "Accès, délai ou qualité diffèrent : la séparation seule ne suffit pas à choisir."
     return Sortie({"recommandes": choix, "ex_aequo": len(choix) > 1, "pistes": ps, "strategie": utile, "conserver_d_abord": urg, "risque_d_echec": {t: ok[t]["risque_inexploitable"] for t in choix},
                    "aucune_recommandation": not choix}, "partielle" if reserve else "realisee", reserve,
-                  [f"Préserver {u['document']} : {u['urgence']}. À faire par le {u['par']}, quel que soit l'ordre des tests." for u in urg] + ([] if choix else ["Aucun test autorisé ne départage ces scénarios."]))
+                  [f"Préserver {u['document']} : {u['urgence']}. À faire par le {u['par']}, quel que soit l'ordre des tests." for u in urg] + ([] if choix else [sans_choix]))
 
 
 @vues("X05")

@@ -13,6 +13,9 @@ from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 from backend.modules.m17_heures import Justifie, appui, calculer
 
 
+REFERENCE = "cotes de référence"
+
+
 class Position(Entree):
     nom: str = Field(pattern=r"^[A-Za-z0-9_]{1,20}$", title="Nom")
     x: Exact = Field(title="x (m)")
@@ -35,6 +38,7 @@ class Obstacle(Justifie):
     y1: Exact = Field(title="y1 (m)")
     x2: Exact = Field(title="x2 (m)")
     y2: Exact = Field(title="y2 (m)")
+    forme: Literal["mur", "boite"] | None = Field(None, title="Forme", description="Mur : du premier point au second. Boîte : les deux points sont des coins opposés. Nécessaire si l'obstacle n'est pas aligné sur un axe")
     bas: Exact = Field("0", title="Bas (m)")
     haut: Exact = Field(title="Haut (m)")
     depuis: Exact | None = Field(None, title="Présent depuis (s)", description="Secondes depuis l'origine de la scène")
@@ -71,12 +75,15 @@ def espace(op: Op, e: Espace) -> Sortie:
         if exact(o.haut) <= exact(o.bas):
             raise Invalide(f"{o.nom} : hauteur nulle ou négative.")
         mince = exact(o.x1) == exact(o.x2) or exact(o.y1) == exact(o.y2)
+        if not mince and o.forme is None:
+            raise Invalide(f"{o.nom} : ses deux points ne sont pas alignés sur un axe. Précisez la forme, mur oblique ou boîte pleine.")
+        mince = mince or o.forme == "mur"
         d = {"nom": o.nom, "depuis": o.depuis, "jusqu_a": o.jusqu_a, **appui(op, o, o.nom)}
         vs.append({**d, "type": "mur", "de": [o.x1, o.y1, 0], "a": [o.x2, o.y2, 0], "bas": o.bas, "haut": o.haut} if mince else
                   {**d, "type": "boite", "min": [min(o.x1, o.x2, key=exact), min(o.y1, o.y2, key=exact), o.bas], "max": [max(o.x1, o.x2, key=exact), max(o.y1, o.y2, key=exact), o.haut]})
     if len({v["nom"] for v in vs}) != len(vs):
         raise Invalide("Deux obstacles portent le même nom.")
-    var = {"cotes de référence": {}, **{v.nom: v.changements for v in e.variantes}}
+    var = {REFERENCE: {}, **{v.nom: v.changements for v in e.variantes}}
     if len(var) != len(e.variantes) + 1:
         raise Invalide("Deux variantes portent le même nom.")
     for n, ch in var.items():
@@ -108,7 +115,8 @@ class Observations(Entree):
 
 @operation("X04.2", Observations)
 def observations(op: Op, e: Observations) -> Sortie:
-    op.section(1)
+    if op.art.sortie(1) is None:     # les observations ne dépendent pas de l'espace étudié
+        op.section(1)
     if len({r.id for r in e.regards}) != len(e.regards):
         raise Invalide("Deux observations portent le même identifiant.")
     res, al = [], []
@@ -148,6 +156,23 @@ class Enchainer(Entree):
     hypotheses: list[str] = Field(default=[], title="Hypothèses concernées", json_schema_extra={"widget": "ref:H"})
 
 
+def _cotes_sensibles(s1: dict, s2: dict, s3: dict) -> list[str]:
+    """Cotes dont la variante change les positions compatibles. Une variante sans effet, ou une cote sans effet dans sa variante, n'en fait pas partie."""
+    effet = lambda groupes, v: any(set(g["par_variante"][v]) != set(g["par_variante"][REFERENCE]) for g in groupes)  # noqa: E731
+    res: set[str] = set()
+    for v, ch in s1["variantes"].items():
+        if not ch or not effet(s3["groupes"], v):
+            continue
+        seules = list(ch)
+        if len(ch) > 1:
+            volumes = [{k: x for k, x in o.items() if k not in ("ref", "hypothese")} for o in s1["obstacles"]]
+            essai = calculer(inverse.chercher, s1["points"], _groupes(s2), volumes, {REFERENCE: {}, **{k: {k: x} for k, x in ch.items()}})
+            # Aucune ne suffit seule : c'est leur réunion qui change le résultat.
+            seules = [k for k in ch if effet(essai["groupes"], k)] or list(ch)
+        res |= set(seules)
+    return sorted(res)
+
+
 @operation("X04.4", Enchainer)
 def enchainer(op: Op, e: Enchainer) -> Sortie:
     s1, s2, s3 = op.section(1), op.section(2), op.section(3)
@@ -163,7 +188,7 @@ def enchainer(op: Op, e: Enchainer) -> Sortie:
             et = [{"id": r["id"], "instant": r["instant"], "points": par[r["id"]]["par_variante"][v]} for r in ordre]
             dep[v] = calculer(inverse.deplacements, pos, et, e.vitesse_max)
         op.calcul("inverse", inverse.VERSION, {"etapes": [[r["id"], r["instant"]] for r in ordre], "vitesse_max": e.vitesse_max, "trajet": "deplacements", "source": s3["calcul"]}, dep, "Enchaînement des positions")
-    sensibles = sorted({k for g in s3["groupes"] for p, vs in g["certaines_variantes"].items() for v in s1["variantes"] if v not in vs or v in vs for k in s1["variantes"][v]})
+    sensibles = _cotes_sensibles(s1, s2, s3)
     p = None
     if sensibles and e.document_cotes:
         refs = [c["ref"] for r in s2["regards"] for c in r["cibles"] if c["ref"]] + [o["ref"] for o in s1["obstacles"] if o["ref"]]
@@ -172,7 +197,7 @@ def enchainer(op: Op, e: Enchainer) -> Sortie:
                                 deduit=[f"{g['id']} : {g['constat']}." for g in s3["groupes"]], inconnu=["La position réelle du témoin."], actes=[f"point de vue, {s1['zone']}"], hypotheses=e.hypotheses,
                                 action={"genre": "demander", "libelle": "Obtenir un plan ou un relevé daté", "document": e.document_cotes, "depositaire": None, "point": ", ".join(sensibles), "cout": None, "delai": None},
                                 consequences={"favorable": "Les positions compatibles seulement dans cette variante sont conservées.", "defavorable": "Elles sont écartées sous cette condition.", "inexploitable": "Seules les positions compatibles dans toutes les variantes sont retenues.", "reste_indetermine": "La présence et la perception effective."},
-                                explication_ordinaire=e.explication_ordinaire, affaiblirait="Un relevé montrant une autre hauteur ou un autre emplacement.", motif=f"résultat sensible à {', '.join(sensibles)}", parametres={"variantes": s1["variantes"]})["code"]
+                                explication_ordinaire=e.explication_ordinaire, affaiblirait="Un relevé montrant une autre hauteur ou un autre emplacement.", motif=f"résultat sensible à {', '.join(sensibles)}", parametres={"variantes": s1["variantes"]}, perimetre=s1["zone"])["code"]
     casse = [v for v, d in dep.items() if d["statut"] != "enchainement_possible"]
     return Sortie({"deplacements": dep, "cotes_sensibles": sensibles, "piste": p, "n_etablit_pas": ["la présence d'une personne", "ce qu'elle a réellement perçu", "sa position réelle"]},
                   alertes=[f"{v} : aucun enchaînement trouvé entre ces positions avec cette vitesse." for v in casse if dep[v]["statut"] == "aucun_enchainement"] + [f"{v} : {dep[v]['motif']}" for v in casse if dep[v]["statut"] == "calcul_partiel"])
