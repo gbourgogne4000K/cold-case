@@ -15,6 +15,7 @@ import { afficherDate } from '../lib/nombres'
 import { useGeste } from '../lib/raccourcis'
 import { pluriel } from '../lib/texte'
 import { Passages } from './Passages'
+import { ZoneDeRef } from '../images/ZoneSurImage'
 
 const ETATS = ['a_examiner', 'invalide', 'approuvee', 'rejetee', 'remplacee', 'perimee']
 const PAGE = 20
@@ -160,7 +161,7 @@ function Arbitrage({ p, decidee, voir }: { p: Proposition; decidee: () => void; 
       {p.reconnaissance && <div className="bandeau ton-revoir"><Icone nom="revoir" /><span>{p.reconnaissance.directe ? "L'agent pense reconnaître l'affaire." : "S'appuie sur une lecture où l'agent pensait reconnaître l'affaire."} Il a pu compléter avec ce qu'il sait d'ailleurs : comparez mot à mot.{p.reconnaissance.passages.length > 0 && <> <span className="suite-refs">{p.reconnaissance.passages.map((r) => <Ref key={r} r={r} />)}</span></>}</span></div>}
       {ouverte && attend.length > 0 && <p className="bandeau ton-info"><Icone nom="info" /><span>Elle s'appuie sur {attend.map((c, i) => <span key={c}>{i > 0 && ', '}<button type="button" className="lien" onClick={() => voir(c)}>{c}</button></span>)}, à décider d'abord.</span></p>}
       {(p.erreurs ?? []).length > 0 && p.etat === 'invalide' && <div className="bandeau ton-ecart"><Icone nom="ecart" /><ul>{p.erreurs!.map((x, i) => <li key={i}>{typeof x === 'string' ? x : JSON.stringify(x)}</li>)}</ul></div>}
-      <section><h4>Passages cités</h4>{p.citations.length ? <p className="suite-refs">{p.citations.map((c) => <Ref key={c} r={c} />)}</p> : <p className="absent">Aucun passage cité.</p>}</section>
+      <section><h4>Passages cités</h4>{p.citations.length ? <p className="suite-refs">{p.citations.map((c) => <Ref key={c} r={c} />)}</p> : <p className="absent">Aucun passage cité.</p>}{p.citations.filter((c) => c.includes('#')).map((c) => <ZoneDeRef key={c} r={c} />)}</section>
       {p.contrepoint && <section><h4>Contrepoint</h4><p><Texte t={p.contrepoint} /></p></section>}
       {(p.hypotheses ?? []).length > 0 && <section><h4>Ce qu'elle suppose</h4><ul>{p.hypotheses!.map((h) => <li key={h}><Texte t={h} /></li>)}</ul></section>}
       {p.prochaine_verification && <section><h4>Prochaine vérification</h4><p><Texte t={p.prochaine_verification} /></p></section>}

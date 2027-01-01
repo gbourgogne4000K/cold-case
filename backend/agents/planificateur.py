@@ -123,7 +123,7 @@ def _suivant(ctx: Ctx) -> dict | None:
     """Premier point ouvert : proposition à examiner, élément à réexaminer, puis opération dans l'ordre de la méthode."""
     from .revue import caches
     masquees = caches(ctx)
-    for p in ctx.db.scalars(select(Proposition).where(Proposition.case_id == ctx.case.id, Proposition.etat == "a_examiner").order_by(Proposition.code)):
+    for p in ctx.db.scalars(select(Proposition).where(Proposition.case_id == ctx.case.id, Proposition.etat == "a_examiner").order_by(func.length(Proposition.code), Proposition.code)):
         if p.code not in masquees:
             return {"type": "proposition", "ref": p.code, "operation": p.operation, "module": p.operation[:3], "motif": "Une proposition attend votre décision."}
     etats = cadre.etats(ctx)
