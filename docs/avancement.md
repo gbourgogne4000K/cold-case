@@ -2,11 +2,17 @@
 
 Reprise : `scripts/pg.sh start && .venv/bin/python -m pytest -n 4 && .venv/bin/python -m scripts.conformite --strict`
 
-## État au 01/01/2027
-- **Écrits et testés** : socle, neuf moteurs de calcul, chaîne documentaire (TXT, CSV, PDF, OCR, images, DOCX, XLSX, WAV, MP4), recherche, couverture, 47 modules. Les Brumes passent de bout en bout en deux lots, par l'API.
-- **En cours** : cc-orchestration (file durable, seize rôles, fournisseurs, M02, M04, M43, M44), cc-interface (application React).
-- **À faire** : M52 et sauvegarde de dossier, registre Excel, rapports, mesures de performance, installation propre, recette contradictoire par cc-recette.
-- **Complément V1.1 reçu le 01/01/2027** : six extensions X01 à X06 et liste commune des pistes, voir `docs/extensions-v1-1.md`.
-- **Non vérifié** : Docker (absent du poste), fournisseur IA réel (aucun configuré).
+## État au 01/01/2027, 17 h
+- **Serveur** : 52 modules, 260 opérations, 16 rôles, file durable, exports, sauvegarde, effacement.
+- **Interface** : 17 écrans, essais de navigateur dans `frontend/e2e` (Brumes, tous les écrans, pistes, gestes rares).
+- **Complément V1.1** : X01 à X05 et « Pistes à vérifier » faits et testés ; X06 (évaluation à l'aveugle) en cours. Suivi dans `docs/extensions-v1-1.json`.
+- **Premier audit indépendant** : 4 critiques, 20 majeurs, 14 mineurs, corrigés avec tests. Second audit en cours.
+- **Installation neuve essayée** : dépôt cloné, `make setup` en 30 s, compte, démonstration, sauvegarde vérifiée, arrêt, redémarrage avec travail conservé.
 
-Organisation : six profils, deux à la fois au plus (mémoire du poste). Aucun dépôt distant : la création d'un GitHub public attend l'accord explicite du propriétaire.
+## Reste
+1. Terminer X06 et corriger ce que trouve le second audit.
+2. Toute la suite, matrice stricte, tous les essais de navigateur, mesures au calme.
+3. Accord du propriétaire avant tout dépôt GitHub public.
+
+## Non vérifié
+Docker (absent du poste), fournisseur d'IA réel (aucun configuré), efficacité sur des enquêtes réelles.
