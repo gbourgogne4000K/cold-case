@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+from functools import partial
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel
+from sqlalchemy import select
 
+from backend.agents import revue
 from backend.api.commun import Cle, Db, Ecriture, Export, Lecture, Utilisateur, idempotent
 from backend.api.routes_dossiers import presenter_objet
 from backend.domain.contexte import Ctx
@@ -15,6 +18,7 @@ from backend.modules import cadre
 from backend.domain.erreurs import Invalide
 from backend.reports import exports, rapport, registre, sauvegarde
 from backend.storage import depot
+from backend.storage.models import Proposition
 
 router = APIRouter(tags=["exports"])
 
@@ -39,14 +43,44 @@ def controler(_: Utilisateur, archive: Annotated[UploadFile, File()]) -> dict:
 
 @router.post("/restaurations", status_code=201)
 def restaurer(db: Db, user: Utilisateur, archive: Annotated[UploadFile, File()]) -> dict:
-    r = sauvegarde.restaurer(db, archive.file, user)
+    r = sauvegarde.restaurer(db, archive.file, user, relire=_relire)
     from backend.storage.models import Case
     import uuid
     c = db.get(Case, uuid.UUID(r["dossier"]))
     ctx = Ctx(db, c, user, "responsable")
-    depot.journaliser(ctx, objet=c.code, avant=None, apres="complet" if r["complete"] else "incomplet", motif="restauration de contrôle",
-                      consequences="auteurs d'origine, sans compte rattaché : " + ", ".join(r["auteurs_origine"]) if r["auteurs_origine"] else "")
-    return {**r, "controles": sauvegarde.verifier_citations(ctx)}
+    r = sauvegarde.conclure(r, sauvegarde.verifier_citations(ctx))
+    noms = "Auteurs d'origine, sans compte rattaché : " + ", ".join(r["auteurs_origine"]) + "." if r["auteurs_origine"] else ""
+    depot.journaliser(ctx, objet=c.code, avant=None, apres="complet" if r["complete"] else "incomplet", motif="restauration de contrôle", consequences=f"{r['message']} {noms}".strip())
+    return r
+
+
+def _relire(ctx: Ctx) -> None:
+    """Ouvre les écrans du dossier reçu. Toute erreur, même métier, fait refuser l'archive avant qu'elle soit enregistrée."""
+    from backend.agents.planificateur import Options, planifier
+    from backend.api import routes_agents, routes_documents, routes_dossiers, routes_modules, routes_pistes, routes_vues
+    def propositions():
+        codes = [p.code for p in routes_agents.lister_propositions(ctx, limite=1_000_000).elements]
+        for p in ctx.db.scalars(select(Proposition).where(Proposition.case_id == ctx.case.id, Proposition.code.in_(codes))):
+            routes_agents.PropositionVue(**revue.presenter(ctx, p, detail=True))
+
+    def executions():
+        for r in routes_agents.lister_runs(ctx, limite=10_000):
+            for t in routes_agents.lire_run(r.code, ctx).liste:
+                routes_agents.lire_tache(r.code, t.code, ctx)
+
+    def fiches():
+        for v in depot.lister(ctx, "MOD"):
+            cadre.presenter(cadre._artefact(v))
+    lectures = {f.__name__: partial(f, ctx) for f in (
+        routes_dossiers.sources, routes_dossiers.evenements, routes_dossiers.impacts, routes_vues.tableau, routes_vues.activite, routes_vues.graphe,
+        routes_vues.chronologie, routes_documents.couverture, routes_documents.hors_circuit, routes_modules.operations, routes_modules.extensions_du_dossier, reprise, liste)}
+    lectures |= {"revisions": partial(routes_dossiers.revisions, ctx, limite=1_000_000), "objets": partial(routes_vues.objets, ctx, limite=1_000_000),
+                 "pistes": partial(routes_pistes.lister, ctx), "fiches": fiches, "exécutions": executions, "propositions": propositions, "plan": partial(planifier, ctx, Options(commande="/LOT"))}
+    for nom, lire in lectures.items():
+        try:
+            lire()
+        except Exception as e:  # noqa: BLE001 - contenu non fiable
+            raise Invalide(f"Archive refusée : cette version ne sait pas afficher son contenu ({nom}).") from e
 
 
 @router.get("/cases/{case}/resume")

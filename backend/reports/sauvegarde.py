@@ -5,6 +5,7 @@ ou leur empreinte ; seul leur nombre est déclaré. Elle n'emporte ni compte, ni
 des identités. La sauvegarde intégrale de l'installation est celle de la ligne de commande.
 
 Une archive reçue est une donnée non fiable : chaque identifiant est remplacé, chaque contenu validé, et rien ne peut viser un autre dossier.
+Les textes sont relus sur les originaux quand c'est possible. Les décisions, elles, ne se vérifient pas : elles entrent sous l'origine « import ».
 """
 from __future__ import annotations
 
@@ -19,22 +20,24 @@ import uuid
 import zipfile
 import zlib
 import zoneinfo
+from collections.abc import Callable
 from typing import BinaryIO
 
 from pydantic import ValidationError
-from sqlalchemy import BigInteger, Boolean, Date, DateTime, Float, Integer, Numeric, String, Text, insert, select, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy import BigInteger, Boolean, Date, DateTime, Float, Integer, Numeric, String, Text, Uuid, insert, select, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import SQLAlchemyError
 
-import backend.domain.pistes  # noqa: F401 - enregistre le modèle PISTE avant toute validation
 from backend.config import config
-from backend.domain import objets
+from backend.domain import objets, pistes
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import ErreurMetier, Invalide
+from backend.domain.politiques import Politiques
 from backend.modules import cadre
+from backend.reports import recus
 from backend.storage import depot, fichiers
 from backend.storage.base import Base
-from backend.storage.models import MENTIONS, Case, CaseMember, Contenu, Source, User
+from backend.storage.models import MENTIONS, Case, CaseMember, Contenu, Objet, Revision, Source, User
 
 FORMAT = "coldcase-dossier/1"
 ANCIENS_SCHEMAS = {"0001", "0002"}   # lisibles : 0002 ajoute des colonnes facultatives et des liens recalculables, 0003 ne touche pas aux dossiers
@@ -221,7 +224,8 @@ def controler(flux: BinaryIO) -> dict:
 LIBRES = {"ENT", "HOR", "SCENE", "MEDIA", "OBJ", "ENTR", "CORPUS", "VAR", "CONF", "CONCL", "JR", "J", "CALC", "MOD", "EXP", "LOT", "AUT"}
 CLES = {"J": {"objet", "avant", "apres", "motif", "consequences", "decision"}, "CALC": {"moteur", "parametres", "resultat", "empreinte"}, "LOT": {"lignes", "nombres"}, "EXP": {"genre", "ext", "sha256"},
         "AUT": {"destinataire", "refs"}}
-PROPOSITION = {"statement", "status", "source_spans", "assumptions", "result_refs", "counterpoint", "next_test"}
+ETATS = {**objets.ETATS, "PISTE": ("a_verifier", "a_revoir", *pistes.TRANSITIONS.values())}
+REPRISE = "Décision reprise d'une archive, non vérifiable ici."
 HORS_BASE = {"jeton": None, "remplace": "propositions", "run_id": "executions"}   # identifiants sans clé étrangère en base
 
 
@@ -258,7 +262,7 @@ def _traduire(t, col, v, nouveau: dict, cid: uuid.UUID):
         return cid
     if v is None:
         return None
-    if isinstance(col.type, UUID):
+    if isinstance(col.type, Uuid):   # le type générique : une colonne sans clé étrangère n'a pas celui de PostgreSQL
         fk = next((f.column.table.name for f in col.foreign_keys), None)
         cible = t.name if col.name == "id" else fk or HORS_BASE.get(col.name, "")
         if cible is None:
@@ -300,7 +304,7 @@ def _valider_objets(tables: dict) -> None:
             raise _refus("catégorie d'élément inconnue")
         if not re.fullmatch(r"[MX]\d\d-\d+" if cat == "MOD" else r"[A-Z]{1,8}\d{1,9}", code) or re.fullmatch(r"[SR]\d+", code):
             raise _refus(f"code inattendu en {cat}")
-        permis = objets.ETATS.get(cat)
+        permis = ETATS.get(cat)
         for e in (etat, o.get("etat")):
             if not isinstance(e, str) or (e not in permis if permis else not re.fullmatch(r"[a-z_]{3,30}", e)):
                 raise _refus(f"état inconnu pour {code}")
@@ -338,36 +342,43 @@ def _valider_fiche(o: dict, d: dict, courante: bool) -> None:
 
 def _valider_reste(tables: dict) -> None:
     c, connues = tables["cases"][0], cadre._toutes_operations()
-    pol = c.get("politiques")
-    jours = pol.get("conservation_jours") if isinstance(pol, dict) else 0
-    if not isinstance(pol, dict) or not (jours is None or (type(jours) is int and 1 <= jours <= 36500)) or not (c.get("fuseau") is None or c["fuseau"] in zoneinfo.available_timezones()):
-        raise _refus("cadre du dossier invalide")
+    try:
+        Politiques.model_validate(c.get("politiques"))
+        if not (c.get("fuseau") is None or c["fuseau"] in zoneinfo.available_timezones()):
+            raise ValueError
+    except (ValueError, TypeError):
+        raise _refus("cadre du dossier invalide") from None
     liste = lambda v, t: isinstance(v, list) and all(isinstance(x, t) for x in v)  # noqa: E731
     for nom, test in {
-        "sources": lambda s: re.fullmatch(r"S\d{1,9}", s["code"]) and isinstance(s["meta"], dict) and (s["restreinte_a"] is None or liste(s["restreinte_a"], str)),
+        "sources": lambda s: re.fullmatch(r"S\d{1,9}", s["code"]) and recus.MetaPiece.model_validate(s["meta"]) and (s["contenu_id"] is None or isinstance(s["contenu_id"], str)) and (s["restreinte_a"] is None or liste(s["restreinte_a"], str)),
         "reserves": lambda r: re.fullmatch(r"R\d{1,9}", r["code"]),
-        "contenus": lambda x: re.fullmatch(r"[0-9a-f]{64}", x["sha256"]),
-        "unites": lambda u: isinstance(u["geometrie"], dict),
-        "evenements": lambda e: isinstance(e["donnees"], dict),
+        "contenus": lambda x: re.fullmatch(r"[0-9a-f]{64}", x["sha256"]) and isinstance(x["mime"], str),
+        "acquisitions": lambda a: isinstance(a["source_id"], str),
+        "unites": lambda u: True,
+        "evenements": lambda e: isinstance(e["donnees"], dict) and all(liste(v, str) for v in e["donnees"].values() if isinstance(v, list)),
         "operations_methode": lambda m: m["operation"] in connues and liste(m["sorties"], str),
-        "executions": lambda x: isinstance(x["plan"], dict) and isinstance(x["plan"].get("perimetre"), dict) and liste(x["plan"]["perimetre"].get("sources"), str),
-        "taches": lambda t: liste(t["lot"], dict) and all("source" in x or "objet" in x for x in t["lot"]) and isinstance(t["parametres"], dict) and isinstance(t["resultat"], (dict, type(None))),
+        "executions": lambda x: recus.Plan.model_validate(x["plan"]),
+        "taches": lambda t: set(t["operations"]) <= connues,
         "manifestes": lambda m: liste(m["fragments"], dict),
-        "propositions": lambda p: isinstance(p["contenu"], dict) and set(p["contenu"]) >= PROPOSITION and liste(p["contenu"]["source_spans"], str) and isinstance(p["entree"], (dict, type(None))) and p["operation"] in connues,
+        "propositions": lambda p: p["operation"] in connues,
     }.items():
         try:
             bon = all(test(x) for x in tables[nom])
-        except (KeyError, TypeError, AttributeError):
+            if forme := recus.FORMES.get(nom):
+                for x in tables[nom]:
+                    forme.model_validate(x)
+        except (KeyError, TypeError, AttributeError, ValueError):
             bon = False
         if not bon:
             raise _refus(f"{nom} : contenu mal formé")
 
 
-def restaurer(db, flux: BinaryIO, user, nom: str | None = None) -> dict:
+def restaurer(db, flux: BinaryIO, user, nom: str | None = None, relire: Callable[[Ctx], None] | None = None) -> dict:
     """Recrée le dossier sous de nouveaux identifiants. L'original, s'il existe encore, n'est pas touché.
 
     Une pièce obligatoire absente n'empêche pas la restauration, mais l'état rendu est « incomplet » et la pièce est nommée.
     Aucun travail n'est attribué à celui qui restaure : l'auteur reste vide, son nom d'origine est conservé comme texte.
+    `relire` affiche le dossier reçu avant sa validation : une archive qui ferait échouer un écran est refusée en entier.
     """
     ctrl = controler(flux)
     man = ctrl["manifeste"]
@@ -392,16 +403,21 @@ def restaurer(db, flux: BinaryIO, user, nom: str | None = None) -> dict:
     _valider_objets(tables)
     _valider_reste(tables)
     cid = next(iter(nouveau["cases"].values()))
-    db.execute(text("select pg_advisory_xact_lock(731)"))
-    n = 1
-    while db.scalar(select(Case.id).where(Case.code == f"{man['code']}-R{n}")):
-        n += 1
     try:
-        absents = _inserer(db, z, tables, nouveau, cid, user, f"{man['code']}-R{n}", nom, man.get("auteurs", {}))
+        chemins, absents = _recevoir(z, tables, cid)
+        # Avant le verrou : relire de gros documents ne doit pas empêcher les autres d'ouvrir un dossier.
+        textes = recus.relire_textes(tables, {c: config().donnees / p for c, p in chemins.items() if c not in absents})
+        db.execute(text("select pg_advisory_xact_lock(731)"))
+        n = 1
+        while db.scalar(select(Case.id).where(Case.code == f"{man['code']}-R{n}")):
+            n += 1
+        decisions = _inserer(db, tables, nouveau, cid, user, f"{man['code']}-R{n}", nom, man.get("auteurs", {}), chemins)
         if man["schema"] in ANCIENS_SCHEMAS:
             db.execute(text(MENTIONS), {"c": cid})
         db.add(CaseMember(case_id=cid, user_id=user.id, role="responsable"))
         db.flush()
+        if relire is not None:
+            relire(Ctx(db, db.get(Case, cid), user, "responsable"))
     except SQLAlchemyError:
         db.rollback()
         shutil.rmtree(config().donnees / str(cid), ignore_errors=True)
@@ -410,12 +426,28 @@ def restaurer(db, flux: BinaryIO, user, nom: str | None = None) -> dict:
         shutil.rmtree(config().donnees / str(cid), ignore_errors=True)
         raise
     manq = sorted(s.code for s in db.scalars(select(Source).where(Source.case_id == cid, Source.contenu_id.in_([nouveau["contenus"][a] for a in absents])))) if absents else []
-    complete = ctrl["complete"] and not absents
+    complete = ctrl["complete"] and not absents and not textes["rectifiees"]
     return {"dossier": str(cid), "code": f"{man['code']}-R{n}", "complete": complete, "pieces_manquantes": manq, "exclusions": man.get("exclusions"), "auteurs_origine": sorted(set(man.get("auteurs", {}).values())),
-            "alteres": ctrl["alteres"], "intrus": ctrl["intrus"], "message": "Restauration complète." if complete else "Restauration incomplète : " + ", ".join(manq or ctrl["alteres"] or ctrl["intrus"])}
+            "alteres": ctrl["alteres"], "intrus": ctrl["intrus"], "textes": textes, "decisions_importees": decisions,
+            "message": "Restauration complète." if complete else "Restauration incomplète : " + ", ".join(manq or ctrl["alteres"] or ctrl["intrus"] or ["textes différents des originaux"]) + "."}
 
 
-def _inserer(db, z: zipfile.ZipFile, tables: dict, nouveau: dict, cid: uuid.UUID, user, code: str, nom: str | None, auteurs: dict[str, str]) -> list[str]:
+def conclure(r: dict, controles: dict) -> dict:
+    """Le message ne dit que ce qui a été contrôlé. Il nomme ce qui ne peut pas l'être."""
+    faux = [*controles["citations_infideles"], *controles["originaux_absents_ou_alteres"]]
+    t, ds = r["textes"], r["decisions_importees"]
+    phrases = [r["message"] if not (faux and r["complete"]) else "Restauration incomplète : des citations ne correspondent pas à leur passage."]
+    if t["rectifiees"]:
+        phrases.append(f"{len(t['rectifiees'])} texte(s) différai(en)t de l'original : celui de l'original a été rétabli.")
+    if n := sum(t["non_verifiables"].values()):
+        phrases.append(f"{n} texte(s) non vérifiable(s) sur l'original (correction humaine, lecture optique ou original non lu).")
+    if ds:
+        phrases.append(f"{len(ds)} décision(s) reprise(s) telles quelles de l'archive, marquée(s) « import » : ni leur auteur ni leur date ne sont vérifiables ici.")
+    return {**r, "complete": r["complete"] and not faux, "message": " ".join(phrases), "controles": controles}
+
+
+def _recevoir(z: zipfile.ZipFile, tables: dict, cid: uuid.UUID) -> tuple[dict[str, str], list[str]]:
+    """Range les originaux dont l'empreinte est juste. Renvoie (chemins par contenu, contenus absents)."""
     absents, chemins, presents = [], {}, set(z.namelist())
     for c in tables["contenus"]:
         a = f"originaux/{c['id']}"
@@ -432,6 +464,12 @@ def _inserer(db, z: zipfile.ZipFile, tables: dict, nouveau: dict, cid: uuid.UUID
                 tmp.unlink(missing_ok=True)
         chemins[c["id"]] = f"{cid}/originaux/absent-{uuid.uuid4().hex}"
         absents.append(c["id"])
+    return chemins, absents
+
+
+def _inserer(db, tables: dict, nouveau: dict, cid: uuid.UUID, user, code: str, nom: str | None, auteurs: dict[str, str], chemins: dict[str, str]) -> list[str]:
+    """Écrit les lignes. Renvoie les codes des éléments dont la décision courante vient de l'archive."""
+    os = {o["id"]: o for o in tables["objets"]}
     for t in _tables():
         lignes, comptes = [], set(_comptes_de(t))
         for r in tables[t.name]:
@@ -446,7 +484,15 @@ def _inserer(db, z: zipfile.ZipFile, tables: dict, nouveau: dict, cid: uuid.UUID
                 d["restreinte_a"] = [str(user.id)]
             if t.name == "revisions":
                 d["donnees"] = {k: x for k, x in d["donnees"].items() if k != "chemin"}   # un chemin de stockage ne se reçoit pas
-                d["auteur_origine"] = (auteurs.get(r.get("auteur_id")) or r.get("auteur_origine") or "")[:120] or None
+                auteur, o = auteurs.get(r.get("auteur_id")) or r.get("auteur_origine") or "", os[r["objet_id"]]
+                if recus.est_decision(o["categorie"], r["etat"]):
+                    auteur += f" ({d['origine']})" if d["origine"] in ("agent", "calcul") else ""
+                    d["origine"] = "import"
+                d["auteur_origine"] = auteur[:120] or None
+            if t.name == "propositions" and d["etat"] in ("approuvee", "rejetee") and not d["motif_revue"].startswith(REPRISE):
+                d["motif_revue"] = f"{REPRISE} {d['motif_revue']}".strip()
+            if t.name == "executions":
+                d["plan"] = {k: x for k, x in d["plan"].items() if k != "accord"}   # un accord d'envoi ne se reçoit pas
             if t.name == "evenements":
                 d.pop("id", None)
             if t.name in ("taches", "executions") and d["etat"] in ("planifie", "pret", "actif", "nouvelle_tentative", "attente_entree", "pause", "rapprochement"):
@@ -459,7 +505,8 @@ def _inserer(db, z: zipfile.ZipFile, tables: dict, nouveau: dict, cid: uuid.UUID
             paquet = [x for x in lignes if tuple(x) == cles]
             for i in range(0, len(paquet), 500):
                 db.execute(insert(t), paquet[i:i + 500])
-    return absents
+    return sorted([o["code"] for o in tables["objets"] if o["categorie"] != "J" and recus.est_decision(o["categorie"], o["etat"])]
+                  + [p["code"] for p in tables["propositions"] if p["etat"] in ("approuvee", "rejetee")])
 
 
 def _par_dependance(ls: list[dict]) -> list[dict]:
@@ -474,11 +521,13 @@ def _par_dependance(ls: list[dict]) -> list[dict]:
     return res
 
 
-def verifier_citations(ctx: Ctx) -> dict:
-    """Relit chaque passage cité sur le support et compare le texte enregistré. Vérifie aussi la présence et l'empreinte des originaux."""
+def verifier_citations(ctx: Ctx, tout: bool = False) -> dict:
+    """Relit chaque passage cité sur le support et compare le texte enregistré. Vérifie aussi la présence et l'empreinte des originaux.
+
+    `tout` : sans égard aux droits, pour l'exploitant qui contrôle une sauvegarde. Le résultat ne porte alors que des codes et des nombres."""
     from backend.storage.models import Extrait, Unite
-    vis = depot.sources_visibles(ctx)
-    bons, faux = 0, []
+    vis = frozenset(ctx.db.scalars(select(Source.id).where(Source.case_id == ctx.case.id))) if tout else depot.sources_visibles(ctx)
+    bons, faux, codes = 0, [], dict(ctx.db.execute(select(Source.id, Source.code).where(Source.case_id == ctx.case.id)).all())
     for ex in ctx.db.scalars(select(Extrait).where(Extrait.case_id == ctx.case.id)):
         if ex.source_id not in vis:
             continue
@@ -487,34 +536,59 @@ def verifier_citations(ctx: Ctx) -> dict:
             t = a.texte if ex.debut is None else a.texte[ex.debut:ex.fin]
         else:
             t = "\n".join(ctx.db.scalars(select(Unite.texte).where(Unite.source_id == ex.source_id, Unite.transcription_rev == ex.transcription_rev, Unite.type == a.type, Unite.numero.between(a.numero, b.numero)).order_by(Unite.numero)))
-        if t == ex.texte:
+        ref = f"{codes.get(ex.source_id)}@{ex.transcription_rev}:{a.repere}" + (f"-{b.repere}" if a.id != b.id else "") + (f"[{ex.debut}:{ex.fin}]" if ex.debut is not None else "")
+        situe = {a.source_id, b.source_id} == {ex.source_id} and {a.transcription_rev, b.transcription_rev} == {ex.transcription_rev} and ex.ref.split("#")[0] == ref
+        if t == ex.texte and situe:
             bons += 1
         else:
             faux.append(ex.ref)
     # L'extrait porté par une assertion doit se lire dans son passage, pas seulement le passage dans la pièce.
     refs, non_verifiees = {e.ref: e.texte for e in ctx.db.scalars(select(Extrait).where(Extrait.case_id == ctx.case.id))}, []
-    for x in depot.lister(ctx, "A"):
-        d = x.donnees
+    if tout:
+        assertions = ctx.db.execute(select(Objet.code, Revision.donnees).join(Revision, (Revision.objet_id == Objet.id) & (Revision.rev == Objet.rev)).where(Objet.case_id == ctx.case.id, Objet.categorie == "A")).all()
+    else:
+        assertions = [(x.code, x.donnees) for x in depot.lister(ctx, "A")]
+    for code, d in assertions:
         if d["citation"] not in refs:
-            non_verifiees.append(x.code)
+            non_verifiees.append(code)
         elif not depot._contient(refs[d["citation"]], d["extrait"]) and d["extrait"] != refs[d["citation"]]:
-            faux.append(f"{x.code} ({d['citation']})")
+            faux.append(f"{code} ({d['citation']})")
     absents = []
     for s in ctx.db.scalars(select(Source).where(Source.case_id == ctx.case.id).order_by(Source.code)):
         if s.id not in vis or s.contenu_id is None:
             continue
         c = ctx.db.get(Contenu, s.contenu_id)
-        try:
-            with open(fichiers.ouvrir(c.chemin), "rb") as f:
-                ok = hashlib.file_digest(f, "sha256").hexdigest() == c.sha256
-        except Exception:  # noqa: BLE001
-            ok = False
-        if not ok:
+        if not _intact(c.chemin, c.sha256):
             absents.append(s.code)
     return {"citations_conformes": bons, "citations_infideles": faux, "assertions_non_verifiees": non_verifiees, "originaux_absents_ou_alteres": absents}
 
 
+def _intact(chemin: str, sha256: str) -> bool:
+    try:
+        with open(fichiers.ouvrir(chemin), "rb") as f:
+            return hashlib.file_digest(f, "sha256").hexdigest() == sha256
+    except Exception:  # noqa: BLE001 - absent, illisible ou hors du stockage : même conclusion
+        return False
+
+
+def verifier_stockage(db) -> tuple[int, list[str]]:
+    """(fichiers contrôlés, anomalies). Toutes les lignes qui désignent un fichier, tous dossiers et tous droits confondus : ni titre ni contenu n'en sort."""
+    n, pbs = 0, []
+    codes: dict = {}
+    for cid, code in db.execute(select(Source.contenu_id, Source.code).where(Source.contenu_id.is_not(None)).order_by(Source.code)):
+        codes.setdefault(cid, []).append(code)
+    for dossier, c in db.execute(select(Case.code, Contenu).join(Case, Case.id == Contenu.case_id).order_by(Case.code)):
+        n += 1
+        if not _intact(c.chemin, c.sha256):
+            pbs.append(f"{dossier}, original absent ou altéré : {', '.join(codes.get(c.id, ['contenu sans pièce']))}")
+    for dossier, code, d in db.execute(select(Case.code, Objet.code, Revision.donnees).join(Objet, Objet.case_id == Case.id).join(Revision, Revision.objet_id == Objet.id)
+                                       .where(Objet.categorie == "EXP").order_by(Case.code, Objet.code)):
+        if d.get("chemin"):   # un export reçu d'une archive n'a jamais eu de fichier ici
+            n += 1
+            if not _intact(d["chemin"], d.get("sha256", "")):
+                pbs.append(f"{dossier}, export absent ou altéré : {code}")
+    return n, pbs
+
+
 def tampon() -> io.BytesIO:
     return io.BytesIO()
-
-

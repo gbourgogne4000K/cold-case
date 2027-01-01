@@ -185,7 +185,7 @@ def test_pistes_et_extensions_restaurees(client):
     from tests.modules.outils import objet
     c = client
     c.importer("a.txt", "L01 — un")
-    p = objet(c, "PISTE", {"question": "Quel document manque ?", "premisses": [{"ref": "S001@1:L01"}], "documente": ["x"], "inconnu": ["y"], "origines": [], "nouveaute": {}, "explication_ordinaire": "classement",
+    p = objet(c, "PISTE", {"question": "Quel document manque ?", "premisses": [{"ref": "S001@1:L01"}], "documente": ["x"], "inconnu": ["y"], "origines": [], "nouveaute": {"etat": "traitement_anterieur_inconnu"}, "explication_ordinaire": "classement",
                            "affaiblirait": "un inventaire", "action": {"genre": "demander", "libelle": "Demander le registre"}, "consequences": {"favorable": "a", "defavorable": "b", "inexploitable": "c", "reste_indetermine": "d"},
                            "cle": "k", "empreinte": "e"}, etat="a_verifier", deps=["S001@1:L01"])
     d = c.get(f"/objects/{p}")
