@@ -1,14 +1,16 @@
 {
-  "name": "frontend",
+  "name": "cold-case-interface",
+  "private": true,
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "types": "node scripts/generer-types.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "verifier": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@tanstack/react-query": "^5.109.0",
     "pdfjs-dist": "^6.5.438",
