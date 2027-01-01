@@ -12,6 +12,7 @@ import { useMemoire } from '../lib/memoire'
 import { afficherNombre, afficherTaille } from '../lib/nombres'
 import { pluriel, reduire } from '../lib/texte'
 import { Bandes } from '../vues/Espace'
+import { LignesLues } from './LignesLues'
 import { PageTitre } from './commun'
 import { Effacement, GestePiece } from './GestesPiece'
 
@@ -32,7 +33,7 @@ export function Bibliotheque() {
       <PageTitre titre="Bibliothèque">Chaque pièce garde son original, son empreinte et toutes ses transcriptions.</PageTitre>
       {peut('ecrire') && <Import precedente={precedente} finPrecedente={() => changer({}, { replace: true })} />}
       <Onglets nom="Bibliothèque" onglets={onglets} actif={vue} choisir={(v) => changer(v === 'pieces' ? {} : { vue: v }, { replace: true })} />
-      <Lecture q={q} quoi="Lecture de la bibliothèque">{(b) => vue === 'pieces' ? <Pieces b={b} /> : vue === 'couverture' ? <Couverture /> : vue === 'reserves' ? <Reserves b={b} /> : <HorsCircuit />}</Lecture>
+      <Lecture q={q} quoi="Lecture de la bibliothèque">{(b) => vue === 'pieces' ? <Pieces b={b} /> : vue === 'couverture' ? <><LignesLues /><h2>Ce que les personnes ont lu</h2><Couverture /></> : vue === 'reserves' ? <Reserves b={b} /> : <HorsCircuit />}</Lecture>
     </div>
   )
 }

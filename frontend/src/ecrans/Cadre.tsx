@@ -8,6 +8,7 @@ import { CtxDossier, FournisseurPreuve, useDossier, usePreuve, useSession } from
 import { Icone } from '../composants/Icone'
 import { Modale } from '../composants/Modale'
 import { Palette } from '../composants/Palette'
+import { SignalReconnaissance } from '../composants/SignalReconnaissance'
 import { Volet } from '../composants/Volet'
 import { useMemoire } from '../lib/memoire'
 import { enSaisie, faire, RACCOURCIS } from '../lib/raccourcis'
@@ -112,6 +113,7 @@ function Coque({ d, enPanne }: { d: Dossier; enPanne: unknown }) {
       </nav>
       <main id="contenu" ref={contenu} tabIndex={-1} className="contenu">
         {enPanne ? <p className="bandeau ton-revoir"><Icone nom="revoir" />Affichage de la dernière lecture réussie. La liaison avec le serveur reprendra seule.</p> : null}
+        <SignalReconnaissance />
         <Garde cle={lieu.pathname}><Suspense fallback={<Chargement quoi="Ouverture de l'écran" />}><Outlet /></Suspense></Garde>
       </main>
       <Volet />
