@@ -1,5 +1,7 @@
 import pytest
 
+from tests.analysis.vues import verifier_vues
+
 ORIGINE = "2026-06-02T00:00:00+02:00"
 
 
@@ -23,7 +25,11 @@ def chaine(c, total):
 def test_recette_deficit_de_deux_minutes_puis_sequence(client):
     f, es = chaine(client, "10 min")
     client.op("M19.5", {"essais": [{"nom": "sans plafond", "desactiver": ["I3"]}]}, f)
-    s = client.get(f"/fiches/{f}")["sections"]["5"]["sortie"]
+    s = client.get(f"/fiches/{f}")
+    verifier_vues(s["vues"], "graphe", "tableau")
+    r = client.post(f"/fiches/{f}/recalcul", {"motif": "rejeu à l'identique"})
+    assert (r["changees"], r["erreurs"]) == ([], {})
+    s = s["sections"]["5"]["sortie"]
     assert (s["statut"], s["deficit"], s["minimal"]) == ("conflit", 120, True)
     assert sorted(x["id"] for x in s["conflit"]) == ["I1", "I2", "I3"]
     assert s["compatibles_deux_a_deux"]
@@ -73,6 +79,7 @@ def test_propagation_ordres_et_periodes_vides(client):
     assert (b[d]["min"], b[d]["max"]) == (8 * 3600 + 2700, 9 * 3600)    # aval : 20 h 45
     assert b[g]["max"] == 8 * 3600 + 600
     assert {v["acteur"] for v in s["vides"]} == {"P"}
+    verifier_vues(client.get(f"/fiches/{f}")["vues"], "frise")
 
 
 @pytest.mark.limite("M19.1")

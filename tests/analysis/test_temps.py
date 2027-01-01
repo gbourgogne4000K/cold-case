@@ -7,7 +7,7 @@ import pytest
 from backend.analysis import temps as t
 from backend.analysis.exact import Intervalle, exact, lisible, racine_affichee, rendre
 
-I = Intervalle.de
+iv = Intervalle.de
 
 
 @pytest.mark.parametrize(("texte", "s"), [
@@ -51,14 +51,14 @@ def test_duree_refusee(texte):
 
 
 def test_correction_signee_et_double_correction():
-    corr = t.correction(I(1000, 1010), I(900, 900))
-    assert corr == I(100, 110)                                   # l'appareil retarde : positif
-    assert t.corriger(I(900, 900), corr) == I(1000, 1010)
+    corr = t.correction(iv(1000, 1010), iv(900, 900))
+    assert corr == iv(100, 110)                                   # l'appareil retarde : positif
+    assert t.corriger(iv(900, 900), corr) == iv(1000, 1010)
     with pytest.raises(t.DoubleCorrection):
-        t.corriger(I(1000, 1010), corr, deja_corrige=True)
-    assert t.verifier_signe(I(100, 110), I(50, 50), I(150, 155)) == "confirme"
-    assert t.verifier_signe(I(-110, -100), I(50, 50), I(150, 155)) == "inverse"
-    assert t.verifier_signe(I(5, 6), I(50, 50), I(150, 155)) == "desaccord"
+        t.corriger(iv(1000, 1010), corr, deja_corrige=True)
+    assert t.verifier_signe(iv(100, 110), iv(50, 50), iv(150, 155)) == "confirme"
+    assert t.verifier_signe(iv(-110, -100), iv(50, 50), iv(150, 155)) == "inverse"
+    assert t.verifier_signe(iv(5, 6), iv(50, 50), iv(150, 155)) == "desaccord"
 
 
 def test_decalage_commun_contre_enumeration():
@@ -66,7 +66,7 @@ def test_decalage_commun_contre_enumeration():
     alea = random.Random(5)
     for _ in range(200):
         a, c, d = (sorted(alea.sample(range(-8, 9), 2)) for _ in range(3))
-        b1, b2, k = I(*a), I(*c), I(*d)
+        b1, b2, k = iv(*a), iv(*c), iv(*d)
         vrai = {(y + z) - (x + z) for x in range(a[0], a[1] + 1) for y in range(c[0], c[1] + 1) for z in range(d[0], d[1] + 1)}
         faux = {(y + z) - (x + w) for x in range(a[0], a[1] + 1) for y in range(c[0], c[1] + 1) for z in d for w in d}
         r = t.difference_meme_horloge(b1, b2, k)
@@ -76,15 +76,15 @@ def test_decalage_commun_contre_enumeration():
 
 def test_calibration_change_de_periode():
     def p(nom, aff, rmin, rmax):
-        return {"nom": nom, "affichage": I(aff, aff), "reference": I(rmin, rmax)}
+        return {"nom": nom, "affichage": iv(aff, aff), "reference": iv(rmin, rmax)}
     un = t.calibrer([p("a", 0, 10, 12), p("b", 100, 111, 115)])
     assert len(un) == 1
-    assert un[0]["correction"] == I(11, 12)
+    assert un[0]["correction"] == iv(11, 12)
     r = t.calibrer([p("c", 900, 950, 951), p("a", 0, 10, 12), p("b", 100, 111, 115)])
     assert [x["type"] for x in r] == ["stable", "transition", "stable"]
     assert r[1]["debut"] == 100
     assert r[1]["fin"] == 900
-    assert r[1]["correction"] == I(11, 51)
+    assert r[1]["correction"] == iv(11, 51)
 
 
 def test_minuit_par_deroulement():

@@ -11,7 +11,15 @@ from backend.analysis import plages, temps
 from backend.analysis.exact import LIBRE, Intervalle, exact, rendre
 from backend.domain.erreurs import Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
-from backend.modules.m17_heures import CITATION, Duree, Heure, Justifie, appui, calculer, heure_interdite
+from backend.modules.m17_heures import (
+    CITATION,
+    Duree,
+    Heure,
+    Justifie,
+    appui,
+    calculer,
+    heure_interdite,
+)
 from backend.modules.m18_horloges import decalage_origines, lire_evenement
 
 REF_E = {"widget": "ref:E"}

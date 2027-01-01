@@ -1,5 +1,7 @@
 import pytest
 
+from tests.analysis.vues import verifier_vues
+
 TXT = """L01 - La passerelle nord est ouverte de 20 h à 20 h 05, puis fermée jusqu'à 21 h.
 L02 - P entre au hall à 20 h.
 L03 - P est vu à l'atelier à 20 h 06.
@@ -26,7 +28,11 @@ def test_recette_un_seul_parcours_compatible_sans_le_dire_realise(client):
     s = client.op("M22.3", {"parcours": [parcours("court", "direct"), parcours("long", "détour 1", "détour 2")]}, f)["sections"]["3"]["sortie"]
     assert [(p["marche"], p["total_min"]) for p in s["parcours"]] == [(240, 360), (420, 540)]
     client.op("M22.4", {"depart_min": "20 h", "arrivee_max": "20 h 06", "hypothese": True, "interruptions": [{"nom": "salut", "duree": "1"}]}, f)
-    s = client.get(f"/fiches/{f}")["sections"]["4"]["sortie"]
+    s = client.get(f"/fiches/{f}")
+    verifier_vues(s["vues"], "graphe", "tableau", "frise")
+    r = client.post(f"/fiches/{f}/recalcul", {"motif": "rejeu à l'identique"})
+    assert (r["changees"], r["erreurs"]) == ([], {})
+    s = s["sections"]["4"]["sortie"]
     r = {(x["parcours"], x["interruption"]): x for x in s["essais"]}
     assert r["court", "sans interruption"]["compatible"]
     assert r["court", "sans interruption"]["marge"] == 0

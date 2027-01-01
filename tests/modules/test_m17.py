@@ -1,5 +1,7 @@
 import pytest
 
+from tests.analysis.vues import verifier_vues
+
 TEXTE = """L01 - « Il est parti vers 21 h 30, je crois. »
 L02 - Le voisin confirme que la personne est partie vers 21 h 30.
 L03 - Badge du portail, sortie enregistrée à 21 h 12 min 08 s."""
@@ -38,6 +40,9 @@ def jusqu_a(c, k, occurrences=None):
 def test_recette_depart_approche_devenu_arrivee_precise(dossier):
     f = jusqu_a(dossier, 4)
     lu = dossier.get(f"/fiches/{f}")
+    verifier_vues(lu["vues"], "tableau", "graphe")
+    r = dossier.post(f"/fiches/{f}/recalcul", {"motif": "rejeu à l'identique"})
+    assert (r["changees"], r["erreurs"]) == ([], {})
     s = {k: v["sortie"] for k, v in lu["sections"].items()}
     o = {x["cle"]: x for x in s["1"]["occurrences"]}
     assert (o["audition"]["expression"], o["rapport"]["expression"]) == ("vers 21 h 30", "21 h 30")

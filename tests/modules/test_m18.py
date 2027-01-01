@@ -1,5 +1,7 @@
 import pytest
 
+from tests.analysis.vues import verifier_vues
+
 TXT = """L01 - Caméra du quai, affichage 21 h 04 min 30 s au passage d'une silhouette.
 L02 - Caméra du quai, affichage 21 h 05 min 30 s au retour de la lumière.
 L03 - Registre : la caméra du quai retarde de 2 min 45 s à 3 min 15 s.
@@ -39,7 +41,11 @@ def test_recette_retard_et_ecart_conserve(cam):
     assert (s["table"][0]["heure_min"], s["table"][0]["heure_max"]) == ("21 h 07 min 15 s", "21 h 07 min 45 s")
     e = evenement(cam, horloge=hor)
     cam.op("M18.5", {"paires": [{"premiere": "a", "seconde": "b"}], "evenements": [{"evenement": e}]}, f)
-    lu = cam.get(f"/fiches/{f}")["sections"]["5"]["sortie"]
+    lu = cam.get(f"/fiches/{f}")
+    verifier_vues(lu["vues"], "tableau", "frise")
+    r = cam.post(f"/fiches/{f}/recalcul", {"motif": "rejeu à l'identique"})
+    assert (r["changees"], r["erreurs"]) == ([], {})
+    lu = lu["sections"]["5"]["sortie"]
     d = lu["differences"][0]
     assert (d["min"], d["max"], d["decalage_partage"]) == (60, 60, True)
     assert d["si_independantes"] == {"min": 30, "max": 90}

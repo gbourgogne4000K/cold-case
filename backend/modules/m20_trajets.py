@@ -9,7 +9,14 @@ from backend.analysis import temps, trajets
 from backend.analysis.exact import LIBRE, Exact, Intervalle, exact, lisible, rendre
 from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
-from backend.modules.m17_heures import Duree, Heure, Justifie, appui, calculer, heure_interdite
+from backend.modules.m17_heures import (
+    Duree,
+    Heure,
+    Justifie,
+    appui,
+    calculer,
+    heure_interdite,
+)
 from backend.modules.m18_horloges import decalage_origines, lire_evenement
 
 SENS = {"arrivee_au_plus_tot_apres_la_fin": "même au plus vite, l'arrivée tombe après la fin de la fenêtre observée",

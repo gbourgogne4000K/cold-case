@@ -1,5 +1,7 @@
 import pytest
 
+from tests.analysis.vues import verifier_vues
+
 TXT = """L01 - Plan du 3 mars, rez-de-chaussée. La porte mesure 90 cm.
 L02 - Cliché de 8 h : la lampe est sur la table.
 L03 - Cliché de 8 h 30 : un agent masque la table.
@@ -54,6 +56,9 @@ def test_recette_vue_masquee_ne_resserre_rien(lieux):
     s = {k: v["sortie"] for k, v in lu["sections"].items()}
     lampe = next(o for o in s["3"]["objets"] if o["objet"] == "lampe")
     (c,) = lampe["changements"]
+    verifier_vues(lu["vues"], "plan", "comparaison", "matrice", "frise")
+    r = lieux.post(f"/fiches/{f}/recalcul", {"motif": "rejeu à l'identique"})
+    assert (r["changees"], r["erreurs"]) == ([], {})
     assert (c["avant"], c["apres"], c["min"], c["max"]) == ("sur la table", "sol", 8 * 3600, 9 * 3600)
     assert c["sans_visibilite"] == ["S001@1:L03"]
     assert [p["personne"] for p in c["presents"]] == ["K"]

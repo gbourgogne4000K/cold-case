@@ -1,5 +1,7 @@
 import pytest
 
+from tests.analysis.vues import verifier_vues
+
 
 def borne(a, b, **kw):
     return {"min": a, "max": b, "hypothese": True, **kw}
@@ -21,6 +23,9 @@ def test_recette_fenetre_et_deficit(client):
     assert (s[3]["verdict"], s[3]["deficit"]) == ("compatible", 0)
     b = client.op("M20.5", {"parametre": "duree_min", "essais": ["60", "61"]}, f)["sections"]["5"]["sortie"]
     assert b["bascule_haut"] == 60
+    verifier_vues(client.get(f"/fiches/{f}")["vues"], "frise", "calcul", "tableau")
+    r = client.post(f"/fiches/{f}/recalcul", {"motif": "rejeu à l'identique"})
+    assert (r["changees"], r["erreurs"]) == ([], {})
     assert {x["variation"]: x["verdict"] for x in b["essais"]}[61] == "incompatible"
     f, s = trajet(client, dep, borne("8 min", "9 min"), arr)
     assert (s[3]["verdict"], s[3]["deficit"]) == ("incompatible", 60)

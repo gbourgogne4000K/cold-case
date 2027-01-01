@@ -15,7 +15,15 @@ from pydantic import Field, model_validator
 from backend.analysis import temps
 from backend.analysis.exact import Exact, Intervalle, exact, rendre
 from backend.domain.erreurs import EnAttente, Invalide
-from backend.modules.cadre import Artefact, Entree, Op, Sortie, etat_operation, operation, vues
+from backend.modules.cadre import (
+    Artefact,
+    Entree,
+    Op,
+    Sortie,
+    etat_operation,
+    operation,
+    vues,
+)
 from backend.modules.m17_heures import CITATION, Duree, Heure, Justifie, appui, calculer
 from backend.storage import depot
 from backend.storage.models import OperationMethode
