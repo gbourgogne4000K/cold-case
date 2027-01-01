@@ -6,6 +6,7 @@ import { useEcrire, useLire } from '../api/requetes'
 import { Bouton, Champ, Etat, Lecture, Ref, Texte, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier } from '../composants/contextes'
 import { Modale } from '../composants/Modale'
+import { useMemoire } from '../lib/memoire'
 import { afficherDate } from '../lib/nombres'
 import { pluriel } from '../lib/texte'
 import { PageTitre } from './commun'
@@ -20,8 +21,10 @@ const permis = (etat: string) => (etat === 'rejetee' || etat === 'close' ? ['rou
 export function AVerifier() {
   const { case_, lien } = useDossier()
   const [params, changer] = useSearchParams()
-  const f = (k: string) => params.get(k) ?? ''
-  const poser = (k: string, v: string) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); changer(p, { replace: true }) }
+  const [libres, retenir] = useMemoire<Record<string, string>>(`pistes:${case_}`, {})   // texte saisi : jamais dans l'adresse
+  const libre = (k: string) => k === 'acte' || k === 'periode'
+  const f = (k: string) => (libre(k) ? libres[k] : params.get(k)) ?? ''
+  const poser = (k: string, v: string) => { if (libre(k)) { retenir((a) => ({ ...a, [k]: v })); return } const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); changer(p, { replace: true }) }
   const filtres = Object.fromEntries(['etat', 'nouveaute', 'accessibilite', 'source', 'acte', 'periode', 'objection'].filter((k) => f(k)).map((k) => [k, f(k)]))
   const q = useLire('GET /cases/{case}/pistes', { chemin: { case: case_ }, requete: filtres }, { placeholderData: (a) => a })
   return (
