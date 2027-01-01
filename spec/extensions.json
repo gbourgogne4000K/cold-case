@@ -1,0 +1,32 @@
+{"version": "1.1", "extensions": [
+ {"id": "X01", "titre": "Vérifier la réponse exacte à chaque demande", "role_principal": "R02", "roles": ["R02", "R10", "R13"], "rattachement": ["M03", "M05", "M07", "M28", "M33", "M45", "M49"],
+  "operations": [
+   {"id": "X01.1", "consigne": "Décompose la demande en éléments attendus, une ligne par objet, face, fraction, examen, lieu et période. Une clôture administrative se note à part."},
+   {"id": "X01.2", "consigne": "Relève ce que chaque réponse traite réellement, sans la conclusion attendue. Note les renvois à une annexe ou à un autre support."},
+   {"id": "X01.3", "consigne": "Rapproche les lignes et les réponses par cotes exactes. Soumets les concordances incertaines à un humain. Montre les périodes non couvertes."},
+   {"id": "X01.4", "consigne": "Ouvre une piste documentaire pour chaque lacune, ou remets à revoir celle qu'une nouvelle pièce vient combler."}]},
+ {"id": "X02", "titre": "Repérer les affirmations devenues plus précises que leur source", "role_principal": "R03", "roles": ["R03", "R04", "R13"], "rattachement": ["M08", "M09", "M11", "M14", "M17", "M27", "M34", "M49"],
+  "operations": [
+   {"id": "X02.1", "consigne": "Décris la chaîne de reprises, de la formulation la plus ancienne à l'affirmation décisive, avec les éléments de chaque maillon."},
+   {"id": "X02.2", "consigne": "Compare les maillons champ par champ et signale le premier passage qui ajoute une précision sans support, ou qui fait disparaître une réserve."},
+   {"id": "X02.3", "consigne": "Recherche une pièce indépendante qui justifierait chaque précision, et dis ce qu'elle ne couvre pas."},
+   {"id": "X02.4", "consigne": "Montre les décisions qui dépendent de l'affirmation et ouvre une question distincte par précision restée sans support."}]},
+ {"id": "X03", "titre": "Rapprocher des fragments de documents différents", "role_principal": "R02", "roles": ["R02", "R08", "R09"], "rattachement": ["M05", "M08", "M10", "M25", "M27", "M31", "M33"],
+  "operations": [
+   {"id": "X03.1", "consigne": "Conserve chaque fragment exact, ses caractères illisibles, ses variantes de lecture, sa zone et son origine."},
+   {"id": "X03.2", "consigne": "Décris le registre de candidats, son volume et son caractère complet ou non."},
+   {"id": "X03.3", "consigne": "Combine les contraintes, garde les candidats écartés avec la raison et le nombre de correspondances restantes."},
+   {"id": "X03.4", "consigne": "Soumets le rapprochement au contrôle, avec l'hypothèse qu'il suppose, sans fusionner d'entités."}]},
+ {"id": "X04", "titre": "Résoudre une reconstitution à l'envers", "role_principal": "R07", "roles": ["R06", "R07", "R13"], "rattachement": ["M19", "M21", "M22", "M23", "M38"],
+  "operations": [
+   {"id": "X04.1", "consigne": "Définis l'espace étudié, le maillage, les hauteurs, les limites d'angle, les obstacles datés et l'incertitude des cotes."},
+   {"id": "X04.2", "consigne": "Liste les détails positivement observés et sépare ceux vus d'un même regard de ceux vus à des instants distincts."},
+   {"id": "X04.3", "consigne": "Recherche les positions compatibles dans chaque variante, avec position témoin et segments de visée."},
+   {"id": "X04.4", "consigne": "Vérifie les déplacements entre positions et énonce ce que le résultat n'établit pas."}]},
+ {"id": "X05", "titre": "Choisir la prochaine pièce selon les scénarios qu'elle distingue", "role_principal": "R12", "roles": ["R11", "R12", "R13"], "rattachement": ["M37", "M38", "M39", "M40", "M41", "M42", "M45"],
+  "operations": [
+   {"id": "X05.1", "consigne": "Retiens les scénarios réellement distincts d'une même question et fusionne les copies d'une même branche."},
+   {"id": "X05.2", "consigne": "Écris pour chaque test ses issues et les branches encore compatibles avec chacune, issue inexploitable comprise."},
+   {"id": "X05.3", "consigne": "Compare les tests par leur pire cas interprétable, ou par paires si les scénarios se chevauchent."},
+   {"id": "X05.4", "consigne": "Propose la prochaine vérification, une stratégie conditionnelle s'il y a lieu, et les urgences de conservation à part."}]},
+ {"id": "X06", "titre": "Évaluer l'utilité à l'aveugle", "role_principal": "R14", "roles": [], "rattachement": ["M04", "M39", "M43", "M52"], "hors_dossier": true, "operations": []}]}

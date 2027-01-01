@@ -6,7 +6,7 @@ from typing import Generic, TypeVar
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from backend.api.commun import Cle, Ecriture, Lecture, idempotent
+from backend.api.commun import Administration, Cle, Ecriture, Lecture, idempotent
 from backend.domain.erreurs import EnAttente, Introuvable
 from backend.modules import cadre
 from backend.storage import depot
@@ -31,6 +31,33 @@ def methode() -> list[dict]:
                                  for o in m["operations"]]} for m in cadre.catalogue().values()]
 
 
+@router.get("/extensions")
+def extensions() -> list[dict]:
+    """Extensions transversales, avec le schéma d'entrée de chaque opération."""
+    return [{**m, "operations": [{**o, "disponible": o["id"] in cadre.OPERATIONS, "schema": cadre.OPERATIONS[o["id"]].entree.model_json_schema() if o["id"] in cadre.OPERATIONS else None}
+                                 for o in m["operations"]]} for m in cadre.extensions().values()]
+
+
+@router.get("/cases/{case}/extensions")
+def extensions_du_dossier(ctx: Lecture) -> dict:
+    return {"actives": {x: cadre.extension_active(ctx, x) for x in cadre.extensions()}, "operations": list(cadre.etats(ctx, annexe=True).values())}
+
+
+class Activation(BaseModel):
+    inactives: list[str]
+
+
+@router.put("/cases/{case}/extensions")
+def activer(a: Activation, ctx: Administration) -> dict:
+    if inconnues := set(a.inactives) - set(cadre.extensions()):
+        raise Introuvable(f"Extension inconnue : {sorted(inconnues)[0]}.")
+    depot.verrouiller(ctx.db, ctx.case)
+    avant = (ctx.case.politiques or {}).get("extensions_inactives", [])
+    ctx.case.politiques = {**(ctx.case.politiques or {}), "extensions_inactives": sorted(set(a.inactives))}
+    depot.journaliser(ctx, objet=ctx.case.code, avant=avant, apres=sorted(set(a.inactives)), motif="extensions désactivées modifiées")
+    return extensions_du_dossier(ctx)
+
+
 @router.get("/cases/{case}/operations")
 def operations(ctx: Lecture) -> list[dict]:
     return list(cadre.etats(ctx).values())
@@ -38,10 +65,9 @@ def operations(ctx: Lecture) -> list[dict]:
 
 @router.get("/cases/{case}/modules/{module}")
 def module(module: str, ctx: Lecture) -> dict:
-    if module not in cadre.catalogue():
-        raise Introuvable("Module inconnu.")
-    e = cadre.etats(ctx)
-    return {"module": cadre.catalogue()[module], "operations": [x for x in e.values() if x["module"] == module],
+    d = cadre.definition(module)
+    e = cadre.etats(ctx, annexe=module[0] == "X")
+    return {"module": d, "operations": [x for x in e.values() if x["module"] == module],
             "fiches": [cadre.presenter(a) for a in cadre.artefacts(ctx, module)]}
 
 
@@ -86,4 +112,4 @@ def _route(d: cadre.DefOperation):
 for _d in cadre.OPERATIONS.values():
     _m, _k = _d.id.split(".")
     router.add_api_route(f"/cases/{{case}}/modules/{_m}/operations/{_k}", _route(_d), methods=["POST"], name=_d.id,
-                         operation_id=f"{_m}_{_k}", summary=next(o["consigne"] for o in cadre.catalogue()[_m]["operations"] if o["id"] == _d.id))
+                         operation_id=f"{_m}_{_k}", summary=next(o["consigne"] for o in cadre.definition(_m)["operations"] if o["id"] == _d.id))

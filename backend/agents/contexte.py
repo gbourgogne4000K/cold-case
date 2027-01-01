@@ -210,7 +210,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
             donnees["propositions_non_revues"] = masques.donnees(amont)
     question = (t.parametres.get("question") or (QUESTION_NEUTRE if r.cloisonne else ctx.case.question or QUESTION_NEUTRE))
     inverse = {v: k for k, v in alias.items()}
-    consignes = {o["id"]: o["consigne"] for m in cadre.catalogue().values() for o in m["operations"]}
+    consignes = {o["id"]: o["consigne"] for m in [*cadre.catalogue().values(), *cadre.extensions().values()] for o in m["operations"]}
     contrat = {
         "schema_version": "1.0", "task_id": t.code, "case_id": ctx.case.code, "run_id": run.code, "branch": "base" if r.cloisonne else t.branche, "case_revision": t.case_revision,
         "role_id": r.id, "role_version": r.version, "module_ids": sorted({o.split(".")[0] for o in t.operations}), "operation_ids": list(t.operations),

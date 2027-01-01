@@ -26,6 +26,7 @@ import hashlib
 import importlib
 import json
 import pkgutil
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -37,10 +38,13 @@ from sqlalchemy import func, select
 from backend.config import RACINE
 from backend.domain import droits
 from backend.domain.contexte import Ctx
-from backend.domain.erreurs import EnAttente, ErreurMetier, Introuvable, Invalide
+from backend.domain.erreurs import EnAttente, ErreurMetier, Interdit, Introuvable, Invalide
 from backend.storage import depot
 from backend.storage.depot import Dep, Vue
-from backend.storage.models import Objet, OperationMethode
+from backend.storage.models import Objet, OperationMethode, Unite
+
+
+_REPERE = re.compile(r"^S\d+(@\d+)?:\S")
 
 
 class Entree(BaseModel):
@@ -93,6 +97,8 @@ class Op:
         self.calculs: list[str] = []
         self.crees: list[str] = []
         self.alertes: list[str] = []
+        self.saisie: set[str] = set()
+        self._parcourus: dict[str, list[str]] = {}
 
     # lectures
     def citer(self, ref: str, texte: str | None = None, zone: dict | None = None, nature: str = "derivation") -> dict:
@@ -133,9 +139,47 @@ class Op:
             raise EnAttente(f"Il faut d'abord {self.art.module}.{k}.", manque=f"{self.art.module}.{k}")
         return s
 
+    def recopies(self, contenu) -> list[Dep]:
+        """Garde automatique : un élément seulement parcouru (« perimetre ») dont le texte ressort dans `contenu` devient une dépendance pleine.
+
+        Sont comparés les champs des objets, le titre et la cote des pièces, et le texte des passages dont `contenu` donne le repère.
+        Les codes recopiés seuls sont traités par le dépôt, qui pose un lien « mention ».
+        """
+        pleins = {d.ref.split("@")[0].split(":")[0] for d in self.deps if d.nature != "perimetre"}
+        codes = [c for c in dict.fromkeys(d.ref for d in self.deps if d.nature == "perimetre" and ":" not in d.ref) if c not in pleins]
+        if not codes:
+            return []
+        sortis = [t for t in depot.textes_de(contenu) if t not in self.saisie]
+        bloc, refs = "\n".join(sortis), {t for t in sortis if _REPERE.match(t)}
+        res = []
+        for c in codes:
+            if c not in self._parcourus:
+                self._parcourus[c] = self._textes(c)
+            if any(t in bloc for t in self._parcourus[c]) or any(self._passage_repris(t, sortis) for t in refs if t.startswith((f"{c}@", f"{c}:"))):
+                res.append(Dep(c))
+        return res
+
+    def _textes(self, code: str) -> list[str]:
+        """Textes assez longs pour qu'une coïncidence soit exclue : deux mots et douze caractères au moins."""
+        if code[0] == "S" and code[1:].isdigit():
+            s = depot.source(self.ctx, code)
+            ts = [s.titre, s.cote or ""]
+        else:
+            v = depot.objet(self.ctx, code)
+            ts = [v.objet.titre, *depot.textes_de(v.donnees)]
+        return [t for t in dict.fromkeys(ts) if len(t) >= 12 and " " in t.strip() and t not in self.saisie]
+
+    def _passage_repris(self, ref: str, sortis: list[str]) -> bool:
+        m = re.match(r"(S\d+)(?:@(\d+))?:([^\[#]+)", ref)
+        s = depot.source(self.ctx, m[1])
+        support = self.ctx.db.scalar(select(Unite.texte).where(Unite.source_id == s.id, Unite.transcription_rev == int(m[2] or s.transcription_rev), Unite.repere == m[3]).limit(1))
+        if not support:   # plage de plusieurs unités ou repère libre : dans le doute, la fiche suit les droits de la pièce
+            return True
+        return any(t in support for t in sortis if len(t) >= 3 and t != ref) or (len(support) >= 3 and any(support in t for t in sortis))
+
     # écritures
     def creer(self, categorie: str, donnees: dict, *, titre: str = "", etat: str = "brouillon", deps: list[Dep | str] = (), code=None) -> Vue:
-        v = depot.creer(self.ctx, categorie, donnees, titre=titre, etat=etat, code=code, module=self.art.module, deps=deps,
+        v = depot.creer(self.ctx, categorie, donnees, titre=titre, etat=etat, code=code, module=self.art.module, deps=[*deps, *self.recopies([titre, donnees])],
                         motif=f"{self.definition.id}")
         self.crees.append(v.code)
         self.deps.append(Dep(v.code))
@@ -143,6 +187,8 @@ class Op:
 
     def reviser(self, code: str, donnees: dict, **kw) -> Vue:
         kw.setdefault("motif", self.definition.id)
+        if kw.get("deps") is not None:
+            kw["deps"] = [*kw["deps"], *self.recopies(donnees)]
         v = depot.reviser(self.ctx, code, donnees, **kw)
         self.deps.append(Dep(v.code))
         return v
@@ -157,7 +203,7 @@ class Op:
         else:
             code = depot.creer(self.ctx, "CALC", json.loads(json.dumps({"moteur": moteur, "version": version, "parametres": parametres,
                                "resultat": resultat, "empreinte": empreinte}, default=str)), titre=titre or moteur, etat="calcule",
-                               module=self.art.module, deps=[Dep(d.ref, "calcul") for d in self.deps if d.nature != "perimetre"],
+                               module=self.art.module, deps=[Dep(d.ref, "calcul") for d in [*self.deps, *self.recopies([parametres, resultat])] if d.nature != "perimetre"],
                                motif=self.definition.id, journal=False).code
         self.calculs.append(code)
         self.deps.append(Dep(code, "calcul"))
@@ -186,11 +232,29 @@ def catalogue() -> dict[str, dict]:
     return {m["id"]: m for m in json.loads((RACINE / "spec" / "modules.json").read_text(encoding="utf-8"))["modules"]}
 
 
+@lru_cache(maxsize=1)
+def extensions() -> dict[str, dict]:
+    """Extensions transversales X01 à X06. Elles utilisent le même cadre, mais ne comptent pas parmi les 52 modules."""
+    return {x["id"]: x for x in json.loads((RACINE / "spec" / "extensions.json").read_text(encoding="utf-8"))["extensions"]}
+
+
+def definition(module: str) -> dict:
+    d = catalogue().get(module) or extensions().get(module)
+    if d is None:
+        raise Introuvable("Module inconnu.")
+    return d
+
+
+def extension_active(ctx: Ctx, module: str) -> bool:
+    """Désactivable par dossier, pour comparer l'application avec et sans elle."""
+    return module[0] != "X" or module not in (ctx.case.politiques or {}).get("extensions_inactives", [])
+
+
 def charger() -> None:
-    """Importe tous les fichiers mNN_*.py du paquet."""
+    """Importe tous les fichiers mNN_*.py et xNN_*.py du paquet."""
     import backend.modules as paquet
     for info in pkgutil.iter_modules(paquet.__path__):
-        if info.name.startswith("m") and info.name[1:3].isdigit():
+        if info.name[0] in "mx" and info.name[1:3].isdigit():
             importlib.import_module(f"backend.modules.{info.name}")
 
 
@@ -248,6 +312,8 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
         raise Invalide("Données de l'opération invalides.", operation=op_id,
                        champs=[{"champ": ".".join(map(str, x["loc"])), "message": x["msg"]} for x in err.errors()]) from None
     module, k = op_id.split(".")
+    if not extension_active(ctx, module):
+        raise Interdit(f"L'extension {module} est désactivée dans ce dossier.", extension=module)
     depot.verrouiller(ctx.db, ctx.case)
     if artefact:
         art = lire(ctx, artefact)
@@ -257,6 +323,7 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
         code = depot.prochain_code(ctx.db, ctx.case.id, f"{module}-", Objet, Objet.code, Objet.module == module, Objet.categorie == "MOD")
         art = Artefact(code, module, {})
     op = Op(ctx, art, d)
+    op.saisie = set(depot.textes_de(e.model_dump(mode="json")))
     precedente, ctx.fiche = ctx.fiche, art.code
     try:
         with ctx.db.begin_nested():  # un échec ne laisse aucun objet fantôme
@@ -267,12 +334,13 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
             if s.etat == "partielle" and not s.motif:
                 raise Invalide(f"{op_id} partielle sans motif.")
             brut = json.loads(json.dumps(s.section, default=_json))
+            op.deps += op.recopies([brut, s.motif, s.alertes, s.titre or ""])
             ancienne = art.sortie(k)
             art.sections = {**art.sections, k: {"entree": e.model_dump(mode="json"), "sortie": brut, "etat": s.etat, "motif": s.motif,
                                                 "alertes": s.alertes, "calculs": op.calculs, "crees": op.crees,
                                                 "deps": [[x.ref, x.nature] for x in dict.fromkeys(op.deps)]}}
             deps = [Dep(r, n) for sec in art.sections.values() for r, n in sec["deps"]]
-            titre = s.titre or (art.vue.objet.titre if art.vue else catalogue()[module]["titre"])
+            titre = s.titre or (art.vue.objet.titre if art.vue else definition(module)["titre"])
             if art.vue:
                 v = depot.reviser(ctx, art.code, {"sections": art.sections}, rev_base=rev_base, titre=titre, deps=deps, motif=motif or op_id)
             else:
@@ -363,16 +431,21 @@ def rejouer(ctx: Ctx, code: str, motif: str) -> dict:
 
 @lru_cache(maxsize=1)
 def _toutes_operations() -> frozenset[str]:
-    return frozenset(o["id"] for m in catalogue().values() for o in m["operations"])
+    return frozenset(o["id"] for m in [*catalogue().values(), *extensions().values()] for o in m["operations"])
 
 
-def etats(ctx: Ctx) -> dict[str, dict]:
-    """Les 260 états réels du dossier. Aucune ligne enregistrée = « à traiter »."""
+def etats(ctx: Ctx, annexe: bool = False) -> dict[str, dict]:
+    """Les 260 états réels du dossier, ou ceux des extensions si `annexe`. Ni code ni motif d'une fiche que ce lecteur ne voit pas. Aucune ligne enregistrée = « à traiter »."""
     lus = {e.operation: e for e in ctx.db.scalars(select(OperationMethode).where(OperationMethode.case_id == ctx.case.id))}
+    caches = depot.codes_masques(ctx)
     res = {}
-    for m in catalogue().values():
+    for m in (extensions() if annexe else catalogue()).values():
         for o in m["operations"]:
             e = lus.get(o["id"])
-            res[o["id"]] = {"operation": o["id"], "module": m["id"], "etat": e.etat if e else "a_traiter", "motif": e.motif if e else "",
-                            "sorties": e.sorties if e else [], "disponible": o["id"] in OPERATIONS}
+            sorties = [s for s in e.sorties if s.split("#")[0] not in caches] if e else []
+            motif = e.motif if e else ""
+            if e and (len(sorties) < len(e.sorties) and motif or depot.nomme_masque(motif, caches)):
+                motif = "Motif non accessible : il porte sur un élément que vous ne pouvez pas voir."
+            res[o["id"]] = {"operation": o["id"], "module": m["id"], "etat": e.etat if e else "a_traiter", "motif": motif,
+                            "sorties": sorties, "disponible": o["id"] in OPERATIONS}
     return res
