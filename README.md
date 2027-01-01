@@ -24,6 +24,9 @@ make demo      # dans un autre terminal : un dossier fictif
 
 Détails : [installation](docs/installation.md), [méthode](docs/methodologie.md), [sécurité](docs/securite.md), [exploitation](docs/exploitation.md).
 
+## Étudier une affaire avec Claude, sans rien configurer
+Ouvrez ce dépôt dans Claude Code et tapez `/preparer` suivi d'un sujet, puis `/etudier`. Claude réunit les documents publics, les lit et écrit un rapport. [Mode d'emploi](prompts/README.md).
+
 ## L'intelligence artificielle est facultative
 Sans modèle, tout le travail manuel et tous les calculs restent disponibles. Au choix : un modèle local, l'API Anthropic, ou Claude Code avec votre propre abonnement. Pour un modèle distant, l'application montre le texte exact avant l'envoi et attend votre accord. Voir la [notice des agents](backend/agents/LISEZ-MOI.md).
 

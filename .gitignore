@@ -10,3 +10,5 @@ __pycache__/
 frontend/test-results/
 frontend/playwright-report/
 docker/secret-*
+# Dossiers étudiés : jamais dans le dépôt
+affaires/
