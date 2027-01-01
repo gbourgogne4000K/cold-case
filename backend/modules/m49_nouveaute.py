@@ -105,7 +105,7 @@ def changements(op: Op, e: Changements) -> Sortie:
 
 class Suivre(Entree):
     motif: str = Field(default="pièce nouvelle", min_length=3, title="Motif inscrit sur les éléments à réexaminer")
-    elements: list[str] = Field(default=[], title="Éléments modifiés à la main", description="Codes corrigés après l'arrivée de la pièce (horloge, événement)")
+    elements: list[str] = Field(default=[], title="Éléments modifiés à la main", description="Codes corrigés après l'arrivée de la pièce (horloge, événement)", json_schema_extra={"objets": ["E", "HOR", "A"]})
 
 
 @operation("M49.3", Suivre, rejouable=False)

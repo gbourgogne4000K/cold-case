@@ -129,7 +129,7 @@ def _depart(p: Possession) -> _Depart:
 
 def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage):
     """Boucle bornée par les appels et les jetons réservés. Aucune transaction n'est ouverte pendant un appel."""
-    conv, corrigee = d.fournisseur.ouvrir(d.requete), False
+    conv, corrigee, acquis = d.fournisseur.ouvrir(d.requete), False, None   # acquis : premier dépôt, dont les propositions valides sont gardées
     try:
         while True:
             _avant_appel(p, d)
@@ -140,6 +140,8 @@ def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage)
             reste = d.appels_max - usage.appels > 0 and usage.jetons + r.jetons_entree + d.requete.sortie_max <= d.jetons_max
             if r.arret == "refus":
                 raise _Arret("echoue", f"Le modèle a refusé la tâche ({r.detail}).", "refus")
+            if acquis and r.arret in ("refus", "tronquee"):
+                return acquis   # la correction échoue, ce qui était valide reste
             if r.arret == "tronquee":
                 raise _Arret("echoue", "Réponse tronquée : elle n'est pas exploitée.", "tronquee")
             if r.arret == "outils":
@@ -150,16 +152,21 @@ def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage)
             try:
                 if r.arret == "hors_schema":
                     raise contrat.SortieInvalide("hors_schema", r.detail)
-                sortie = contrat.lire(r.texte, d.atelier.contexte, d.operations, d.atelier.propositions)
+                sortie = contrat.lire(r.texte, d.atelier.contexte, d.operations, d.atelier.propositions, correction=acquis is not None)
+                if acquis:
+                    sortie = contrat.fusionner(*acquis, sortie)
                 validees = _essayer(p, d, sortie)
-                erreurs = [f"Proposition {i} ({v.proposition.operation_id}) : {e}" for i, v in enumerate(validees, 1) for e in v.erreurs]
-                if not erreurs or corrigee or not reste:
+                if corrigee or not reste or not any(v.erreurs for v in validees):
                     return sortie, validees
-                motif = " ".join(erreurs)
+                if any(not v.erreurs for v in validees):
+                    acquis = sortie, validees
+                motif = contrat.demande_de_correction(validees)
             except contrat.SortieInvalide as e:
                 if corrigee or not reste:
                     raise _Arret("echoue", e.message, e.code) from None
-                motif = e.message
+                if acquis:
+                    return acquis
+                motif = f"{e.message} Rendez la sortie entière, corrigée."
             corrigee = True
             d.atelier.propositions.clear()
             motif = d.atelier.contexte.montrer(motif)   # le contrôle relit les vrais noms : son message ne doit pas les renvoyer au modèle
@@ -249,7 +256,7 @@ def promouvoir(p: Possession, d: _Depart, sortie: contrat.SortieAgent, validees:
         def ecrire(run: Execution, t: Tache) -> None:
             exploratoire = bool(c.donnees.get("propositions_non_revues"))
             for rang, v in enumerate(validees, 1):
-                x = v.proposition.model_dump(exclude={"entree"})
+                x = v.proposition.model_dump(exclude={"entree", "remplace"})
                 code = depot.prochain_code(db, case.id, "P", Proposition, Proposition.code)
                 etat = "invalide" if v.erreurs else "perimee" if perime else "a_examiner"
                 db.add(Proposition(case_id=case.id, code=code, tache_id=t.id, rang=rang, role=t.role, operation=v.proposition.operation_id, branche=t.branche,

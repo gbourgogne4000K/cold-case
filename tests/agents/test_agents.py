@@ -332,7 +332,8 @@ def test_audit_complet_planifie_les_52_modules(dossier, monkeypatch):
     for o in [o for o in cadre.OPERATIONS if o.startswith("M52")]:
         monkeypatch.delitem(cadre.OPERATIONS, o)
     p = c.post("/plans", {"commande": "/audit_complet", "fournisseur": "simule"})
-    vues = set(p["operations"]) | set(p["indisponibles"]) | set(p["decisions_humaines"]) | {x["operation"] for x in p["deja_faites"]}
+    assert p["attendent_le_registre"] == ["M08.5", "M12.2", "M12.3", "M12.4", "M12.5"] and any("encore vide" in a for a in p["avertissements"])
+    vues = set(p["operations"]) | set(p["attendent_le_registre"]) | set(p["indisponibles"]) | set(p["decisions_humaines"]) | {x["operation"] for x in p["deja_faites"]}
     assert len(p["modules"]) == 52 and len(vues) == 260 and p["indisponibles"] == [f"M52.{k}" for k in range(1, 6)] and "indisponibles" not in p["avertissements"]
     assert p["deja_faites"] == [{"operation": "M29.1", "etat": "sans_objet", "motif": "aucun écrit"}] and {"M39.4", "M50.5", "M10.5"} <= set(p["decisions_humaines"])
     par = {t["role"]: t for t in p["taches"] if t["role"]}

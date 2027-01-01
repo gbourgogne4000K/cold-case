@@ -16,7 +16,7 @@ Conclusion = Literal["reponse_etayee", "piste_possible", "blocage_documentaire",
 
 
 class Verifier(Entree):
-    cible: str = Field(title="Piste ou test", description="Hypothèse H ou test T")
+    cible: str = Field(title="Piste ou test", description="Hypothèse H ou test T", json_schema_extra={"objets": ["H", "T"]})
     conclusion: Conclusion = Field(title="Situation")
     issue: Literal["favorable", "defavorable", "inexploitable", "aucune"] = Field(title="Issue prévue obtenue")
     resultat: str = Field(min_length=5, title="Résultat constaté")
@@ -40,7 +40,7 @@ def verifier(op: Op, e: Verifier) -> Sortie:
 
 class Ecartee(Entree):
     branche: str = Field(title="Hypothèse", json_schema_extra={"widget": "ref:H"})
-    fait_contraire: str = Field(title="Fait contraire", description="Passage ou élément", json_schema_extra={"widget": "citation"})
+    fait_contraire: str = Field(title="Fait contraire", description="Passage ou élément", json_schema_extra={"widget": "citation", "objets": ["A"]})
     condition: str = Field(min_length=5, title="Condition obligatoire")
     bornes: str = Field(min_length=2, title="Bornes testées")
     rouvrirait: str = Field(min_length=5, title="Changement qui la rouvrirait")

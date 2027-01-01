@@ -60,10 +60,10 @@ def _sc(op: Op) -> dict[str, list[dict]]:
 
 
 class Marque(Entree):
-    hypothese: str = Field(title="Hypothèse")
+    hypothese: str = Field(title="Hypothèse", json_schema_extra={"objets": ["H"]})
     etape: int = Field(ge=1, title="Étape n°")
     statut: Statut = Field(title="Statut")
-    appuis: list[str] = Field(default=[], title="Assertions et événements", json_schema_extra={"widget": "ref:A"})
+    appuis: list[str] = Field(default=[], title="Assertions et événements", json_schema_extra={"widget": "ref:A", "objets": ["E", "CALC"]})
 
 
 class Marquer(Entree):
@@ -140,7 +140,7 @@ def continuite(op: Op, e: Continuite) -> Sortie:
 
 
 class Essai(Entree):
-    hypothese: str = Field(title="Hypothèse")
+    hypothese: str = Field(title="Hypothèse", json_schema_extra={"objets": ["H"]})
     favorable: dict[str, Exact] = Field(default={}, title="Durée minimale la plus favorable", description="Par numéro d'étape, en secondes")
     defavorable: dict[str, Exact] = Field(default={}, title="Durée minimale la moins favorable encore soutenable")
     justification: str = Field(min_length=5, title="Pourquoi ces bornes restent soutenables")

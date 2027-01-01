@@ -149,5 +149,5 @@ def _arguments(t) -> dict:
 
 
 def consigne_correction(motif: str) -> str:
-    return json.dumps({"correction_demandee_par_le_serveur": {"motif": motif[:4000], "consigne": "Rends une nouvelle sortie complète, conforme au contrat. "
+    return json.dumps({"correction_demandee_par_le_serveur": {"motif": motif[:12000], "consigne": "Rends un objet conforme au contrat, avec ce que le motif demande. "
                        "Retire ce que les passages reçus ne permettent pas d'établir."}}, ensure_ascii=False)

@@ -56,7 +56,7 @@ def controler(op: Op, e: Controler) -> Sortie:
 
 
 class Produire(Entree):
-    conclusion: str | None = Field(None, title="Fiche M51 à expurger", description="Par exemple M51-01")
+    conclusion: str | None = Field(None, title="Fiche M51 à expurger", description="Par exemple M51-01", json_schema_extra={"fiches": ["M51"]})
     details_a_retirer: list[str] = Field(default=[], title="Détails sensibles à retirer")
     format: Literal["pdf", "md"] = Field("pdf", title="Format de la synthèse")
 

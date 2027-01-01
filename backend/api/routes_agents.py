@@ -134,6 +134,7 @@ class Plan(BaseModel):
     concurrence: int
     avertissements: list[str]
     laisses_de_cote: list[dict[str, Any]] = []
+    attendent_le_registre: list[str] = []
     empreinte: str
 
 

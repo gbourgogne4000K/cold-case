@@ -12,6 +12,18 @@ from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 COULEURS = r"\b(roug|bleu|vert|jaun|noir|blanc|blanch|gris|marron|brun|orang|ros|violet|beig)(e|s|es|he|hes|te|tes)?\b"
 HEURE = r"\b\d{1,2}\s*(h|heures?|:)\s*(\d{2})?\b|\b(midi|minuit)\b"
 FERMEE = r"^\s*(avez|aviez|était|étiez|est-ce|a-t|êtes|y a|n['’]avez|n['’]était|savez|pouviez)\b|\b(avez|aviez)-vous\b"
+OUVRE = r"\b(comment|quand|où|d['’]où|pourquoi|combien|que|qui|quoi|quel(le)?s?|lequel|laquelle)\b|\bqu['’]"
+
+
+def fermee(question: str) -> bool:
+    """Une phrase au moins appelle un oui ou un non. « Comment en avez-vous eu connaissance ? » reste ouverte : le mot interrogatif précède."""
+    for p in re.split(r"[.?!;]", question):
+        m = re.search(FERMEE, p, re.I)
+        if m and not re.search(OUVRE, p[:m.start()], re.I):
+            return True
+    return False
+
+
 STOP = {"vous", "avez", "êtes", "était", "dans", "avec", "pour", "cette", "quel", "quelle", "comment", "quand", "passage", "moment", "rappelez", "souvenez"}
 
 
@@ -25,7 +37,7 @@ def suggestions(question: str, sensibles: list[str] = ()) -> list[dict]:
     res += [{"terme": m.group(0).strip(), "genre": "heure"} for m in re.finditer(HEURE, question, re.I)]
     res += [{"terme": m.group(0), "genre": "nom propre"} for m in re.finditer(r"(?<=[a-zà-ÿ,’'] )[A-ZÉÈÀ][\wà-ÿ-]+", question)]
     res += [{"terme": s, "genre": "détail signalé"} for s in sensibles if re.search(rf"(?<!\w){re.escape(s)}(?!\w)", question, re.I)]
-    if re.search(FERMEE, question, re.I):
+    if fermee(question):
         res.append({"terme": question.split()[0], "genre": "question fermée"})
     return res
 
@@ -64,7 +76,7 @@ class Guide(Entree):
 @operation("M48.2", Guide)
 def guide(op: Op, e: Guide) -> Sortie:
     op.section(1)
-    if re.search(FERMEE, e.invitation, re.I):
+    if fermee(e.invitation):
         raise Invalide("L'invitation doit ouvrir un récit, pas appeler un oui ou un non.")
     if not e.deja_evoque and re.search(r"\bce (passage|moment|jour)|cette\b", e.invitation, re.I):
         raise Invalide("La personne n'a pas évoqué ce passage : l'invitation ne peut pas le supposer.")
@@ -81,7 +93,7 @@ class Origine(Entree):
 def origine(op: Op, e: Origine) -> Sortie:
     op.section(2)
     for q in (e.comment_su, e.reperes_date, e.vecu_ou_appris):
-        if re.search(FERMEE, q, re.I):
+        if fermee(q):
             raise Invalide(f"Question fermée : « {q} ».")
     if not re.search(r"appri|entend|lu\b|racont|par la suite|ensuite", e.vecu_ou_appris, re.I):
         raise Invalide("La question doit distinguer ce qui a été vécu de ce qui a été appris ensuite.")

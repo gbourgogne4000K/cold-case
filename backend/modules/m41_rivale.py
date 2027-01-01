@@ -25,7 +25,7 @@ class Privilegiee(Entree):
     rivale: str = Field(title="Rivale à défendre", json_schema_extra={"widget": "ref:H"})
     limites: str = Field(min_length=3, title="Limites de la première")
     constat_genant: str = Field(min_length=3, title="Constat le plus gênant pour elle")
-    appui_genant: str | None = Field(None, title="Passage ou élément", json_schema_extra={"widget": "citation"})
+    appui_genant: str | None = Field(None, title="Passage ou élément", json_schema_extra={"widget": "citation", "objets": ["A"]})
 
 
 @operation("M41.1", Privilegiee)
@@ -72,7 +72,7 @@ def rivale(op: Op, e: Rivale) -> Sortie:
 
 
 class Decharge(Entree):
-    element: str = Field(title="Élément à décharge", description="Passage ou assertion", json_schema_extra={"widget": "citation"})
+    element: str = Field(title="Élément à décharge", description="Passage ou assertion", json_schema_extra={"widget": "citation", "objets": ["A"]})
     genre: Literal["fait_disculpant", "alibi_partiel", "document_contraire"] = Field(title="Genre")
     portee: str = Field(min_length=5, title="Portée exacte")
     couvre: str = Field(min_length=3, title="Période ou acte couvert")

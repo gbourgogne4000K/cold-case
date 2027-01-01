@@ -41,7 +41,7 @@ def lignes(op: Op, e: Lignes) -> Sortie:
 
 class Comparable(Entree):
     ligne: str = Field(title="Ligne")
-    h: str = Field(title="Hypothèse")
+    h: str = Field(title="Hypothèse", json_schema_extra={"objets": ["H"]})
     rivale: str = Field(title="Rivale")
     comparable: bool = Field(title="Comparables sur ce point")
     motif: str = Field(min_length=3, title="Motif")
@@ -76,7 +76,7 @@ def comparabilite(op: Op, e: Comparabilite) -> Sortie:
 
 class Cellule(Entree):
     ligne: str = Field(title="Ligne")
-    h: str = Field(title="Hypothèse")
+    h: str = Field(title="Hypothèse", json_schema_extra={"objets": ["H"]})
     rivale: str = Field(title="Rivale")
     appreciation: Appreciation = Field(title="Appréciation")
     explication: str = Field(min_length=10, title="Explication comparative", json_schema_extra={"widget": "texte_long"})

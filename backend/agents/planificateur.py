@@ -25,7 +25,7 @@ from backend.storage.models import (
     Unite,
 )
 
-from . import contexte, envoi, partage
+from . import besoins, contexte, envoi, partage
 from .fournisseurs import lister, reglage
 from .roles import VERSION, proposable, registre, role_du_module
 
@@ -184,7 +184,8 @@ def planifier(ctx: Ctx, o: Options) -> dict:
                 ecartees["deja_faites"].append({"operation": op, "etat": e["etat"], "motif": e["motif"] or "Déjà réalisée."})
             else:
                 operations.setdefault(m, []).append(op)
-    ts = _graphe(ctx, o, commande, operations, lot, sources)
+    sans_objet: list[str] = []
+    ts = _graphe(ctx, o, commande, operations, lot, sources, sans_objet)
     fournisseur = _fournisseur(ctx, o, ts)
     for t in ts:
         t.cle = _cle(ctx, t, o)
@@ -201,6 +202,8 @@ def planifier(ctx: Ctx, o: Options) -> dict:
         avert.append("Aucune pièce accessible dans ce lot.")
     if ecartees["indisponibles"]:
         avert.append(f"{len(ecartees['indisponibles'])} opération(s) ne sont pas encore disponibles dans cette installation.")
+    if sans_objet:
+        avert.append(f"{', '.join(sans_objet)} : ces rapprochements portent sur des éléments du registre, encore vide. Ils seront proposés quand des lectures auront été approuvées.")
     if any(t.appels_max > budget["appels"] or t.jetons_max > budget["jetons"] for t in agents):
         avert.append("Le budget ne couvre pas toutes les tâches : certaines attendront, sans appel.")
     laisses = [{"tache": t.code, "role": t.role, "categorie": c, "nombre": len(x), "codes": partage.plages(x)} for t in agents for c, x in t.parametres.get("absents", {}).get("omis", {}).items()]
@@ -215,13 +218,27 @@ def planifier(ctx: Ctx, o: Options) -> dict:
                         "deja_faite": t.deja} for t in ts],
             "nombre_taches": len(ts), "operations": sorted({x for t in ts for x in t.operations}), **ecartees,
             "droits": {"lancer": True, "approuver_envoi": droits.EXPORTER in droits.PERMISSIONS[ctx.role], "revoir": droits.REVOIR in droits.PERMISSIONS[ctx.role]},
-            "refus_envoi": refus, "cout": _cout(fournisseur, agents), "budget": budget, "concurrence": o.concurrence, "avertissements": avert, "laisses_de_cote": laisses}
+            "refus_envoi": refus, "cout": _cout(fournisseur, agents), "budget": budget, "concurrence": o.concurrence, "avertissements": avert, "laisses_de_cote": laisses, "attendent_le_registre": sans_objet}
     plan["empreinte"] = contexte.empreinte([plan, [t.cle for t in ts]])
     plan["_taches"] = ts
     return plan
 
 
-def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]], lot: list[dict], sources: list[Source]) -> list[TachePrevue]:
+def _servies(ctx: Ctx, operations: list[str], sans_objet: list[str]) -> tuple[list[str], list[str]]:
+    """(rapprochements à faire, opérations rendues à la lecture). Quand le registre n'a rien à nommer, une opération qui peut s'en passer se fait pendant la
+    lecture ; les autres ne pourraient rien rendre : elles ne partent pas, et le plan le dit."""
+    gardees, lues = [], []
+    for op in sorted(operations):
+        cats, _ = besoins.exigences(op)
+        if any(depot.lister(ctx, c) for c in cats):
+            gardees.append(op)
+        else:
+            perdue = any(x[:3] == op[:3] for x in sans_objet)   # sa fiche s'arrête à l'opération précédente
+            (sans_objet if perdue or not besoins.facultative(op) else lues).append(op)
+    return gardees, lues
+
+
+def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]], lot: list[dict], sources: list[Source], sans_objet: list[str]) -> list[TachePrevue]:
     ts: list[TachePrevue] = []
     par_role: dict[str, list[str]] = {}
     for m, ops in operations.items():
@@ -237,29 +254,39 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
     attente = {s.code: ajouter(genre="extraction", role=None, categorie="extraction", operations=[], lot=[], parametres={"source": s.code}, priorite=50,
                                libelle=f"Lecture automatique de {s.code}") for s in sources if lecteurs_utiles and en_attente(ctx, s)}
     faites: dict[str, list[TachePrevue]] = {}
-    for niveau in NIVEAUX:
-        for r in (registre()[x] for x in niveau if x in par_role):
+    # Un rôle cloisonné lit d'abord sans rien savoir. Ce qui nomme un élément du registre vient ensuite, dans une seconde tâche au contexte neuf.
+    croises = {r: x for r in par_role if registre()[r].cloisonne and not registre()[r].aveugle and (x := besoins.croisements(registre()[r], par_role[r]))}
+    travaux = {r: [x for x in ops if x not in croises.get(r, ())] for r, ops in par_role.items()}
+    for r, ops in list(croises.items()):
+        gardees, lues = _servies(ctx, ops, sans_objet)
+        travaux[r] = sorted([*travaux[r], *lues])
+        croises[r] = gardees
+    croises = {r: x for r, x in croises.items() if x}
+    etapes = [(r, False) for niveau in NIVEAUX[:1] for r in niveau if travaux.get(r)], [(r, True) for r in croises], *([(r, False) for r in niveau if travaux.get(r)] for niveau in NIVEAUX[1:])
+    for rang_etape, etape in enumerate(etapes):
+        for r, croise in ((registre()[x], c) for x, c in etape):
+            cloisonne, ops_tache = r.cloisonne and not croise, croises[r.id] if croise else travaux[r.id]
             morceaux = [lot]
-            if r.cloisonne and len(lot) > o.pieces_par_tache:
+            if cloisonne and len(lot) > o.pieces_par_tache:
                 morceaux = [lot[i:i + o.pieces_par_tache] for i in range(0, len(lot), o.pieces_par_tache)]
-            parents = [(t.code, False) for cle in APRES.get(r.id, ()) for t in faites.get(cle, [])]
+            parents = [(t.code, False) for cle in ((r.id,) if croise else APRES.get(r.id, ())) for t in faites.get(cle, [])]
             for morceau in morceaux:
                 c = depot_restreint(ctx, morceau)
-                modules = [m for m in r.modules if m in operations]
-                parties = [partage.Partie()] if r.cloisonne else partage.repartir(c, r.categories, modules)
+                categories, modules = besoins.recus(r, ops_tache)
+                parties = [partage.Partie()] if cloisonne else partage.repartir(c, categories, modules)
                 variantes = [(f" • partie {i} sur {len(parties)}" if len(parties) > 1 else "", {}, p) for i, p in enumerate(parties, 1)]
                 hs = [v for v in depot.lister(c, "H") if v.objet.etat != "ecartee_sous_condition"]
                 if r.id == "R11" and "M38" in operations and "M37" not in operations and hs:   # une séquence par hypothèse, mêmes contraintes
                     variantes = [(f" • {v.code}", {"question": f"Séquence de {v.code} : {v.donnees['proposition']}", "question_de": v.code},
-                                  partage.repartir(c, r.categories, modules, autour=v.code)[0]) for v in hs]
+                                  partage.repartir(c, categories, modules, autour=v.code)[0]) for v in hs]
                 for suffixe, extra, partie in variantes:
                     absents = {k: x for k, x in (("omis", partie.omis), ("ailleurs", partie.ailleurs)) if x}
-                    q = o.question_lecture if r.cloisonne else o.question
-                    t = ajouter(genre="agent", role=r.id, categorie="inference", operations=par_role[r.id], lot=[*morceau, *partie.lot],
-                                parametres={"outils": list(r.outils), "sortie_max": o.sortie_max, **({"question": q} if q else {}), **extra, **({"absents": absents} if absents else {})},
-                                parents=[*((attente[x["source"]].code, False) for x in morceau if x["source"] in attente), *parents], libelle=f"{r.nom}{suffixe}")
+                    q = o.question_lecture if cloisonne else o.question
+                    t = ajouter(genre="agent", role=r.id, categorie="inference", operations=ops_tache, lot=[*morceau, *partie.lot],
+                                parametres={"outils": list(r.outils), "sortie_max": o.sortie_max, **({"question": q} if q else {}), **extra, **({"croisement": True} if croise else {}), **({"absents": absents} if absents else {})},
+                                parents=[*((attente[x["source"]].code, False) for x in morceau if x["source"] in attente), *parents], libelle=f"{r.nom}{', rapprochements' if croise else ''}{suffixe}")
                     faites.setdefault(r.id, []).append(t)
-        if niveau is NIVEAUX[0] and "R03" in faites and "R14" in faites:
+        if rang_etape == 0 and "R03" in faites and "R14" in faites:
             # Une jonction par lot commun : elle attend les deux dépôts, sans exiger que les deux réussissent.
             for a, b in zip(faites["R03"], faites["R14"], strict=True):
                 faites.setdefault("rapprochement", []).append(ajouter(genre="jonction", role=None, categorie="cpu", operations=[], lot=[x for x in a.lot if "source" in x],

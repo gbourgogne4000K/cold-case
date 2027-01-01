@@ -24,7 +24,7 @@ def _controle(texte: str) -> None:
 class Proposition(Entree):
     texte: str = Field(min_length=10, title="Proposition")
     marque: Marque = Field(title="Nature")
-    appuis: list[str] = Field(default=[], title="Passages, assertions ou calculs", json_schema_extra={"widget": "citation"})
+    appuis: list[str] = Field(default=[], title="Passages, assertions ou calculs", json_schema_extra={"widget": "citation", "objets": ["A", "E", "CALC"], "fiches": ["M20", "M28", "M40"]})
     conditions: list[str] = Field(default=[], title="Conditions dont elle dépend")
     objection: str = Field(min_length=3, title="Meilleure objection")
 
@@ -125,7 +125,7 @@ def attributions(op: Op, e: Attributions) -> Sortie:
 class Annexe(Entree):
     decharge: list[str] = Field(default=[], title="Éléments à décharge", json_schema_extra={"widget": "ref:A"})
     incertitudes: list[str] = Field(min_length=1, title="Incertitudes")
-    corrections: list[str] = Field(default=[], title="Corrections apportées", description="Décisions J")
+    corrections: list[str] = Field(default=[], title="Corrections apportées", description="Décisions J", json_schema_extra={"objets": ["J"]})
 
 
 @operation("M51.4", Annexe)

@@ -26,11 +26,11 @@ class Param(Entree):
 class Conclusion(Entree):
     id: str = Field(pattern=r"^[a-z0-9_]{1,40}$", title="Identifiant court")
     texte: str = Field(min_length=5, title="Conclusion")
-    suffisants: list[list[str]] = Field(min_length=1, title="Ensembles d'appuis suffisants", description="Codes A, G, E, CALC ou identifiant d'une autre conclusion")
+    suffisants: list[list[str]] = Field(min_length=1, title="Ensembles d'appuis suffisants", description="Codes A, G, E, CALC ou identifiant d'une autre conclusion", json_schema_extra={"objets": ["A", "G", "E", "CALC"]})
 
 
 class Reference(Entree):
-    trajet: str | None = Field(None, title="Fiche de trajet", description="M20-01, lue à sa révision courante")
+    trajet: str | None = Field(None, title="Fiche de trajet", description="M20-01, lue à sa révision courante", json_schema_extra={"fiches": ["M20"]})
     parametres: list[Param] = Field(default=[], title="Paramètres et bornes")
     conclusions: list[Conclusion] = Field(default=[], title="Conclusions et appuis")
 
@@ -80,7 +80,7 @@ def reference(op: Op, e: Reference) -> Sortie:
 
 
 class Retirer(Entree):
-    retraits: list[list[str]] = Field(min_length=1, title="Groupes à retirer, un essai par groupe", description="Une famille G retire aussi ses reprises")
+    retraits: list[list[str]] = Field(min_length=1, title="Groupes à retirer, un essai par groupe", description="Une famille G retire aussi ses reprises", json_schema_extra={"objets": ["A", "G", "E", "CALC"]})
 
 
 @operation("M42.2", Retirer)
