@@ -54,6 +54,9 @@ def motif_retrospectif(ctx: Ctx, d: dict) -> str | None:
                                       .where(Objet.case_id == ctx.case.id, Objet.code.in_(revelees))):
         if _plat(passe["question"]) == _plat(d["question"]) or (vise and _plat(passe.get("support_vise")) == vise):
             return f"{code} posait déjà cette question, et {revelees[code]} est révélée depuis."
+    for v in depot.lister(ctx, "T", etat="realise"):
+        if _plat(v.donnees["question"]) == _plat(d["question"]) or (vise and _plat(v.donnees.get("support_vise")) == vise):
+            return f"{v.code} posait déjà cette question, et son résultat est connu."
     return None
 
 
@@ -70,7 +73,7 @@ def geler(ctx: Ctx, code: str, rev_base: int | None = None) -> dict:
         r = ctx.db.scalar(select(Reserve).where(Reserve.case_id == ctx.case.id, Reserve.code == d["reserve"]))
         if r is None:
             raise Introuvable(f"Réserve {d['reserve']} introuvable.")
-    motif = motif_retrospectif(ctx, d)
+    motif = depot.passe_prediction(ctx, v.objet)[1] or motif_retrospectif(ctx, d)
     if motif:
         d["qualification"] = "retrospective"
     n = depot.reviser(ctx, code, d, rev_base=rev_base, etat="gele", motif="gel de la prédiction", propager_impacts=False)

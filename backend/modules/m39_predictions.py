@@ -9,6 +9,7 @@ from sqlalchemy import select
 from backend.domain import droits, tests_geles
 from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
+from backend.storage import depot
 from backend.storage.models import Exposition, Reserve
 
 
@@ -68,12 +69,19 @@ def issues(op: Op, e: Issues) -> Sortie:
     deja = op.art.sortie(3)
     if deja:
         v = op.objet(deja["test"])
-        if v.objet.etat == "gele":
+        d = {**v.donnees, **d}
+        if v.objet.etat in depot.RESULTATS:
+            raise Invalide(f"{v.code} a déjà reçu son résultat. Ce qui avait été prévu ne se réécrit pas : ouvrez une nouvelle prédiction.", ref=v.code)
+        gele = v.objet.etat == "gele"
+        if gele and depot.contenu_prevu(d) == depot.contenu_prevu(v.donnees):
+            # Un simple recalcul ne touche pas à la version gelée.
+            return Sortie({**e.model_dump(), "test": v.code, "rev": v.objet.rev, "qualification": v.donnees["qualification"]})
+        if gele:
             # Le gel n'empêche pas de réfléchir : il empêche de réécrire ce qui avait été prévu.
             d["qualification"] = "retrospective"
-        n = op.reviser(deja["test"], d, deps=d["hypotheses"], motif="issues modifiées après gel" if v.objet.etat == "gele" else "issues modifiées")
-        return Sortie({**e.model_dump(), "test": n.code, "rev": n.objet.rev, "qualification": d.get("qualification", "prospective")},
-                      alertes=["Modification postérieure au gel : elle est rétrospective. La version gelée reste lisible."] if v.objet.etat == "gele" else [])
+        n = op.reviser(deja["test"], d, deps=d["hypotheses"], motif="issues modifiées après gel" if gele else "issues modifiées")
+        return Sortie({**e.model_dump(), "test": n.code, "rev": n.objet.rev, "qualification": n.donnees["qualification"]},
+                      alertes=["Modification postérieure au gel : elle est rétrospective. La version gelée reste lisible."] if gele else [])
     n = op.creer("T", d, titre=s1["question"][:200], etat="brouillon", deps=d["hypotheses"])
     return Sortie({**e.model_dump(), "test": n.code, "rev": 1, "qualification": "prospective"})
 

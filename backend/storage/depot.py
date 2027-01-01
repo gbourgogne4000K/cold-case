@@ -5,7 +5,7 @@ Règles tenues ici et nulle part ailleurs :
 - une citation est résolue par le serveur ; son texte ne vient jamais du client ;
 - ce qui dépend d'une source invisible pour l'utilisateur est invisible aussi, révision par révision ;
 - un élément qui écrit le code d'un autre porte un lien « mention », posé ici et non par l'appelant ;
-- une prédiction gelée ne se dégèle que par une action dédiée.
+- une prédiction gelée ne se dégèle que par une action dédiée ; une fois gelée ou suivie d'un résultat, elle garde cette marque quoi qu'on en fasse.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from backend.domain import droits
 from backend.domain.contexte import Ctx
-from backend.domain.erreurs import CitationInvalide, Conflit, Introuvable, Invalide
+from backend.domain.erreurs import CitationInvalide, Conflit, Interdit, Introuvable, Invalide
 from backend.domain.objets import valider
 
 from .models import (
@@ -378,6 +378,43 @@ def creer(ctx: Ctx, categorie: str, donnees: dict, *, titre: str = "", etat: str
     return Vue(o, r)
 
 
+RESULTATS = ("realise", "inexploitable")
+
+
+def passe_prediction(ctx: Ctx, o: Objet) -> tuple[bool, str | None]:
+    """(déjà qualifiée de rétrospective, pourquoi elle ne peut plus être dite antérieure au résultat), d'après toutes ses révisions."""
+    retro, motif = False, None
+    for rev, etat, qualif, retour in ctx.db.execute(select(Revision.rev, Revision.etat, Revision.donnees["qualification"].astext, Revision.donnees["retour"].astext)
+                                                    .where(Revision.objet_id == o.id).order_by(Revision.rev)):
+        retro = retro or qualif == "retrospective"
+        if etat in RESULTATS or retour:
+            motif = f"{o.code} a déjà reçu un résultat (révision {rev})."
+        elif etat == "gele" and motif is None:
+            motif = f"{o.code} a déjà été gelé (révision {rev})."
+    return retro, motif
+
+
+def contenu_prevu(d: dict) -> dict:
+    """Ce qu'une prédiction annonce, sans ce qui s'y ajoute après coup."""
+    return {k: x for k, x in d.items() if k not in ("qualification", "retour", "priorite")}
+
+
+def _garder_prediction(ctx: Ctx, v: Vue, donnees: dict, consigne: bool) -> dict:
+    """Seuls les états sont libres une fois la prédiction gelée ou son résultat connu : le reste est une décision, marquée rétrospective."""
+    retro, motif = passe_prediction(ctx, v.objet)
+    d = {**donnees, "qualification": "retrospective"} if retro else dict(donnees)
+    if motif is None or consigne:
+        return d
+    d["retour"] = d["retour"] or v.donnees["retour"]
+    if d["retour"] != v.donnees["retour"]:
+        raise Invalide(f"Le résultat de {v.code} ne s'écrit que par l'action qui le consigne.", ref=v.code)
+    if contenu_prevu(d) != contenu_prevu(v.donnees):
+        if droits.DECIDER not in droits.PERMISSIONS.get(ctx.role or "", ()):
+            raise Interdit(f"{motif} Seul le responsable peut la retoucher, et la retouche est rétrospective.", ref=v.code)
+        d["qualification"] = "retrospective"
+    return d
+
+
 def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, etat: str | None = None, titre: str | None = None,
             deps: Iterable[Dep | str] | None = None, motif: str, journal: bool = True, propager_impacts: bool = True, sortir_du_gel: bool = False) -> Vue:
     """Nouvelle révision liée à la précédente. `rev_base` différent de la révision courante = conflit avec comparaison.
@@ -393,6 +430,8 @@ def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, 
     if o.categorie == "T" and o.etat == "gele" and (etat or "gele") == "gele" and donnees.get("qualification") != "retrospective":
         raise Invalide(f"{code} est gelé. Une modification ultérieure doit être qualifiée de rétrospective.", ref=code)
     donnees = _valider(o.categorie, donnees)
+    if o.categorie == "T":
+        donnees = _garder_prediction(ctx, v, donnees, sortir_du_gel)
     if rev_base is not None and rev_base != o.rev:
         base = ctx.db.scalar(select(Revision).where(Revision.objet_id == o.id, Revision.rev == rev_base))
         cour = ctx.db.scalar(select(Revision).where(Revision.objet_id == o.id, Revision.rev == o.rev))
