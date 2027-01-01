@@ -37,7 +37,7 @@ export interface Objet {
 }
 export interface RevisionObjet { rev: number; etat: string; motif: string; origine: string; auteur: string | null; le: string; donnees: Record<string, unknown> }
 export interface Operation { operation: string; module: string; etat: string; motif: string; sorties: string[]; disponible: boolean }
-export interface DefOperation { id: string; consigne: string; disponible: boolean; schema: SchemaJson | null }
+export interface DefOperation { id: string; consigne: string; disponible: boolean; droit?: string | null; schema: SchemaJson | null }
 export interface Module {
   id: string; phase: number; nom_phase: string; question_phase: string; titre: string; entrees: string; fonction: string; sortie: string; recette: string
   livrable: string; controle_humain: string; role_principal: string; operations: DefOperation[]

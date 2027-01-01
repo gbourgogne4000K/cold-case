@@ -342,9 +342,9 @@ def executer(ctx: Ctx, op_id: str, donnees: dict | Entree, *, artefact: str | No
             deps = [Dep(r, n) for sec in art.sections.values() for r, n in sec["deps"]]
             titre = s.titre or (art.vue.objet.titre if art.vue else definition(module)["titre"])
             if art.vue:
-                v = depot.reviser(ctx, art.code, {"sections": art.sections}, rev_base=rev_base, titre=titre, deps=deps, motif=motif or op_id)
+                v = depot.reviser(ctx, art.code, {"sections": art.sections}, rev_base=rev_base, titre=titre, deps=deps, motif=motif or f"{op_id} : {definition(module)['titre']}")
             else:
-                v = depot.creer(ctx, "MOD", {"sections": art.sections}, titre=titre, code=art.code, module=module, deps=deps, motif=motif or op_id)
+                v = depot.creer(ctx, "MOD", {"sections": art.sections}, titre=titre, code=art.code, module=module, deps=deps, motif=motif or f"{op_id} : {definition(module)['titre']}")
     except EnAttente as att:
         etat_operation(ctx, op_id, "en_attente", att.message)
         depot.evenement(ctx, "operation", {"operation": op_id, "etat": "en_attente"})

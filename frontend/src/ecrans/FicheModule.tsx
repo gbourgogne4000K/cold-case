@@ -121,11 +121,11 @@ function LigneOperation({ m, k, op, fiche, modele, ouverte, basculer, apres }: {
                 <>
                   <details className="detail-section" open={!fiche!.vues.length}><summary>Valeurs enregistrées</summary><Donnees d={section.sortie} /></details>
                   {section.crees.length > 0 && <p>A créé : <span className="suite-refs">{section.crees.map((r) => <Ref key={r} r={r} />)}</span></p>}
-                  {peut('ecrire') && <div className="actions gauche"><button type="button" onClick={() => corriger(true)}>Corriger la saisie</button></div>}
+                  {(def.droit ? peut(def.droit as 'ecrire') : peut('ecrire')) && <div className="actions gauche"><button type="button" onClick={() => corriger(true)}>Corriger la saisie</button></div>}
                 </>)}
-              {(!section || corrige) && (peut('ecrire') || peut('revoir')
+              {(!section || corrige) && (def.droit ? peut(def.droit as 'ecrire') : peut('ecrire')
                 ? <Saisir def={def} k={k} fiche={fiche} modele={modele} annuler={section ? () => corriger(false) : undefined} apres={(r) => { corriger(false); apres(r) }} sansObjet={!section && etat !== 'sans_objet' && peut('ecrire') ? () => ecarter(true) : undefined} />
-                : <p className="absent">Votre rôle permet la consultation, pas la saisie.</p>)}
+                : <p className="absent">{def.droit === 'decider' ? 'Cette décision revient à un responsable du dossier.' : def.droit === 'exporter' ? 'Cet export revient à un responsable du dossier.' : 'Votre rôle permet la consultation, pas la saisie.'}</p>)}
             </>)}
         </div>)}
       {horsObjet && <Confirmation titre={`${def.id} sans objet`} action="Déclarer sans objet" motif="Pourquoi cette opération ne s'applique pas à ce dossier" fermer={() => ecarter(false)} confirmer={(x) => so.mutate(x)} enCours={so.isPending} erreur={so.error}><p>{def.consigne}</p></Confirmation>}

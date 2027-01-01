@@ -26,7 +26,7 @@ class Appel(BaseModel, Generic[T]):
 @router.get("/methode")
 def methode() -> list[dict]:
     """Catalogue de méthode et schéma d'entrée de chaque opération."""
-    return [{**m, "operations": [{**o, "disponible": o["id"] in cadre.OPERATIONS,
+    return [{**m, "operations": [{**o, "disponible": o["id"] in cadre.OPERATIONS, "droit": cadre.OPERATIONS[o["id"]].permission if o["id"] in cadre.OPERATIONS else None,
                                   "schema": cadre.OPERATIONS[o["id"]].entree.model_json_schema() if o["id"] in cadre.OPERATIONS else None}
                                  for o in m["operations"]]} for m in cadre.catalogue().values()]
 
@@ -34,7 +34,7 @@ def methode() -> list[dict]:
 @router.get("/extensions")
 def extensions() -> list[dict]:
     """Extensions transversales, avec le schéma d'entrée de chaque opération."""
-    return [{**m, "operations": [{**o, "disponible": o["id"] in cadre.OPERATIONS, "schema": cadre.OPERATIONS[o["id"]].entree.model_json_schema() if o["id"] in cadre.OPERATIONS else None}
+    return [{**m, "operations": [{**o, "disponible": o["id"] in cadre.OPERATIONS, "droit": cadre.OPERATIONS[o["id"]].permission if o["id"] in cadre.OPERATIONS else None, "schema": cadre.OPERATIONS[o["id"]].entree.model_json_schema() if o["id"] in cadre.OPERATIONS else None}
                                  for o in m["operations"]]} for m in cadre.extensions().values()]
 
 

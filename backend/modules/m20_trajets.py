@@ -307,11 +307,11 @@ def _vues(art: Artefact) -> list[dict]:
         pistes.append({"nom": "Arrivée calculée", "elements": [{"libelle": "départ + durée", "min": s2["arrivee_calculee"]["min"], "max": s2["arrivee_calculee"]["max"], "etat": "calcule"}]})
     res.append({"type": "frise", "titre": "Fenêtres du trajet", "origine": s1["origine"], "unite": "s", "pistes": pistes})
     res.append({"type": "tableau", "titre": "Bornes et sources", "colonnes": ["Donnée", "Au moins", "Au plus", "Source"], "lignes": [
-        [nom, _affiche(b[nom]["min"], nom, s1), _affiche(b[nom]["max"], nom, s1), {"ref": src[nom]["ref"]} if src[nom]["ref"] else {"etat": "hypothese", "texte": "hypothèse"}]
+        [NOMS[nom], _affiche(b[nom]["min"], nom, s1), _affiche(b[nom]["max"], nom, s1), {"ref": src[nom]["ref"]} if src[nom]["ref"] else {"etat": "hypothese", "texte": "hypothèse"}]
         for nom in ("depart", "duree", "arrivee")]})
     if s3:
         res.append({"type": "calcul", "titre": "Fenêtre d'arrivée", "code": s2["calcul"],
-                    "entrees": {f"{n} {c}": _affiche(b[n][c], n, s1) for n in ("depart", "duree", "arrivee") for c in ("min", "max")},
+                    "entrees": {f"{NOMS[n]} {c}": _affiche(b[n][c], n, s1) for n in ("depart", "duree", "arrivee") for c in ("min", "max")},
                     "resultat": {"verdict": s3["verdict"], "durée disponible": _plage(s3["duree_disponible"]), "arrivée possible": " à ".join(s2["heures"]) if s2["heures"] else "aucune", "déficit (s)": s3["deficit"]}, "phrase": (s4 or s3)["phrase"]})
     if s5:
         res.append({"type": "tableau", "titre": f"Sensibilité : {s5['libelle']}", "colonnes": ["Variation (s)", "Résultat", "Déficit (s)"],
@@ -321,6 +321,9 @@ def _vues(art: Artefact) -> list[dict]:
 
 def _plage(d: dict) -> str:
     return " à ".join("borne inconnue" if d[k] is None else temps.afficher_duree(d[k]) for k in ("min", "max"))
+
+
+NOMS = {"depart": "départ", "duree": "durée", "arrivee": "arrivée"}
 
 
 def _affiche(v, nom: str, s1: dict) -> str:
