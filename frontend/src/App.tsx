@@ -31,6 +31,11 @@ const Agents = ecran(() => import('./ecrans/Agents'), 'Agents')
 const Journal = ecran(() => import('./ecrans/Journal'), 'Journal')
 const Administration = ecran(() => import('./ecrans/Administration'), 'Administration')
 const Comptes = ecran(() => import('./ecrans/Administration'), 'Comptes')
+const Evaluations = ecran(() => import('./evaluation/Evaluations'), 'Evaluations')
+const UneEvaluation = ecran(() => import('./evaluation/Evaluations'), 'UneEvaluation')
+const EcranDepuisDossier = ecran(() => import('./evaluation/DepuisDossier'), 'EcranDepuisDossier')
+const EcranPassage = ecran(() => import('./evaluation/Passage'), 'EcranPassage')
+const EcranTravail = ecran(() => import('./evaluation/Jugement'), 'EcranTravail')
 
 type Etat = { phase: 'lecture' } | { phase: 'panne'; erreur: unknown } | { phase: 'premier' } | { phase: 'dehors' } | { phase: 'dedans'; profil: Profil }
 
@@ -64,6 +69,11 @@ export function App() {
         <Routes>
           <Route path="/" element={<Dossiers />} />
           <Route path="/comptes" element={<Comptes />} />
+          <Route path="/evaluations" element={<Evaluations />} />
+          <Route path="/evaluations/:campagne" element={<UneEvaluation />} />
+          <Route path="/evaluations/:campagne/depuis-dossier" element={<EcranDepuisDossier />} />
+          <Route path="/evaluations/:campagne/passage/:code" element={<EcranPassage />} />
+          <Route path="/evaluations/:campagne/travail/:code" element={<EcranTravail />} />
           <Route path="/d/:case" element={<Cadre />}>
             <Route index element={<TableauDeBord />} />
             <Route path="methode" element={<Methode />} />

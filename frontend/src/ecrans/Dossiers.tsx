@@ -23,7 +23,7 @@ export function Dossiers() {
   const demo = useEcrire(null, () => appeler('POST /demonstration', {}), (r) => aller(`/d/${r.id}`))
   return (
     <>
-      <header className="bandeau-haut"><span className="marque"><img src="/icone.svg" alt="" width="22" height="22" />Cold Case</span><span className="espace" /><span>{profil.nom}</span>{profil.admin_technique && <Link to="/comptes">Comptes</Link>}<button type="button" onClick={quitter}>Se déconnecter</button></header>
+      <header className="bandeau-haut"><span className="marque"><img src="/icone.svg" alt="" width="22" height="22" />Cold Case</span><span className="espace" /><Link to="/evaluations">Évaluations</Link><span>{profil.nom}</span>{profil.admin_technique && <Link to="/comptes">Comptes</Link>}<button type="button" onClick={quitter}>Se déconnecter</button></header>
       <main className="page accueil">
         <PageTitre titre="Dossiers" actions={<button type="button" className="principal" onClick={() => ouvrir(true)}><Icone nom="plus" taille={13} />Nouveau dossier</button>} />
         <Lecture q={q} quoi="Lecture des dossiers">{(ds) => {

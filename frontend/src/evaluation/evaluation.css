@@ -1,0 +1,62 @@
+/* Évaluation à l'aveugle. Aucun mot ne se coupe : les grilles passent sur une colonne avant d'écraser un texte. */
+/* Tout est tenu sous .evaluation : ces styles restent chargés quand on revient dans un dossier. */
+.souple { flex-wrap: wrap; padding-block: .25rem; } .souple > * { white-space: nowrap; }
+.evaluation {
+& { overflow-wrap: normal; hyphens: none; }
+section + section, .etape { margin-top: 1.1rem; }
+.etape { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: .9rem 1.1rem 1.1rem; }
+.etape > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; margin-bottom: .4rem; }
+.etape h3 { margin-top: .9rem; } .etape > h3:first-child { margin-top: 0; } .etape h4 { margin-top: 1rem; }
+.etape > p { margin-block: .35rem; }
+details { margin-top: .7rem; } summary { cursor: pointer; color: var(--bleu); }
+.puces { list-style: disc; padding-left: 1.2rem; display: grid; gap: .25rem; }
+th[scope=row] { font-weight: 500; }
+
+.parcours { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-block: .4rem; color: var(--encre-3); } .parcours li { display: inline-flex; align-items: center; gap: .45rem; }
+.parcours span { display: inline-grid; place-items: center; width: 1.55rem; height: 1.55rem; border-radius: 50%; border: 1px solid var(--ligne-2); font-size: .85rem; }
+.parcours .fait { color: var(--canard); } .parcours .fait span { background: var(--canard-fond); border-color: var(--canard); } .parcours .ici { color: var(--encre); font-weight: 650; } .parcours .ici span { background: var(--encre); border-color: var(--encre); color: #fff; }
+
+.etape > button + button { margin-left: .5rem; } .etape > .piste + button { margin-top: .6rem; }
+
+.choix > strong { font-weight: 550; font-size: .93rem; } .choix .aide, .choix .erreur-champ { display: block; }
+.reponses { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; margin-top: .2rem; } .reponses.hautes { display: grid; gap: .6rem; }
+input[type=radio] { width: 1.05rem; height: 1.05rem; margin: .18rem 0 0; accent-color: var(--canard); flex: none; }
+
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .5rem 1.5rem; }
+.personnes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; } .personnes li { display: inline-flex; align-items: center; gap: .2rem; background: var(--creux); border-radius: var(--rayon); padding-left: .6rem; }
+.ligne-form > button { margin-top: 2.1rem; } .ligne-form { margin-top: .8rem; border-top: 1px solid var(--ligne); padding-top: .3rem; } .ligne-form .plein { width: 100%; }
+.cas { display: grid; gap: .1rem; margin-block: .5rem; } .cas li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .05rem .8rem; padding-block: .4rem; border-bottom: 1px solid var(--ligne); } .cas li .secondaire { grid-column: 2; }
+.source-cas { border-top: 1px solid var(--ligne); margin-top: .9rem; } .source-cas p { margin-block: .3rem .6rem; } .source-cas + .source-cas h3 { color: var(--encre-2); }
+.source-cas .hors-ecran { left: auto; } .source-cas label.bouton { position: relative; }
+.apercu-cas { background: var(--fond); border-radius: var(--rayon); padding: .5rem .9rem .8rem; margin-top: .7rem; } .apercu-cas li { padding-block: .2rem; } .apercu-cas button { margin-top: .6rem; }
+
+.suivi li, .mes-dossiers li, .travaux li { display: grid; align-items: center; gap: .2rem 1rem; padding-block: .5rem; border-bottom: 1px solid var(--ligne); }
+.suivi li { grid-template-columns: minmax(10rem, 1.4fr) auto minmax(10rem, 1fr) auto; } .suivi li > span:first-child, .travaux li > span:first-child { display: grid; } .suivi .etat { justify-self: start; } .suivi p { grid-column: 1 / -1; } .suivi .gestes { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.mes-dossiers { margin-top: 1.1rem; } .mes-dossiers li { grid-template-columns: 11rem minmax(0, 1fr) auto; min-height: 3.4rem; } .mes-dossiers .etat { justify-self: start; }
+.travaux li { grid-template-columns: minmax(0, 1fr) auto; }
+.cas-suivis > li { padding-block: .6rem; border-bottom: 1px solid var(--ligne); } .cas-suivis > li > div { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; } .cas-suivis > li > button { margin-top: .4rem; }
+
+.barre-temps { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .55rem .9rem; margin-bottom: .8rem; background: var(--surface); border: 1px solid var(--ligne-2); border-radius: var(--rayon); }
+.barre-temps strong { font-size: 1.1rem; } .barre-temps > span { flex: 1 1 12rem; } .barre-temps.proche { border-color: var(--ambre); background: var(--ambre-fond); } .barre-temps.echu { border-color: var(--rouille); background: var(--rouille-fond); }
+.cote-a-cote { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.colonne-pieces, .piste, .solution { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: .8rem 1rem 1rem; }
+.cote-a-cote section, .cote-a-cote section + section { margin-top: 0; } .colonne-pieces { position: sticky; top: 4.2rem; max-height: calc(100dvh - 5rem); overflow: auto; } .colonne-pieces > p { margin-block: .5rem; } .colonne-pieces h3 { margin-top: .9rem; }
+.colonne-pistes { display: grid; gap: .8rem; min-width: 0; align-content: start; } .colonne-pistes > button { justify-self: start; } .avis { display: grid; gap: .8rem; } .avis > button { justify-self: start; }
+.piste { position: relative; } .piste legend { float: left; width: 100%; font-size: 1.1rem; } .piste legend + * { clear: both; } .gestes-piste { position: absolute; top: .5rem; right: .6rem; } .piste + .piste { margin-top: .8rem; } .avis .piste + .piste, .colonne-pistes .piste + .piste { margin-top: 0; }
+.texte-piece { display: grid; gap: .1rem; margin-top: .4rem; } .texte-piece li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: .5rem; align-items: baseline; padding: .2rem .3rem; border-radius: 3px; } .texte-piece .marquee { background: var(--ambre-fond); } .texte-piece button { min-height: 1.5rem; }
+.choix-pieces { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .7rem; } .recherche-simple { display: flex; gap: .5rem; align-items: flex-end; } .recherche-simple .champ { flex: 1; margin: 0; } .resultats-simples { border-bottom: 1px solid var(--ligne); padding-block: .6rem; } .resultats-simples li { padding-block: .15rem; }
+.choix-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 .7rem; } .choix-ligne .champ { margin-block: .2rem; }
+.citations { display: grid; gap: .35rem; margin-block: .4rem; } .citations li { display: flex; gap: .5rem; justify-content: space-between; align-items: flex-start; border-left: 3px solid var(--canard); padding-left: .7rem; }
+.contenu-piste { display: grid; gap: .4rem; } .contenu-piste dl { display: grid; gap: .35rem; } .contenu-piste dt { color: var(--encre-3); font-size: .89rem; } .contenu-piste { border-bottom: 1px solid var(--ligne); padding-bottom: .7rem; }
+.solution { background: var(--bleu-fond); border-color: var(--bleu); display: grid; gap: .5rem; }
+.deux-avis { display: flex; gap: .3rem 2rem; flex-wrap: wrap; } .deux-avis div { display: flex; gap: .5rem; } .deux-avis dt { color: var(--encre-3); }
+.usages-pieces li { display: grid; grid-template-columns: minmax(0, 1fr) 11rem 11rem; gap: .6rem; align-items: center; padding-block: .35rem; border-bottom: 1px solid var(--ligne); }
+.resultats .fort { font-size: 1.05rem; font-weight: 600; } .resultats .sous-ligne th { padding-left: 1.6rem; color: var(--encre-3); } .resultats table { min-width: 34rem; } .resultats .defile { overflow-x: auto; }
+
+
+@media (max-width: 60rem) { .cote-a-cote { grid-template-columns: minmax(0, 1fr); } .colonne-pieces { position: static; max-height: none; } }
+@media (max-width: 44rem) {
+  .suivi li, .mes-dossiers li, .usages-pieces li, .choix-ligne, .cas li { grid-template-columns: minmax(0, 1fr); } .cas li .secondaire { grid-column: 1; } .suivi .gestes { justify-content: flex-start; } .mes-dossiers li > button, .mes-dossiers li > a { justify-self: start; }
+  & { padding-inline: .9rem; }
+}
+}
