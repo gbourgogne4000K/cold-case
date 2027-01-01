@@ -153,8 +153,10 @@ test('agents : plan lu, lancement simulé, accès montrés, proposition arbitré
   await photo(page, '26-agents-execution')
   await page.locator('.execution .noeud').first().click(); await expect(page.getByRole('dialog')).toContainText('Accès réellement fournis'); await photo(page, '27-agents-tache'); await page.keyboard.press('Escape')
   await page.getByRole('tab', { name: /Propositions/ }).click()
-  await expect(page.locator('.proposition')).toBeVisible(); await photo(page, '28-agents-proposition')
-  await page.locator('.proposition').getByRole('button', { name: 'Rejeter', exact: true }).click(); await page.getByLabel('Motif de la décision').fill('Essai de rejet'); await page.locator('.proposition').getByRole('button', { name: 'Rejeter', exact: true }).click()
+  await page.getByRole('button', { name: 'Examiner' }).first().click()
+  const prop = page.locator('.proposition').first()
+  await expect(prop).toBeVisible(); await photo(page, '28-agents-proposition')
+  await prop.getByRole('button', { name: 'Rejeter', exact: true }).click(); await page.getByLabel('Motif de la décision').fill('Essai de rejet'); await prop.getByRole('button', { name: 'Rejeter', exact: true }).click()
   await expect(page.locator('.annonces')).toContainText('rejetée')
 })
 

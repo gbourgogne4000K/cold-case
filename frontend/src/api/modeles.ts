@@ -153,6 +153,7 @@ export interface Reponses {
   'POST /cases/{case}/citation/controle': { ref: string; texte: string; alertes: string[]; fragilites: { repere: string; texte: string; nature: string }[] }
   'POST /cases/{case}/sources/{source}/ocr': { source: string; lues: string[]; echecs: Record<string, string>; restantes: number; etat: string }
   'GET /cases/{case}/hors-circuit': { pieces: { code: string; titre: string; etat: string; motif: string }[] }
+  'GET /cases/{case}/reconnaissance': Schemas['Reconnaissance']; 'GET /cases/{case}/lignes-couvertes': Schemas['PieceCouverte'][]
   'GET /cases/{case}/coverage': { pieces: CouverturePiece[] }; 'GET /cases/{case}/search': Recherche
   'GET /cases/{case}/vues/tableau': TableauDeBord; 'GET /cases/{case}/vues/activite': Activite; 'GET /cases/{case}/vues/objets': ListeObjets
   'GET /cases/{case}/vues/pieces/{source}/usages': { source: string; passages: PassageCite[] }
@@ -170,6 +171,7 @@ export interface Reponses {
   'GET /capacites': Plafonds; 'PUT /capacites': Plafonds; 'POST /cases/{case}/plans': PlanAgents; 'POST /cases/{case}/runs': DetailExecution; 'GET /cases/{case}/runs': Execution[]
   'GET /cases/{case}/runs/{run}': DetailExecution; 'GET /cases/{case}/runs/{run}/envoi': EnvoiApercu; 'GET /cases/{case}/runs/{run}/tasks/{task}': TacheDetail
   'GET /cases/{case}/proposals': { total: number; elements: Proposition[] }; 'GET /cases/{case}/proposals/{proposal}': Proposition
+  'GET /cases/{case}/proposals/groupes': FileRelecture; 'POST /cases/{case}/proposals/acceptation': Schemas['Acceptations']; 'GET /cases/{case}/provisoires/{code}': OrigineProvisoire
   'POST /cases/{case}/proposals/{proposal}/review': { proposition: Proposition; fiche: Fiche | null }
   'GET /cases/{case}/exports': Objet[]; 'POST /cases/{case}/exports': Objet; 'POST /cases/{case}/registre/apercu': LotRegistre; 'POST /restaurations/controle': ControleArchive
   'POST /restaurations': { dossier: string; complete: boolean } & Libre
@@ -190,6 +192,10 @@ export interface Proposition extends Omit<Schemas['PropositionVue'], 'etat'> {
   etat: string; hypotheses?: string[]; calculs?: string[]; contrepoint?: string | null; prochaine_verification?: string | null; entree?: Record<string, unknown> | null
   erreurs?: unknown[]; artefact?: string | null; changements?: string[]; desaccord_avec?: string | null; remplace?: string | null; resultat?: { fiche: string; rev: number } | null; details_calculs?: Record<string, unknown>
 }
+export type GroupePropositions = Omit<Schemas['GroupeVue'], 'propositions'> & { propositions: Proposition[] }
+export type Rubrique = Schemas['FileRelecture']['rubrique']
+export type FileRelecture = Omit<Schemas['FileRelecture'], 'groupes' | 'rubriques'> & { rubriques: Record<Rubrique, number>; groupes: GroupePropositions[] }
+export type OrigineProvisoire = Omit<Schemas['OrigineProvisoire'], 'proposition'> & { proposition: Proposition }
 export type TermeATraiter = Schemas['TermeATraiter']
 export interface EnvoiApercu {
   a_traiter: { nombre: number; termes: TermeATraiter[] }

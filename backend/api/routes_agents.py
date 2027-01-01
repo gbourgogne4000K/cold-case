@@ -12,7 +12,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select, text
 
-from backend.agents import comparaison, concordance, envoi, partage, revue
+from backend.agents import comparaison, concordance, envoi, examen, partage, revue
 from backend.agents import fournisseurs as fourn
 from backend.agents.planificateur import (
     ACCORD,
@@ -156,6 +156,7 @@ class Resume(BaseModel):
     mode: str
     simulation: bool
     lance_par: str | None
+    lance_par_ia: bool = Field(False, description="Lancée par un compte utilisé par une IA")
     cree_le: str
     termine_le: str | None
     case_revision: int
@@ -211,6 +212,11 @@ class TacheDetail(TacheVue):
     acces: list[Acces]
 
 
+class ReconnaissanceProposition(BaseModel):
+    directe: bool
+    passages: list[str]
+
+
 class PropositionVue(BaseModel):
     model_config = ConfigDict(extra="allow")
     code: str
@@ -230,12 +236,55 @@ class PropositionVue(BaseModel):
     revue: dict[str, Any] | None
     perime: bool
     suite_de: str | None
+    reconnaissance: ReconnaissanceProposition | None = Field(None, description="L'agent pense reconnaître l'affaire, lui-même ou par une lecture dont il part")
+    attend: list[str] = Field(default=[], description="Propositions à décider d'abord : même fiche, ou élément encore provisoire")
     cree_le: str
 
 
 class Propositions(BaseModel):
     total: int
     elements: list[PropositionVue]
+
+
+class PassageVue(BaseModel):
+    ref: str
+    texte: str
+    coupe: bool
+
+
+class PieceVue(BaseModel):
+    code: str
+    titre: str
+
+
+class GroupeVue(BaseModel):
+    """Une fiche : les propositions qui la construisent, et ce qu'elles citent."""
+    module: str
+    titre: str
+    fiche: str | None
+    piece: PieceVue | None
+    passages: list[PassageVue]
+    propositions: list[PropositionVue]
+    acceptables: list[str] = Field(description="Relevés simples de cette fiche, acceptables d'un seul geste")
+
+
+Rubrique = Literal["conclusions", "ecarts", "analyses", "releves"]
+
+
+class FileRelecture(BaseModel):
+    rubrique: Rubrique
+    rubriques: dict[Rubrique, int] = Field(description="Nombre de propositions par rubrique, dans l'ordre de lecture")
+    total: int = Field(description="Nombre de fiches dans la rubrique")
+    depuis: int
+    groupes: list[GroupeVue]
+
+
+class OrigineProvisoire(BaseModel):
+    code: str
+    titre: str
+    reel: str | None = Field(description="Élément validé né de cette proposition")
+    proposition: PropositionVue
+    passages: list[PassageVue]
 
 
 class RevueFaite(BaseModel):
@@ -372,7 +421,7 @@ def _resume(ctx: Ctx, r: Execution, props_cachees: set[str]) -> dict:
     vagues = r.plan.get("vagues") or []
     etape = f"{r.plan.get('etape', 0) + 1} sur {len(vagues)}, {vagues[r.plan.get('etape', 0)]['nom']}" if vagues else None
     return {"code": r.code, "commande": r.commande, "etat": r.etat, "branche": r.branche, "mode": r.plan.get("mode", "manuel"), "simulation": bool(f.get("simulation")),
-            "motif": r.motif, "lance_par": u.nom if u else None, "cree_le": r.cree_le.isoformat(), "termine_le": r.termine_le.isoformat() if r.termine_le else None, "case_revision": r.case_revision,
+            "motif": r.motif, "lance_par": u.nom if u else None, "lance_par_ia": r.plan.get("lance_par_ia", bool(u and u.automate)), "cree_le": r.cree_le.isoformat(), "termine_le": r.termine_le.isoformat() if r.termine_le else None, "case_revision": r.case_revision,
             "taches": etats, "propositions": props, "accord_requis": bool(f.get("distant")) and (r.etat == "planifie" and not r.plan.get("accord") or bool(attend)), "etape": etape,
             "budget": {"appels": r.budget_appels, "appels_engages": r.appels_reserves, "jetons": r.budget_jetons, "jetons_engages": r.jetons_reserves}}
 
@@ -429,6 +478,7 @@ def _detail(ctx: Ctx, r: Execution) -> Detail:
 def creer_run(o: Lancer, ctx: Lancement, cle: Cle) -> Detail:
     def action():
         r = lancer(ctx, Options(**o.model_dump(exclude={"empreinte", "demarrer"})), o.empreinte, demarrer=o.demarrer)
+        r.plan = {**r.plan, "lance_par_ia": ctx.automate}   # au moment du lancement : le compte peut changer de main ensuite
         return _detail(ctx, r).model_dump(mode="json")
     return Detail(**idempotent(ctx, "runs", cle, action))
 
@@ -586,15 +636,55 @@ def rapprocher_tache(run: str, task: str, d: Rapprochement, ctx: Lancement) -> D
 @router.get("/cases/{case}/proposals")
 def lister_propositions(ctx: Lecture, etat: str | None = None, run: str | None = None, operation: str | None = None, role: str | None = None,
                         depuis: Annotated[int, Query(ge=0)] = 0, limite: Annotated[int, Query(ge=1, le=500)] = 100) -> Propositions:
-    q = select(Proposition).where(Proposition.case_id == ctx.case.id).order_by(Proposition.code)
+    q = select(Proposition).where(Proposition.case_id == ctx.case.id)
     for colonne, v in ((Proposition.etat, etat), (Proposition.operation, operation), (Proposition.role, role)):
         if v:
             q = q.where(colonne == v)
     if run:
         q = q.join(Tache, Tache.id == Proposition.tache_id).where(Tache.run_id == _run(ctx, run).id)
-    caches = revue.caches(ctx)
-    ps = [p for p in ctx.db.scalars(q) if p.code not in caches]
-    return Propositions(total=len(ps), elements=[PropositionVue(**revue.presenter(ctx, p)) for p in ps[depuis:depuis + limite]])
+    if caches := revue.caches(ctx):
+        q = q.where(Proposition.code.not_in(caches))
+    ps = list(ctx.db.scalars(q.order_by(func.length(Proposition.code), Proposition.code).offset(depuis).limit(limite)))
+    return Propositions(total=ctx.db.scalar(select(func.count()).select_from(q.subquery())), elements=[PropositionVue(**x) for x in revue.presenter_lot(ctx, ps)])
+
+
+@router.get("/cases/{case}/proposals/groupes")
+def lister_groupes(ctx: Lecture, etat: str = "a_examiner", run: str | None = None, role: str | None = None, rubrique: Rubrique | None = None, autour: str | None = None,
+                   depuis: Annotated[int, Query(ge=0)] = 0, limite: Annotated[int, Query(ge=1, le=100)] = 20) -> FileRelecture:
+    """File de relecture : une fiche par groupe, avec les passages cités. `etat=tous` : quel que soit l'état. `autour` : la page qui contient cette proposition."""
+    return FileRelecture(**examen.page(ctx, etat=None if etat == "tous" else etat, run_id=_run(ctx, run).id if run else None, role=role, rubrique=rubrique, autour=autour, depuis=depuis, limite=limite))
+
+
+@router.get("/cases/{case}/provisoires/{code}")
+def lire_provisoire(code: str, ctx: Lecture) -> OrigineProvisoire:
+    """D'où vient un élément provisoire (H5001) : la proposition qui le créerait."""
+    return OrigineProvisoire(**examen.origine(ctx, code))
+
+
+class Acceptation(Corps):
+    codes: list[str] = Field(min_length=1, max_length=examen.GROUPE_MAX, title="Relevés à accepter")
+
+
+class Acceptee(BaseModel):
+    proposition: str
+    fiche: str
+    alertes: list[str]
+
+
+class NonAcceptee(BaseModel):
+    proposition: str
+    motif: str
+
+
+class Acceptations(BaseModel):
+    acceptees: list[Acceptee]
+    non_acceptees: list[NonAcceptee]
+
+
+@router.post("/cases/{case}/proposals/acceptation")
+def accepter_releves(a: Acceptation, ctx: Revue, cle: Cle) -> Acceptations:
+    """Accepte d'un geste des relevés simples. Le groupe est refusé s'il contient autre chose. Chaque proposition garde sa propre décision."""
+    return Acceptations(**idempotent(ctx, "revue-groupe", cle, lambda: examen.accepter(ctx, a.codes)))
 
 
 @router.get("/cases/{case}/proposals/{proposal}")

@@ -32,6 +32,11 @@ Le travail est fait par un processus séparé : `python -m backend.jobs.travaill
 - `GET /cases/{case}/proposals?etat=a_examiner&run=RUN-01&operation=M09.1&role=R03&depuis=0&limite=100`, `GET …/proposals/{P001}` pour le détail (entrée, contrepoint, calculs, erreurs, changements).
 - `POST …/proposals/{P001}/review` : `{"decision": "approuver" | "rejeter" | "corriger" | "garder_desaccord", "motif", "entree", "avec"}`. Motif exigé sauf pour approuver.
   La réponse porte la fiche produite. `corriger` exige aussi le droit d'écriture, parce que le relecteur écrit alors le contenu.
+- `GET …/proposals/groupes?rubrique=releves&depuis=0&limite=20&autour=P012` : file de relecture, une fiche par groupe avec ses passages cités. Rubriques dans l'ordre de lecture : `conclusions`, `ecarts`, `analyses`, `releves`.
+  Sans `rubrique`, la première qui a quelque chose à lire. `etat` vaut `a_examiner` par défaut, `tous` pour tout voir. Les droits se contrôlent en base : aucune page ne relit le dossier.
+- `POST …/proposals/acceptation` `{"codes": [...]}` : accepte ensemble des relevés simples (`examen.RELEVES`, 200 au plus). Un groupe qui contient autre chose est refusé en entier. Chaque proposition garde sa décision ;
+  la réponse donne `acceptees` et `non_acceptees` avec leur motif. `attend` dit ce qu'il faut décider avant.
+- `GET /cases/{case}/provisoires/{H5001}` : la proposition qui créerait cet élément, et l'élément validé s'il est né.
 - `suite_de` : proposition à approuver d'abord (même fiche). `perime` : les entrées ont changé, l'approbation répondra 409. `simulation` et `exploratoire` sont à afficher.
 - États : `a_examiner`, `invalide`, `approuvee`, `rejetee`, `remplacee`, `perimee`.
 

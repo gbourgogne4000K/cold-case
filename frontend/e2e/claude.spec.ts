@@ -50,7 +50,8 @@ test('Claude avec l’abonnement du poste, de l’activation aux propositions', 
   await d.getByLabel(/J'ai lu ce contenu/).check(); await d.getByRole('button', { name: "Autoriser l'envoi" }).click()
   await expect(page.locator('.execution > header .etat').first()).toHaveText(/Terminée|Partielle/, { timeout: 60_000 })
   await page.getByRole('tab', { name: /Propositions/ }).click()
-  await expect(page.locator('.proposition')).toContainText('Relevé du double de test'); await photo('43-claude-proposition')
+  await page.getByRole('button', { name: 'Examiner' }).first().click()
+  await expect(page.locator('.proposition').first()).toContainText('Relevé du double de test'); await photo('43-claude-proposition')
 
   await page.getByRole('tab', { name: 'Noms à protéger' }).click()
   await page.getByText('Remplacés par un code (2)').click(); await page.getByText('Déclarés sans donnée personnelle (1)').click(); await photo('44-noms-a-proteger')

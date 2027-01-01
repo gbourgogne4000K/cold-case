@@ -57,6 +57,6 @@ if (process.argv.includes('--serveur')) console.log(url)
 else {
   // Environnement nettoyé : Chromium plante sur certains postes s'il hérite des variables de l'éditeur.
   const propre = Object.fromEntries(['PATH', 'HOME', 'LANG', 'USER', 'TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH', 'CC_CHROMIUM', 'CC_CAPTURES'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]))
-  test = spawn(process.execPath, [join(web, 'node_modules/@playwright/test/cli.js'), 'test', '--output', `test-results/${process.pid}`, ...process.argv.slice(2)], { cwd: web, env: { ...propre, CC_URL: url }, stdio: 'inherit' })
+  test = spawn(process.execPath, [join(web, 'node_modules/@playwright/test/cli.js'), 'test', '--output', `test-results/${process.pid}`, ...process.argv.slice(2)], { cwd: web, env: { ...propre, CC_URL: url, CC_FAUX_CLAUDE: faux }, stdio: 'inherit' })
   test.once('exit', (c) => void finir(c ?? 1))
 }

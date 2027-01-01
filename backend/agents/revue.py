@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import replace
 
-from sqlalchemy import func, select
+from sqlalchemy import Text, cast, func, or_, select, text
 
 from backend.domain import droits
 from backend.domain.contexte import Ctx
@@ -17,25 +17,40 @@ from backend.domain.erreurs import Conflit, Introuvable, Invalide
 from backend.jobs import file
 from backend.modules import cadre
 from backend.storage import depot
-from backend.storage.models import Execution, Proposition, Tache
+from backend.storage.models import (
+    Execution,
+    Objet,
+    Proposition,
+    Provisoire,
+    Source,
+    Tache,
+)
 
 from . import contexte, provisoire
 from .roles import proposable
 
 
-def _sources(p: Proposition, t: Tache | None) -> frozenset[str]:
-    cites = {re.split("[@:]", r)[0] for r in [*p.contenu.get("source_spans", []), *contexte.citations_de(p.entree or {})]}
-    return frozenset(cites) | (contexte.sources_du_lot(t.lot) if t else frozenset())
-
-
 def caches(ctx: Ctx) -> set[str]:
-    """Propositions tirées d'un lot que ce lecteur ne voit pas en entier. Sert aussi au filtrage des flux."""
+    """Propositions tirées d'un lot que ce lecteur ne voit pas en entier, ou qui citent une pièce qu'il ne voit pas. Sert aussi aux flux et aux archives.
+
+    La base cherche, aucune proposition n'est relue ici : ce contrôle précède chaque page, chaque lecture et chaque pas d'un flux.
+    """
     masques = depot.codes_masques(ctx)
-    res = set()
-    for p, t in ctx.db.execute(select(Proposition, Tache).outerjoin(Tache, Tache.id == Proposition.tache_id).where(Proposition.case_id == ctx.case.id)):
-        objets = {x["objet"] for x in t.lot if "objet" in x} if t else set()
-        if (_sources(p, t) | objets) & masques:
-            res.add(p.code)
+    if not masques:
+        return set()
+    props = select(Proposition.code).where(Proposition.case_id == ctx.case.id)
+    res: set[str] = set()
+    par_lot = text("""select t.id from taches t cross join lateral jsonb_array_elements(t.lot) x where t.case_id = :c
+                      and (x->>'source' = any(:m) or x->>'objet' = any(:m) or x->>'provisoire' = any(:p))""")
+    while True:   # un élément provisoire du lot vient d'une proposition : si elle est cachée, ce qu'on en tire l'est aussi
+        taches = list(ctx.db.scalars(par_lot, {"c": ctx.case.id, "m": list(masques), "p": list(res)}))
+        nouvelles = set(ctx.db.scalars(props.where(Proposition.tache_id.in_(taches)))) - res if taches else set()
+        if not nouvelles:
+            break
+        res |= nouvelles
+    if pieces := sorted(c for c in masques if re.fullmatch(r"S\d+", c)):
+        motif = rf"(^|[^A-Za-z0-9_])({'|'.join(pieces)})[@:]"
+        res |= set(ctx.db.scalars(props.where(or_(Proposition.contenu["source_spans"].astext.regexp_match(motif), cast(Proposition.entree, Text).regexp_match(motif)))))
     return res
 
 
@@ -51,19 +66,60 @@ def _changements(ctx: Ctx, p: Proposition) -> list[str]:
     t = ctx.db.get(Tache, p.tache_id) if p.tache_id else None
     if t is None:
         return []
-    employes = set(re.findall(r'"([A-Z]+\d+)"', json.dumps(p.entree or {})))
-    return contexte.perimes(replace(ctx, lot=None, _visibles=None), [x for x in t.lot if "source" in x or x["objet"] in employes])
+    return contexte.perimes(replace(ctx, lot=None, _visibles=None), _employes(p, t.lot))
+
+
+def _employes(p: Proposition, lot: list[dict]) -> list[dict]:
+    codes = set(re.findall(r'"([A-Z]+\d+)"', json.dumps(p.entree or {})))
+    return [x for x in lot if "source" in x or x["objet"] in codes]
+
+
+def _lots_changes(ctx: Ctx, lots: dict[str, list[dict]]) -> set[str]:
+    """Clés des lots dont un élément a changé : la réponse de `contexte.perimes`, sans les phrases, pour une page entière."""
+    tous = [x for lot in lots.values() for x in lot]
+    vis = depot.sources_visibles(replace(ctx, lot=None, _visibles=None))
+    revs = {c: rev for i, c, rev in ctx.db.execute(select(Source.id, Source.code, Source.transcription_rev).where(Source.case_id == ctx.case.id)) if i in vis}
+    if objets := {x["objet"] for x in tous if "objet" in x and "provisoire" not in x}:
+        revs |= dict(ctx.db.execute(select(Objet.code, Objet.rev).where(Objet.case_id == ctx.case.id, Objet.code.in_(objets))).all())
+    ecartes = set(provisoire.ecartes(ctx.db, ctx.case.id, codes)) if (codes := {x["objet"] for x in tous if "provisoire" in x}) else set()
+    return {k for k, lot in lots.items() if any(x["objet"] in ecartes if "provisoire" in x else revs.get(x.get("source") or x["objet"]) != x["rev"] for x in lot)}
+
+
+def presenter_lot(ctx: Ctx, ps: list[Proposition]) -> list[dict]:
+    """Une page de propositions, lue en un nombre fixe de requêtes."""
+    if not ps:
+        return []
+    ids = {p.tache_id for p in ps if p.tache_id}
+    ts = {t.id: t for t in ctx.db.execute(select(Tache.id, Tache.code, Tache.lot, Execution.code.label("run")).join(Execution, Execution.id == Tache.run_id).where(Tache.id.in_(ids)))}
+    voisines = list(ctx.db.execute(select(Proposition.id, Proposition.tache_id, Proposition.rang, Proposition.code, Proposition.etat, Proposition.remplace).where(Proposition.tache_id.in_(ids))))
+    par_rang, corrigee = {(v.tache_id, v.rang): v for v in voisines}, {v.remplace: v for v in voisines if v.remplace}
+    changes = _lots_changes(ctx, {p.code: _employes(p, ts[p.tache_id].lot) for p in ps if p.etat == "a_examiner" and p.tache_id})
+    provisoires = {p.code: provisoire.codes_dans([p.entree, p.contenu.get("artefact") or ""]) for p in ps if p.etat == "a_examiner"}
+    a_naitre: dict[str, str] = {}   # code provisoire → proposition encore à décider qui le créerait
+    if codes := set().union(*provisoires.values()):
+        a_naitre = dict(ctx.db.execute(select(Provisoire.code, Proposition.code).join(Proposition, Proposition.id == Provisoire.proposition_id).where(
+            Provisoire.case_id == ctx.case.id, Provisoire.code.in_(codes), Provisoire.cree, Provisoire.reel.is_(None), Proposition.etat == "a_examiner")).all())
+    lisibles = {c for i, c in ctx.db.execute(select(Source.id, Source.code).where(Source.case_id == ctx.case.id)) if i in depot.sources_visibles(ctx)}
+    res = []
+    for p in ps:
+        c, t = p.contenu, ts.get(p.tache_id)
+        prec = par_rang.get((p.tache_id, c["suite_de"])) if c.get("suite_de") is not None else None
+        while prec is not None and prec.etat == "remplacee":
+            prec = corrigee.get(prec.id)
+        attend = {a_naitre[x] for x in provisoires.get(p.code, ()) if x in a_naitre} | ({prec.code} if prec is not None and prec.etat == "a_examiner" else set())
+        res.append({"code": p.code, "operation": p.operation, "module": p.operation[:3], "role": p.role, "etat": p.etat, "simulation": p.simulation, "exploratoire": bool(c.get("exploratoire")),
+                    "enonce": c["statement"], "nature": c["status"], "citations": c["source_spans"], "branche": p.branche, "run": t.run if t else None, "tache": t.code if t else None,
+                    "case_revision": p.case_revision, "revue": {"le": p.revu_le.isoformat(), "motif": p.motif_revue} if p.revu_le else None,
+                    "perime": p.etat == "perimee" or p.code in changes, "suite_de": prec.code if prec is not None else None,
+                    "reconnaissance": {"directe": bool(s.get("directe")), "passages": [x for x in s.get("passages", []) if re.split("[@:]", x)[0] in lisibles]} if (s := c.get("reconnaissance")) else None,
+                    "attend": sorted(attend - {p.code}) if p.etat == "a_examiner" else [], "cree_le": p.cree_le.isoformat()})
+    return res
 
 
 def presenter(ctx: Ctx, p: Proposition, *, detail: bool = False) -> dict:
-    t = ctx.db.get(Tache, p.tache_id) if p.tache_id else None
-    run = ctx.db.get(Execution, t.run_id) if t else None
-    c = p.contenu
-    r = {"code": p.code, "operation": p.operation, "module": p.operation[:3], "role": p.role, "etat": p.etat, "simulation": p.simulation, "exploratoire": bool(c.get("exploratoire")),
-         "enonce": c["statement"], "nature": c["status"], "citations": c["source_spans"], "branche": p.branche, "run": run.code if run else None, "tache": t.code if t else None,
-         "case_revision": p.case_revision, "revue": {"le": p.revu_le.isoformat(), "motif": p.motif_revue} if p.revu_le else None,
-         "perime": p.etat == "perimee" or (p.etat == "a_examiner" and bool(_changements(ctx, p))), "suite_de": _precedente_code(ctx, p), "cree_le": p.cree_le.isoformat()}
+    r, c = presenter_lot(ctx, [p])[0], p.contenu
     if detail:
+        t = ctx.db.get(Tache, p.tache_id) if p.tache_id else None
         r |= {"hypotheses": c["assumptions"], "calculs": c["result_refs"], "contrepoint": c["counterpoint"], "prochaine_verification": c["next_test"], "entree": p.entree,
               "erreurs": p.erreurs, "artefact": c.get("artefact"), "resultat": c.get("resultat"), "desaccord_avec": c.get("desaccord_avec"),
               "remplace": ctx.db.scalar(select(Proposition.code).where(Proposition.id == p.remplace)) if p.remplace else None,
@@ -81,11 +137,6 @@ def _precedente(ctx: Ctx, p: Proposition) -> Proposition | None:
     while q is not None and q.etat == "remplacee":
         q = ctx.db.scalar(select(Proposition).where(Proposition.remplace == q.id))
     return q
-
-
-def _precedente_code(ctx: Ctx, p: Proposition) -> str | None:
-    q = _precedente(ctx, p)
-    return q.code if q else None
 
 
 def _fiche(ctx: Ctx, p: Proposition) -> tuple[str | None, int | None]:
@@ -130,11 +181,16 @@ def _exiger_ouverte(p: Proposition) -> None:
         raise Conflit(f"{p.code} n'est plus à examiner.", etat=p.etat)
 
 
+def _perimer(ctx: Ctx, p: Proposition, changements: list[str]) -> None:
+    _marquer(ctx, p, "perimee", "Entrées changées depuis la lecture.")
+    p.erreurs = changements
+    ctx.db.flush()
+
+
 def _approuver(ctx: Ctx, p: Proposition, motif: str) -> dict:
     _exiger_ouverte(p)
     if c := _changements(ctx, p):
-        _marquer(ctx, p, "perimee", "Entrées changées depuis la lecture.")
-        p.erreurs = c
+        _perimer(ctx, p, c)
         ctx.db.commit()   # l'état « périmée » est conservé même si l'approbation est refusée
         raise Conflit(f"{p.code} repose sur des entrées qui ont changé : " + " ; ".join(c) + ". Demandez une nouvelle lecture.", ref=p.code, changements=c)
     if not proposable(p.operation) or p.entree is None:

@@ -5,7 +5,8 @@ import { useEcrire, useLire } from '../api/requetes'
 import type { MentionIA, Objet } from '../api/modeles'
 import { categorie, libelle, libelleMin } from '../lib/libelles'
 import { afficherDate, afficherTaille } from '../lib/nombres'
-import { genreRef, pluriel } from '../lib/texte'
+import { OrigineProvisoire } from '../agents/OrigineProvisoire'
+import { estProvisoire, genreRef, pluriel } from '../lib/texte'
 import { Citation } from '../vues/Bloc'
 import { Bouton, Confirmation, Etat, EtiquetteIA, Garde, Lecture, Ref, Texte, VueErreur } from './base'
 import { useAnnoncer, useDossier, usePreuve } from './contextes'
@@ -26,7 +27,7 @@ export function Volet() {
         <button type="button" className="icone-seule" onClick={p.fermer} aria-label="Fermer le volet de preuve"><Icone nom="fermer" /></button>
       </header>
       <div className="corps-volet" key={p.courant}>
-        <Garde cle={p.courant}>{g === 'passage' ? <Passage r={p.courant} /> : g === 'piece' ? <FichePiece code={p.courant} /> : <FicheObjet code={p.courant} />}</Garde>
+        <Garde cle={p.courant}>{g === 'passage' ? <Passage r={p.courant} /> : g === 'piece' ? <FichePiece code={p.courant} /> : estProvisoire(p.courant) ? <OrigineProvisoire code={p.courant} /> : <FicheObjet code={p.courant} />}</Garde>
       </div>
     </aside>
   )

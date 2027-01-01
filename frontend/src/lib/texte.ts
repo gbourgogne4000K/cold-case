@@ -21,6 +21,9 @@ export function genreRef(ref: string): GenreRef | null {
   return null
 }
 
+/** Élément qu'une proposition non relue créerait : le serveur lui réserve un numéro au-delà de 5000. Il n'existe pas encore au registre. */
+export const estProvisoire = (ref: string) => { const m = /^(?:M\d\d-|CALC|ENTR|ENT|HOR|SCENE|MEDIA|OBJ|CORPUS|VAR|CONF|CONCL|PISTE|LOT|EXP|[AGEDHT])(\d+)$/.exec(ref); return m !== null && Number(m[1]) > 5000 }
+
 const DANS_TEXTE = /(?<![\w@:.])(S\d{3,}(?:@\d+)?(?::[^\s,;()«»"]*[^\s,;()«»".:])?|[MX]\d\d-\d\d+|X0[1-7]\.[1-5]|M(?:0[1-9]|[1-4]\d|5[0-2])\.[1-5]|(?:CALC|ENTR|ENT|HOR|SCENE|MEDIA|OBJ|CORPUS|VAR|CONF|CONCL)\d{2,}|[AE]\d{3,}|[GDHTJ]\d{2,})(?![\w-])/g
 /** Sépare un texte libre du serveur en morceaux simples et en références à rendre cliquables. */
 export function reperer(t: string): { texte: string; ref?: string }[] {
