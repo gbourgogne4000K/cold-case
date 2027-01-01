@@ -34,6 +34,8 @@ from backend.storage.models import (
     User,
 )
 
+from . import preparation
+
 DROITS = ("public", "autorise", "restreint", "extrait", "mention", "indetermine")
 
 
@@ -89,6 +91,7 @@ def changer_droits(ctx: Ctx, code: str, changements: dict, motif: str) -> dict:
             ids = sorted(membres[x][0] for x in logins)
         avant["acces"], apres["acces"] = "tous" if s.restreinte_a is None else f"{len(s.restreinte_a)} membre(s)", "tous" if ids is None else f"{len(ids)} membre(s)"
         s.restreinte_a = ids
+    _suivre_droits(ctx, s, avant, apres, acces)
     if not apres:
         raise Invalide("Aucun changement demandé.")
     if avant == apres and not acces:
@@ -100,6 +103,17 @@ def changer_droits(ctx: Ctx, code: str, changements: dict, motif: str) -> dict:
     j = depot.journaliser(ctx, objet=s.code, avant=avant, apres=apres, motif=motif, consequences=f"{len(touches)} élément(s) à réexaminer", decision="droits")
     return {"source": s.code, "droit": s.droit, "transmissible": s.transmissible, "restreinte": s.restreinte_a is not None, "decision": j,
             "impacts": _encore_visibles(ctx, touches)}
+
+
+def _suivre_droits(ctx: Ctx, s: Source, avant: dict, apres: dict, acces: bool) -> None:
+    """Une image préparée a ses propres droits. Un resserrement de l'original s'impose pourtant à elle ; l'inverse n'arrive jamais tout seul."""
+    resserre = avant.get("transmissible") and not apres["transmissible"] or "droit" in apres and apres["droit"] != avant["droit"] and apres["droit"] not in preparation.TRANSMISSIBLES
+    for x in preparation.derivees(ctx, s):
+        if acces:
+            x.restreinte_a = s.restreinte_a
+        if resserre and x.transmissible:
+            x.transmissible = False
+            depot.journaliser(ctx, objet=x.code, avant={"transmissible": True}, apres={"transmissible": False}, motif=f"droits de {s.code} resserrés", decision="droits")
 
 
 def retirer(ctx: Ctx, code: str, motif: str) -> dict:
@@ -115,6 +129,11 @@ def retirer(ctx: Ctx, code: str, motif: str) -> dict:
     touches = _marquer(ctx, s, "Une pièce utilisée a été retirée")
     j = depot.journaliser(ctx, objet=s.code, avant=avant, apres="retire", motif=motif, consequences=f"{len(touches)} élément(s) touché(s)", decision="retrait")
     s.etat = "retire"
+    for x in preparation.derivees(ctx, s):
+        if x.etat not in depot.HORS_CIRCUIT:
+            x.meta = {**x.meta, "retrait": {"etat_avant": x.etat, "motif": f"{code}, dont elle vient, a été retirée.", "par": ctx.signature, "avec": code}}
+            touches = sorted({*touches, *_marquer(ctx, x, "Une pièce utilisée a été retirée")})
+            x.etat = "retire"
     ctx.db.flush()
     depot.avancer_revision(ctx)
     ctx.oublier_droits()
@@ -128,12 +147,18 @@ def retablir(ctx: Ctx, code: str, motif: str) -> dict:
     s = _toute(ctx, code)
     if s.etat != "retire":
         raise Conflit(f"{code} n'est pas retirée.", ref=code)
+    if (p := s.meta.get("preparation")) and (o := preparation.original(ctx, s)) is not None and o.etat in depot.HORS_CIRCUIT:
+        raise Conflit(f"Rétablissez d'abord {p['original']}, dont cette image vient.", ref=p["original"])
+    avec = [x for x in preparation.derivees(ctx, s) if x.etat == "retire" and (x.meta.get("retrait") or {}).get("avec") == code]
     s.etat = (s.meta.get("retrait") or {}).get("etat_avant", "recu")
     s.meta = {k: v for k, v in s.meta.items() if k != "retrait"}
+    for x in avec:
+        x.etat = x.meta["retrait"]["etat_avant"]
+        x.meta = {k: v for k, v in x.meta.items() if k != "retrait"}
     ctx.db.flush()
     depot.avancer_revision(ctx)
     ctx.oublier_droits()
-    touches = _marquer(ctx, s, "Une pièce utilisée a été rétablie")
+    touches = sorted({c for x in (s, *avec) for c in _marquer(ctx, x, "Une pièce utilisée a été rétablie")})
     j = depot.journaliser(ctx, objet=s.code, avant="retire", apres=s.etat, motif=motif, decision="rétablissement")
     return {"source": s.code, "etat": s.etat, "decision": j, "impacts": _encore_visibles(ctx, touches)}
 
@@ -257,10 +282,16 @@ def apercu_effacement(ctx: Ctx, code: str) -> dict:
     """Ce que l'effacement supprimerait, en nombres. Rien n'est écrit."""
     ctx.exiger(droits.DECIDER)
     s = _retiree(ctx, code)
-    supprimer, vider, revisions, fiches = _bilan(ctx, s)
-    compte = Counter(o.categorie for o in supprimer)
-    return {"source": s.code, "elements_supprimes": dict(compte), "decisions_videes": len(vider), "anciennes_revisions_supprimees": len(revisions),
-            "masquages_conserves": len(fiches), "pieces_derivees_conservees": _issues(ctx, s), "confirmation": f"Recopiez le code {s.code} pour confirmer.", "portee": PORTEE}
+    images = _images_a_effacer(ctx, s)
+    bilans = [_bilan(ctx, x) for x in (s, *images)]   # un élément tiré de l'original et de son image ne compte qu'une fois
+    compte = Counter(o.categorie for o in {o.id: o for b in bilans for o in b[0]}.values())
+    return {"source": s.code, "elements_supprimes": dict(compte), "decisions_videes": len({o.id for b in bilans for o in b[1]}), "anciennes_revisions_supprimees": len({r for b in bilans for r in b[2]}),
+            "masquages_conserves": len({o.id for b in bilans for o, _ in b[3]}), "images_preparees_effacees": [x.code for x in images], "pieces_derivees_conservees": _issues(ctx, s), "confirmation": f"Recopiez le code {s.code} pour confirmer.", "portee": PORTEE}
+
+
+def _images_a_effacer(ctx: Ctx, s: Source) -> list[Source]:
+    """Une image préparée contient des pixels de l'original : elle est effacée avec lui."""
+    return [x for x in preparation.derivees(ctx, s) if x.etat != "efface"]
 
 
 def _issues(ctx: Ctx, s: Source) -> list[str]:
@@ -292,6 +323,17 @@ def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
         raise Invalide(f"Pour confirmer l'effacement, recopiez exactement le code {code}.", champ="confirmation")
     depot.verrouiller(ctx.db, ctx.case)
     s = _retiree(ctx, code)
+    images = [(x, x.code) for x in _images_a_effacer(ctx, s)]
+    faits = [_effacer(ctx, x, c, motif) for x, c in images]
+    r = _effacer(ctx, s, code, motif)
+    for k in ("decisions_videes", "anciennes_revisions_supprimees"):
+        r[k] += sum(x[k] for x in faits)
+    for x in faits:
+        r["elements_supprimes"] = dict(Counter(r["elements_supprimes"]) + Counter(x["elements_supprimes"]))
+    return {**r, "images_preparees_effacees": [c for _, c in images]}
+
+
+def _effacer(ctx: Ctx, s: Source, code: str, motif: str) -> dict:
     db = ctx.db
     supprimer, vider, revisions, fiches = _bilan(ctx, s)
     derivees, codes = _issues(ctx, s), {o.code for o in supprimer}

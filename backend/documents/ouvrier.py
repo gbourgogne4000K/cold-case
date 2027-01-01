@@ -36,6 +36,11 @@ def _rendre(**kw) -> dict:
     return rendre_page(**kw)
 
 
+def _preparer(**kw) -> dict:
+    from .image_preparee import preparer
+    return preparer(**kw)
+
+
 def _classeur(**kw) -> dict:
     from .classeur import grilles
     return grilles(**kw)
@@ -56,7 +61,7 @@ def _epreuve(mode: str) -> dict:
     return {"env": sorted(os.environ)}
 
 
-TACHES = {"extraire": _extraire, "ocr": _ocr, "rendre": _rendre, "classeur": _classeur, "epreuve": _epreuve}
+TACHES = {"extraire": _extraire, "ocr": _ocr, "rendre": _rendre, "preparer": _preparer, "classeur": _classeur, "epreuve": _epreuve}
 
 
 def main() -> None:

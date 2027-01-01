@@ -192,12 +192,39 @@ def _unite(ctx: Ctx, s: Source, rev: int, repere: str, ref: str) -> Unite:
     return u
 
 
+_ZONE = re.compile(r"zone=" + r"[,/]".join([r"(\d{1,3}(?:\.\d+)?)"] * 4))
+
+
+def _zone_en_pixels(u: Unite, pourcent: list[float], ref: str) -> dict:
+    """Zone donnée en pourcentage du support (gauche, haut, largeur, hauteur), dans l'unité de ce support, sous la forme qu'écrit le lecteur."""
+    x, y, l, h = pourcent
+    g = u.geometrie or {}
+    if not g.get("largeur") or not g.get("hauteur"):
+        raise CitationInvalide(f"Ce support n'a pas de surface où situer une zone : {ref}.", ref=ref)
+    if l <= 0 or h <= 0 or x + l > 100.01 or y + h > 100.01:
+        raise CitationInvalide(f"Zone hors du support : {ref}. Donnez gauche, haut, largeur et hauteur en pourcentage, sans dépasser 100.", ref=ref)
+    en = lambda v, total: round(v * float(total) / 100, 1)  # noqa: E731
+    return {"type": "rectangle", "x": en(x, g["largeur"]), "y": en(y, g["hauteur"]), "largeur": en(l, g["largeur"]), "hauteur": en(h, g["hauteur"]), "unite": g.get("unite", "px")}
+
+
 def citer(ctx: Ctx, ref: str, texte_attendu: str | None = None, zone: dict | None = None) -> Extrait:
     """Résout « S001@1:L02 », « S001:L01-L02 » ou « S001@1:L02[4:25] ».
 
     `texte_attendu` est comparé au support (espaces réduits). Une négation retirée ou un mot changé fait échouer la citation.
+    Une zone s'écrit « S004@1:img1#zone=10/20/30/15 », en pourcentage, ou par la référence déjà rendue pour elle.
     """
-    m = _REF.match(ref.strip())
+    entier, (ref, _, ancre) = ref.strip(), ref.strip().partition("#")
+    pourcent = _ZONE.fullmatch(ancre) if ancre else None
+    if ancre and (zone or "[" in ref):
+        raise CitationInvalide(f"Référence illisible : {entier}.", ref=entier)
+    if ancre and not pourcent:
+        s = source(ctx, ref.split("@")[0].split(":")[0])
+        ex = ctx.db.scalar(select(Extrait).where(Extrait.case_id == ctx.case.id, Extrait.source_id == s.id, Extrait.ref == entier))
+        if ex is None or texte_attendu is not None and not _contient(ex.texte, texte_attendu):
+            raise CitationInvalide(f"Zone inconnue : {entier}. Écrivez-la en pourcentage, par exemple {ref}#zone=10/20/30/15.", ref=entier)
+        constater_ouverture(ctx, s.id)
+        return ex
+    m = _REF.match(ref)
     if not m:
         raise CitationInvalide(f"Référence illisible : {ref}.", ref=ref)
     s = source(ctx, m["s"])
@@ -213,6 +240,10 @@ def citer(ctx: Ctx, ref: str, texte_attendu: str | None = None, zone: dict | Non
         ua, ub = _unite(ctx, s, rev, g, ref), _unite(ctx, s, rev, d, ref)
         if ub.numero < ua.numero or ua.type != ub.type:
             raise CitationInvalide(f"Plage inversée : {ref}.", ref=ref) from None
+    if pourcent:
+        if ua.id != ub.id:
+            raise CitationInvalide(f"Une zone se situe sur une seule page ou image : {entier}.", ref=entier)
+        zone = _zone_en_pixels(ua, [float(x) for x in pourcent.groups()], entier)
     debut = fin = None
     if ua.id == ub.id:
         contenu = ua.texte

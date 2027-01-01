@@ -122,7 +122,7 @@ class Op:
     def citer(self, ref: str, texte: str | None = None, zone: dict | None = None, nature: str = "derivation") -> dict:
         from backend.documents import fidelite
         ex = depot.citer(self.ctx, ref, texte, zone)
-        if zone is None:
+        if ex.zone is None:
             # Une sélection exacte peut perdre la négation de sa phrase : elle reste citable, avec l'alerte.
             self.alertes += [a for a in fidelite.alertes(self.ctx, ex, texte) if a not in self.alertes]
         self.deps.append(Dep(ex.ref, nature))
