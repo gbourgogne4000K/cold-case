@@ -109,6 +109,8 @@ def _depart(p: Possession) -> _Depart:
             c = contexte.construire(ctx, t, run)
             if f.distant:
                 envoi.controler_depart(ctx, run, t, c)
+                if not ctx.case.fictif:
+                    c.masques.garde = envoi.garder(ctx.case.id, c.masques)
         except Interdit as e:
             raise _Arret("attente_entree", e.message, "envoi_refuse") from None
         except ErreurMetier as e:
@@ -148,10 +150,10 @@ def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage)
             reste = d.appels_max - usage.appels > 0 and usage.jetons + r.jetons_entree + d.requete.sortie_max <= d.jetons_max
             if acquis and r.arret in ("refus", "tronquee"):
                 return acquis   # la correction échoue, ce qui était valide reste
-            if r.arret == "tronquee":
-                raise _Arret("echoue", "Réponse tronquée : elle n'est pas exploitée. Relancez avec moins de pièces par tâche.", "tronquee")
             if r.arret == "refus":
                 raise _Arret("filtre", f"Arrêtée par un filtre de sécurité du modèle ({r.detail}). Elle n'est ni relancée ni reformulée d'office : lisez la tâche, puis décidez.", "filtre")
+            if r.arret == "tronquee":
+                raise _Arret("echoue", "Réponse tronquée : elle n'est pas exploitée. Relancez avec moins de pièces par tâche.", "tronquee")
             if r.arret == "outils":
                 if not reste:
                     raise _Arret("echoue", "Budget de la tâche épuisé pendant l'usage des outils.", "budget")
@@ -172,10 +174,10 @@ def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage)
             except contrat.SortieInvalide as e:
                 if acquis:
                     return acquis
-                motif = f"{e.message} Rendez la sortie entière, corrigée."
-            corrigee = True
                 if corrigee or not reste:
                     raise _Arret("echoue", e.message, e.code) from None
+                motif = f"{e.message} Rendez la sortie entière, corrigée."
+            corrigee = True
             d.atelier.propositions.clear()
             motif = d.atelier.contexte.montrer(motif)   # le contrôle relit les vrais noms : son message ne doit pas les renvoyer au modèle
             _consigner_correction(p, motif)
@@ -203,7 +205,10 @@ def _outils(p: Possession, d: _Depart, demandes) -> list[tuple[str, dict]]:
     """Exécute les outils sous les droits du moment et ajoute leurs réponses au manifeste avant qu'elles partent."""
     with transaction() as db:
         _, t, ctx = _charger(db, p)
-        res = [(o.id, d.atelier.appeler(ctx, o.nom, o.arguments)) for o in demandes]
+        try:
+            res = [(o.id, d.atelier.appeler(ctx, o.nom, o.arguments)) for o in demandes]
+        except Interdit as e:   # un outil rend ses propres refus à l'agent : celui-ci vient du dernier contrôle, rien ne part
+            raise _Arret("attente_entree", e.message, "envoi_refuse") from None
         m = db.scalar(select(Manifeste).where(Manifeste.tache_id == t.id, Manifeste.tentative == p.numero))
         m.fragments = [*m.fragments, *({"outil": o.nom, "ok": r["ok"]} for o, (_, r) in zip(demandes, res, strict=True))]
         if m.requete is not None:

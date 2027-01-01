@@ -53,6 +53,14 @@ Le travail est fait par un processus séparé : `python -m backend.jobs.travaill
   Essai avec le vrai Claude : `CC_ESSAI_CLAUDE=1 pytest tests/agents/test_claude_reel.py -s`. Il consomme l'abonnement et ne mesure pas la qualité des analyses.
 - Réglages d'environnement : `CC_TRAVAILLEURS` (2), `CC_BAIL_S` (60), `CC_FILE_PAUSE_S`, `CC_RECUL_S`, `CC_RECUL_MAX_S`, `CC_FLUX_PAUSE_S`, `CC_FLUX_DUREE_S`.
 
+## Noms à protéger avant un envoi distant
+Un dossier non fictif ne part pas tant qu'un nom ou un identifiant probable reste en clair dans la requête. Contrôle à l'aperçu, à chaque départ et sur chaque réponse d'outil (`envoi.restes`, `reperage.py`).
+- `GET …/runs/{run}/envoi` et `POST …/apercu-contexte` portent `a_traiter` `{"nombre", "termes"}`. Les termes et leurs passages ne sont donnés qu'au responsable, et seulement ceux des pièces qu'il peut lire.
+- `GET /cases/{case}/termes` : `a_traiter` (avec `code_propose`), `codes`, `pas_personnels`. Responsable seulement, comme les trois routes suivantes.
+- `POST …/termes/codes` `{"groupes": [{"termes": ["Jean Martelin", "Martelin"], "code": null}]}` : un groupe, un code. Plusieurs écritures peuvent porter le même code.
+- `POST …/termes/declarations` `{"termes"}` : pas une donnée personnelle, pour ce terme exact. `POST …/termes/retour` `{"termes"}` : annule un code ou une déclaration.
+- Le repérage laisse passer des noms, surtout en minuscules sans civilité ni prénom connu. `tests/agents/test_reperage.py` garde la mesure. Il ne remplace pas la relecture.
+
 ## M02, M43, M44
 - `POST /cases/{case}/apercu-contexte` : requête exacte qu'aurait un rôle sur un lot, substitutions faites.
 - `GET`, `PUT /cases/{case}/correspondances`, `DELETE …/correspondances/{code}` : concordance des identités, responsable seulement. Ne jamais l'inclure dans un export.
