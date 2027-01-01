@@ -6,6 +6,7 @@ import { useEcrire, useLire } from '../api/requetes'
 import { Bouton, Champ, Confirmation, Etat, Lecture, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier, useSession } from '../composants/contextes'
 import { Donnees } from '../composants/Donnees'
+import { Tableau } from '../composants/Tableau'
 import { libelle } from '../lib/libelles'
 import { afficherDate } from '../lib/nombres'
 import { FUSEAUX } from './Dossiers'
@@ -19,7 +20,7 @@ export function Administration() {
   return (
     <div className="page">
       <PageTitre titre="Administration" actions={<Link className="bouton" to="/comptes">Comptes et installation</Link>}>Réglages de ce dossier. Administrer le poste ne donne pas accès aux pièces d'un dossier.</PageTitre>
-      {peut('administrer') ? <><Reglages key={dossier.revision} d={dossier} /><Membres /></> : <><Membres lecture /><p className="absent">Seul un responsable du dossier peut en changer les réglages.{profil.admin_technique && ' Votre rôle d’administrateur du poste n’y suffit pas.'}</p></>}
+      {peut('administrer') ? <><Reglages key={dossier.revision} d={dossier} /><Membres /><Conservation /></> : <><Membres lecture /><p className="absent">Seul un responsable du dossier peut en changer les réglages.{profil.admin_technique && ' Votre rôle d’administrateur du poste n’y suffit pas.'}</p></>}
     </div>
   )
 }
@@ -42,6 +43,32 @@ function Reglages({ d }: { d: Dossier }) {
       {e.error && <VueErreur erreur={e.error} />}
       <Bouton type="submit" className="principal" disabled={!change} enCours={e.isPending}>Enregistrer les réglages</Bouton>
     </form></section>
+  )
+}
+
+interface Duree { jours: number | null; mention: string; depassees: { source: string; etat: string; recue_le: string; echeance: string }[] }
+/** Durée de conservation : un signalement, jamais un effacement automatique. */
+function Conservation() {
+  const { case_ } = useDossier()
+  const annoncer = useAnnoncer()
+  const q = useLire('GET /cases/{case}/conservation', { chemin: { case: case_ } })
+  const [jours, poser] = useState<string | null>(null)
+  const [motif, ecrire] = useState('')
+  const e = useEcrire(case_, (v: { jours: number | null; motif: string }) => appeler('PUT /cases/{case}/conservation', { chemin: { case: case_ }, corps: v }), () => { poser(null); ecrire(''); annoncer('Durée de conservation enregistrée.') })
+  return (
+    <section><h2>Conservation</h2><Lecture q={q}>{(x) => {
+      const d = x as unknown as Duree, v = jours ?? String(d.jours ?? '')
+      return (
+        <>
+          <p className="secondaire">{d.mention}</p>
+          {d.depassees.length > 0 && <Tableau titre="Pièces au-delà de la durée" colonnes={['Pièce', 'État', 'Reçue le', 'Échéance']} lignes={d.depassees.map((p) => [{ ref: p.source }, libelle(p.etat), afficherDate(p.recue_le, false), afficherDate(p.echeance, false)])} />}
+          <form className="ligne-form" onSubmit={(y) => { y.preventDefault(); e.mutate({ jours: v === '' ? null : Number(v), motif: motif.trim() }) }}>
+            <Champ titre="Durée en jours" aide="Vide : aucune durée fixée.">{(p) => <input {...p} inputMode="numeric" value={v} onChange={(y) => poser(y.target.value.replace(/\D/g, ''))} />}</Champ>
+            <Champ titre="Motif">{(p) => <input {...p} value={motif} onChange={(y) => ecrire(y.target.value)} />}</Champ>
+            <Bouton type="submit" disabled={jours === null || motif.trim().length < 3} enCours={e.isPending}>Enregistrer la durée</Bouton></form>
+          {e.error && <VueErreur erreur={e.error} />}
+        </>)
+    }}</Lecture></section>
   )
 }
 

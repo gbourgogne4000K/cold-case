@@ -6,7 +6,7 @@ const LOT = join(import.meta.dirname, '..', '..', 'fixtures', 'brumes')
 const MDP = 'essai-fictif-12'
 const captures = process.env.CC_CAPTURES
 if (captures) mkdirSync(captures, { recursive: true })
-const photo = async (p: Page, nom: string) => { if (captures) { await p.waitForTimeout(350); await p.screenshot({ path: join(captures, `${nom}.png`) }) } }
+const photo = async (p: Page, nom: string) => { if (captures) { await p.locator('.chargement').first().waitFor({ state: 'detached' }).catch(() => {}); await p.waitForTimeout(350); await p.screenshot({ path: join(captures, `${nom}.png`) }) } }
 
 test.describe.configure({ mode: 'serial' })
 let page: Page
@@ -61,7 +61,7 @@ test('dossier, puis import des cinq pièces, du doublon et de la pièce réserv�
   await expect(page.getByText('Import terminé')).toBeVisible()
   await expect(page.getByText('Doublon : mêmes octets')).toBeVisible()
   await expect(page.locator('table.pieces tbody tr')).toHaveCount(5)
-  await page.getByLabel('Réserver ces pièces').check()
+  await page.getByLabel('Réserver ces pièces').check(); await page.getByLabel("Je n'ai pas pris connaissance").check()
   await page.getByLabel('Fichiers à importer').setInputFiles({ name: 'registre-revelateur.txt', mimeType: 'text/plain', buffer: readFileSync(join(LOT, 'lot-02', 'S006.txt')) })
   await expect(page.getByText('Réservée sous R01')).toBeVisible()
   await expect(page.locator('table.pieces tbody tr')).toHaveCount(5)
@@ -187,7 +187,11 @@ test('prédiction : gel, puis révélation, deux gestes confirmés', async () =>
   await page.getByRole('dialog').getByRole('button', { name: 'Révéler la pièce' }).click()
   await expect(page.getByRole('complementary', { name: 'Preuve S006' })).toBeVisible()
   await photo(page, '10-pistes-revelation')
+  await page.getByRole('button', { name: 'Consigner le résultat' }).click()
+  await page.getByRole('dialog').getByLabel('Issue').selectOption('favorable'); await page.getByRole('dialog').getByLabel('Ce que montre la pièce').fill('S006@1:L01 : retard de 2 min 45 s à 3 min 15 s')
+  await page.getByRole('dialog').getByRole('button', { name: 'Consigner' }).click()
+  await expect(page.locator('.test > header')).toContainText('Réalisé')
   await page.getByRole('link', { name: 'Tableau de bord' }).click()
   await page.getByRole('link', { name: /à réexaminer/ }).first().click()
-  await expect(page.getByRole('region', { name: 'À réexaminer' })).toContainText('T01')
+  await expect(page.getByRole('region', { name: 'À réexaminer' })).toContainText('M39-01')
 })

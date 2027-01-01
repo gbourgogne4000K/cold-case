@@ -3,6 +3,7 @@ import { adresse } from '../api/client'
 import type { PassageCite, Unite } from '../api/modeles'
 import { Champ } from '../composants/base'
 import { Icone } from '../composants/Icone'
+import { libelle } from '../lib/libelles'
 import { afficherDuree, versFlottant } from '../lib/nombres'
 import { fragmenter, type Marque } from '../lib/texte'
 import type { Selection } from './selection'
@@ -21,15 +22,17 @@ export function TexteUnite({ u, selection, passages }: { u: Unite; selection: Se
 const Usages = ({ ps, ouvrir }: { ps: PassageCite[]; ouvrir: (r: string) => void }) => { const c = [...new Map(ps.flatMap((p) => p.usages.filter((u) => u.categorie !== 'MOD').map((u) => [u.code, u]))).values()]; return c.length ? <span className="usages">{c.slice(0, 4).map((u) => <button type="button" key={u.code} className="ref" title={u.titre} onClick={() => ouvrir(u.code)}>{u.code}</button>)}{c.length > 4 && <span className="secondaire">+{c.length - 4}</span>}</span> : null }
 
 export function Lignes({ unites, selection, passages, choisirUnite, ouvrir }: PropsSupport) {
+  const GENRES: Record<string, string> = { paragraphe: 'Texte', cellule: 'Tableaux', note: 'Notes', commentaire: 'Commentaires' }
+  const melange = new Set(unites.map((u) => u.type)).size > 1
   return (
     <ol className="unites">{unites.map((u, i) => {
       const ps = passages.filter((p) => p.repere === u.repere)
       return (
-        <li key={`${u.type}${u.numero}`} data-u={i} data-repere={u.repere} className={`unite t-${u.type} ${selection?.reperes.includes(u.repere) ? 'choisie' : ''} ${ps.some((p) => p.debut === null) ? 'citee' : ''}`}>
+        <Fragment key={`${u.type}${u.numero}`}>{melange && u.type !== unites[i - 1]?.type && <li className="genre-unites">{GENRES[u.type] ?? libelle(u.type)}</li>}<li data-u={i} data-repere={u.repere} className={`unite t-${u.type} ${selection?.reperes.includes(u.repere) ? 'choisie' : ''} ${ps.some((p) => p.debut === null) ? 'citee' : ''}`}>
           <button type="button" className="repere" aria-pressed={selection?.reperes.includes(u.repere) ?? false} title={`Sélectionner ${u.repere}. Majuscule et clic étend la sélection.`} onClick={(e) => choisirUnite(i, e.shiftKey)}>{u.repere}</button>
           {u.texte ? <TexteUnite u={u} selection={selection} passages={ps} /> : <span className="absent">{u.illisible ? 'illisible' : 'sans texte'}</span>}
           <Usages ps={ps} ouvrir={ouvrir} />
-        </li>)
+        </li></Fragment>)
     })}</ol>
   )
 }

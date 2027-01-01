@@ -31,12 +31,12 @@ export function Matrice({ b }: { b: BlocMatrice }) {
 
 function Calcul({ b }: { b: BlocCalcul }) {
   const ecrire = (v: unknown) => (v === null || v === undefined ? 'aucun' : typeof v === 'number' || (typeof v === 'string' && /^-?\d+\/\d+$/.test(v)) ? afficherNombre(v) : typeof v === 'object' ? JSON.stringify(v) : libelle(String(v)))
-  const liste = (o: Record<string, unknown>) => Object.entries(o).map(([k, v]) => <div key={k}><dt>{libelleCle(k)}</dt><dd className={typeof v === 'string' && ton(v) !== 'neutre' ? `ton-texte-${ton(v)}` : undefined}>{ecrire(v)}</dd></div>)
+  const liste = (o: Record<string, unknown>, teinte = false) => Object.entries(o).map(([k, v]) => <div key={k}><dt>{libelleCle(k)}</dt><dd className={teinte && typeof v === 'string' && ton(v) !== 'neutre' ? `ton-texte-${ton(v)}` : undefined}>{ecrire(v)}</dd></div>)
   return (
     <section className="bloc calcul">
       <header><h3>{b.titre}</h3><Ref r={b.code} /></header>
       <p className="phrase"><Texte t={b.phrase} /></p>
-      <div className="deux-listes"><div><h4>Résultat</h4><dl className="fiche-dl">{liste(b.resultat)}</dl></div><div><h4>Entrées</h4><dl className="fiche-dl">{liste(b.entrees)}</dl></div></div>
+      <div className="deux-listes"><div><h4>Résultat</h4><dl className="fiche-dl">{liste(b.resultat, true)}</dl></div><div><h4>Entrées</h4><dl className="fiche-dl">{liste(b.entrees)}</dl></div></div>
     </section>
   )
 }

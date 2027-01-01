@@ -19,7 +19,7 @@ import { PageTitre } from './commun'
 export function EcranModule() {
   const { module = '' } = useParams()
   const { case_, lien } = useDossier()
-  const methode = useLire('GET /methode', {}, { staleTime: Infinity })
+  const methode = useLire(module.startsWith('X') ? 'GET /extensions' : 'GET /methode', {}, { staleTime: Infinity })
   const q = useLire('GET /cases/{case}/modules/{module}', { chemin: { case: case_, module } })
   return (
     <Lecture q={methode}>{(ms) => {
@@ -36,7 +36,7 @@ function FicheModule({ m, ops, fiches }: { m: Module; ops: Operation[]; fiches: 
   const voulue = params.get('fiche')
   const fiche = voulue === 'nouvelle' ? undefined : (fiches.find((f) => f.code === voulue) ?? fiches.at(-1))
   const faites = Object.keys(fiche?.sections ?? {})
-  const suivante = ['1', '2', '3', '4', '5'].find((k) => !faites.includes(k) && ops[Number(k) - 1].etat !== 'sans_objet')
+  const suivante = m.operations.map((_, i) => String(i + 1)).find((k) => !faites.includes(k) && ops[Number(k) - 1].etat !== 'sans_objet')
   const [onglet, choisir] = useState<'vues' | 'revisions' | 'dependances'>('vues')
   const [ouverte, ouvrir] = useState<string | null>(params.get('op') ?? suivante ?? null)
   const op = params.get('op')
@@ -50,11 +50,11 @@ function FicheModule({ m, ops, fiches }: { m: Module; ops: Operation[]; fiches: 
   const indisponibles = m.operations.filter((o) => !o.disponible)
   return (
     <article className="module">
-      <PageTitre surtitre={<><Link to={lien('/methode')}>Méthode</Link> › Phase {m.phase}, {m.nom_phase}</>} titre={`${m.id} · ${m.titre}`}
+      <PageTitre surtitre={<><Link to={lien('/methode')}>Méthode</Link> › {m.phase ? `Phase ${m.phase}, ${m.nom_phase}` : 'Extension transversale'}</>} titre={`${m.id} · ${m.titre}`}
         actions={fiche && <>{peut('ecrire') && <><button type="button" onClick={() => rejouer(true)}><Icone nom="revoir" taille={13} />Recalculer la fiche</button><button type="button" onClick={() => { aller('nouvelle', fiche.code); ouvrir('1') }}><Icone nom="copie" taille={13} />Copier en variante</button></>}</>} />
-      <details className="consigne-module"><summary>À quoi sert ce module</summary><dl className="fiche-dl"><div><dt>Entrées utiles</dt><dd>{m.entrees}</dd></div><div><dt>Ce qu'il fait</dt><dd>{m.fonction}</dd></div><div><dt>Livrable</dt><dd>{m.livrable}</dd></div><div><dt>Question à se poser</dt><dd>{m.controle_humain}</dd></div></dl></details>
-      {indisponibles.length > 0 && <p className="bandeau ton-revoir"><Icone nom="revoir" /><span>{indisponibles.length === 5 ? `${m.id} n'est pas encore disponible dans cette installation : aucune de ses cinq opérations n'a de route sur le serveur.` : `Opérations pas encore disponibles dans cette installation : ${indisponibles.map((o) => o.id).join(', ')}.`} La consigne reste consultable.</span></p>}
-      {indisponibles.length < 5 && (
+      {m.entrees && <details className="consigne-module"><summary>À quoi sert ce module</summary><dl className="fiche-dl"><div><dt>Entrées utiles</dt><dd>{m.entrees}</dd></div><div><dt>Ce qu'il fait</dt><dd>{m.fonction}</dd></div><div><dt>Livrable</dt><dd>{m.livrable}</dd></div><div><dt>Question à se poser</dt><dd>{m.controle_humain}</dd></div></dl></details>}
+      {indisponibles.length > 0 && <p className="bandeau ton-revoir"><Icone nom="revoir" /><span>{indisponibles.length === m.operations.length ? `${m.id} n'est pas encore disponible dans cette installation : aucune de ses opérations n'a de route sur le serveur.` : `Opérations pas encore disponibles dans cette installation : ${indisponibles.map((o) => o.id).join(', ')}.`} La consigne reste consultable.</span></p>}
+      {indisponibles.length < m.operations.length && (
         <nav className="fiches" aria-label="Fiches de ce module">
           {fiches.map((f) => <button type="button" key={f.code} aria-pressed={f.code === fiche?.code} onClick={() => aller(f.code, null)}><strong>{f.code}</strong><span>{f.titre}</span>{f.a_reexaminer && <Icone nom="revoir" taille={12} />}</button>)}
           {peut('ecrire') && <button type="button" aria-pressed={!fiche} onClick={() => { aller('nouvelle', null); ouvrir('1') }}><Icone nom="plus" taille={12} />Nouvelle fiche</button>}
@@ -64,7 +64,7 @@ function FicheModule({ m, ops, fiches }: { m: Module; ops: Operation[]; fiches: 
       <div className={fiche ? 'atelier' : 'atelier seul'}>
         <ol className="operations" aria-label="Opérations">
           {m.operations.map((o, i) => <LigneOperation key={`${fiche?.code ?? 'nouvelle'}${o.id}`} m={m} k={String(i + 1)} op={ops[i]} fiche={fiche} modele={modele} ouverte={ouverte === String(i + 1)}
-            basculer={() => ouvrir(ouverte === String(i + 1) ? null : String(i + 1))} apres={(r) => { aller(r.code); const n = ['1', '2', '3', '4', '5'].find((x) => !r.sections[x]); ouvrir(r.etat_operation === 'partielle' ? String(i + 1) : (n ?? null)) }} />)}
+            basculer={() => ouvrir(ouverte === String(i + 1) ? null : String(i + 1))} apres={(r) => { aller(r.code); const n = m.operations.map((_, j) => String(j + 1)).find((x) => !r.sections[x]); ouvrir(r.etat_operation === 'partielle' ? String(i + 1) : (n ?? null)) }} />)}
         </ol>
         {fiche && (
           <section className="resultats" aria-label={`Résultats de ${fiche.code}`}>

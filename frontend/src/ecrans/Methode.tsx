@@ -24,7 +24,8 @@ export function Methode() {
   const [ouverts, ouvrir] = useMemoire<string[]>(`methode-ouverts:${case_}`, [])
   const methode = useLire('GET /methode', {}, { staleTime: Infinity })
   const ops = useLire('GET /cases/{case}/operations', { chemin: { case: case_ } })
-  const par = useMemo(() => { const m = new Map<string, Operation[]>(); for (const o of ops.data ?? []) m.set(o.module, [...(m.get(o.module) ?? []), o]); return m }, [ops.data])
+  const exts = useLire('GET /extensions', {}, { staleTime: Infinity }), suivi = useLire('GET /cases/{case}/extensions', { chemin: { case: case_ } })
+  const par = useMemo(() => { const m = new Map<string, Operation[]>(); for (const o of [...(ops.data ?? []), ...(suivi.data?.operations ?? [])]) m.set(o.module, [...(m.get(o.module) ?? []), o]); return m }, [ops.data, suivi.data])
   const mots = reduire(q).split(/\s+/).filter(Boolean)
   const garde = (m: Module) => {
     const t = reduire([m.id, m.titre, m.entrees, m.fonction, m.livrable, ...m.operations.map((o) => `${o.id} ${o.consigne}`)].join(' '))
@@ -61,6 +62,8 @@ export function Methode() {
             </section>)
         })
       }}</Lecture>}</Lecture>
+      {!etat && (exts.data ?? []).some((x) => x.operations.length) && <section className="phase"><h2>Extensions transversales<span className="secondaire">En plus des 52 modules, sans compter parmi eux</span></h2><ul className="modules">{exts.data!.filter((x) => x.operations.length && mots.every((t) => reduire(`${x.id} ${x.titre} ${x.operations.map((o) => o.consigne).join(' ')}`).includes(t))).map((x) => (
+        <li key={x.id}><div className="ligne-module"><span /><Link to={lien(`/methode/${x.id}`)}><span className="num">{x.id}</span>{x.titre}</Link><span className="secondaire livrable">{suivi.data?.actives[x.id] === false ? 'Désactivée dans ce dossier' : ''}</span>{x.operations.some((o) => o.disponible) ? <Cinq ops={par.get(x.id) ?? []} /> : <Etat etat="indisponible" texte="Pas encore disponible" />}</div></li>))}</ul></section>}
     </div>
   )
 }

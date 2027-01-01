@@ -3,9 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { appeler, executerOperation } from '../api/client'
 import type { Objet, Reserve, ResultatOperation, VueModule } from '../api/modeles'
 import { useEcrire, useLire } from '../api/requetes'
-import { Confirmation, Etat, Lecture, Onglets, Ref, Texte, Vide } from '../composants/base'
+import { Bouton, Champ, Confirmation, Etat, Lecture, Onglets, Ref, Texte, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier, usePreuve } from '../composants/contextes'
 import { Icone } from '../composants/Icone'
+import { Modale } from '../composants/Modale'
 import { libelle } from '../lib/libelles'
 import { pluriel } from '../lib/texte'
 import { FichesModules, PageTitre } from './commun'
@@ -43,6 +44,7 @@ function Test({ t, m39 }: { t: Objet; m39?: VueModule }) {
   const annoncer = useAnnoncer()
   const [ouvert, ouvrir] = useState(false)
   const [connu, declarer] = useState(false)
+  const [resultat, consigner] = useState(false)
   const d = t.donnees as Record<string, string | null> & { hypotheses: string[] }
   const fiche = m39?.fiches.find((f) => f.sections['3']?.sortie.test === t.code)
   // Le gel passe par la fiche M39 quand elle existe : la déclaration de connaissance y est conservée.
@@ -59,6 +61,7 @@ function Test({ t, m39 }: { t: Objet; m39?: VueModule }) {
       {d.retour && <p><strong>Retour.</strong> <Texte t={d.retour} /></p>}
       <div className="actions gauche">
         {t.etat === 'brouillon' && <button type="button" className="principal" disabled={!peut('decider')} title={peut('decider') ? undefined : DECIDE} onClick={() => { geler.reset(); ouvrir(true) }}>Geler la prédiction</button>}
+        {t.etat === 'gele' && <button type="button" disabled={!peut('decider')} title={peut('decider') ? undefined : DECIDE} onClick={() => consigner(true)}>Consigner le résultat</button>}
         {fiche && <Link className="bouton" to={lien(`/methode/M39?fiche=${fiche.code}`)}>Ouvrir {fiche.code}</Link>}
       </div>
       {ouvert && (
@@ -67,7 +70,27 @@ function Test({ t, m39 }: { t: Objet; m39?: VueModule }) {
           {fiche && !fiche.sections['4'] && <label className="coche"><input type="checkbox" checked={connu} onChange={(e) => declarer(e.target.checked)} /><span>Je connais déjà le résultat ou la pièce<span className="aide">La prédiction sera alors enregistrée comme rétrospective.</span></span></label>}
           <p className="secondaire">Geler ne révèle aucune pièce. La révélation est un second geste, distinct.</p>
         </Confirmation>)}
+      {resultat && <Resultat t={t} fermer={() => consigner(false)} />}
     </li>
+  )
+}
+
+/** L'issue s'ajoute à la prédiction gelée : ce qui avait été écrit avant ne bouge pas. */
+function Resultat({ t, fermer }: { t: Objet; fermer: () => void }) {
+  const { case_ } = useDossier()
+  const annoncer = useAnnoncer()
+  const [issue, choisir] = useState('')
+  const [retour, ecrire] = useState('')
+  const e = useEcrire(case_, (v: { issue: string; retour: string }, cle) => appeler('POST /cases/{case}/tests/{test}/resultat', { chemin: { case: case_, test: t.code }, corps: { issue: v.issue as 'favorable', retour: v.retour, rev_base: t.rev_courante }, cle }), () => { annoncer(`Résultat de ${t.code} consigné.`); fermer() })
+  return (
+    <Modale titre={`Résultat de ${t.code}`} fermer={fermer}><form onSubmit={(x) => { x.preventDefault(); e.mutate({ issue, retour: retour.trim() }) }}>
+      <p>{String(t.donnees.question)}</p><p className="secondaire">Critère écrit d'avance : {String(t.donnees.critere_lecture)}</p>
+      <Champ titre="Issue" requis>{(p) => <select {...p} value={issue} onChange={(x) => choisir(x.target.value)}><option value="">Choisir…</option><option value="favorable">Favorable</option><option value="defavorable">Défavorable</option><option value="inexploitable">Inexploitable</option></select>}</Champ>
+      {issue && <p className="secondaire">Décidé d'avance : {String(t.donnees[`si_${issue}`])}</p>}
+      <Champ titre="Ce que montre la pièce, avec son repère" requis>{(p) => <textarea {...p} rows={3} value={retour} onChange={(x) => ecrire(x.target.value)} />}</Champ>
+      {e.error && <VueErreur erreur={e.error} />}
+      <footer className="actions"><button type="button" onClick={fermer}>Annuler</button><Bouton type="submit" className="principal" disabled={!issue || retour.trim().length < 3} enCours={e.isPending}>Consigner</Bouton></footer>
+    </form></Modale>
   )
 }
 

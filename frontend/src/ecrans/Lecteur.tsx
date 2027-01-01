@@ -48,7 +48,12 @@ function Ouverte({ s }: { s: Piece }) {
     queryFn: ({ pageParam, signal }) => appeler('GET /cases/{case}/sources/{source}/units', { chemin: { case: case_, source: s.code }, requete: { rev, depuis: pageParam as number, limite: PAS }, signal }),
     getNextPageParam: (p) => p.suite ?? undefined,
   })
-  const unites = useMemo(() => us.data?.pages.flatMap((p) => p.unites) ?? [], [us.data])
+  // Un document Word numérote ses paragraphes, cellules et notes à part : on les lit genre par genre, le texte d'abord.
+  const unites = useMemo(() => {
+    const l = us.data?.pages.flatMap((p) => p.unites) ?? []
+    const ordre = ['paragraphe', 'cellule', 'note', 'commentaire'], rang = (u: Unite) => { const i = ordre.indexOf(u.type); return i < 0 ? 9 : i }
+    return s.support === 'document' ? [...l].sort((a, b) => rang(a) - rang(b) || a.numero - b.numero) : l
+  }, [us.data, s.support])
   const cites = useLire('GET /cases/{case}/vues/pieces/{source}/usages', { chemin: { case: case_, source: s.code } })
   const passages = useMemo(() => (cites.data?.passages ?? []).filter((p) => p.rev === rev), [cites.data, rev])
 

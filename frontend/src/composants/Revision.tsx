@@ -10,9 +10,9 @@ import { useAnnoncer, useDossier } from './contextes'
 import { Modale } from './Modale'
 import { Conflit } from './Volet'
 
-const ETATS: Record<string, string[]> = {
-  A: ['a_examiner', 'approuvee', 'rejetee', 'remplacee'], H: ['ouverte', 'en_examen', 'fragilisee', 'ecartee_sous_condition', 'a_reexaminer', 'indeterminee'], T: ['brouillon', 'en_attente', 'realise', 'inexploitable'],
-}
+const ETATS: Record<string, string[]> = { A: ['a_examiner', 'remplacee'], H: ['ouverte', 'en_examen', 'fragilisee', 'a_reexaminer', 'indeterminee'], T: ['brouillon', 'en_attente'], D: ['ouvert', 'resolu', 'indetermine'] }
+// Réservés au responsable, comme sur le serveur.
+const DECISIONS: Record<string, string[]> = { A: ['approuvee', 'rejetee'], H: ['ecartee_sous_condition'] }
 // Le texte cité est calculé par le serveur : il ne se retouche pas à la main.
 const FIGES: Record<string, string[]> = { A: ['citation', 'extrait'], G: ['origine'] }
 
@@ -22,7 +22,7 @@ export function ReviserObjet({ o, fermer }: { o: Objet; fermer: () => void }) {
 }
 
 function Edition({ o, schema, fermer }: { o: Objet; schema: Champ | null; fermer: () => void }) {
-  const { case_ } = useDossier()
+  const { case_, peut } = useDossier()
   const annoncer = useAnnoncer()
   const depart = useMemo(() => (schema ? charger(schema, o.donnees) : null), [schema, o.donnees])
   const [v, poser] = useState<Saisie>(depart)
@@ -40,7 +40,7 @@ function Edition({ o, schema, fermer }: { o: Objet; schema: Champ | null; fermer
   }
   if (ecrire.error?.code === 'conflit' && ecrire.error.details.courant !== undefined) return <Conflit erreur={ecrire.error} garder={fermer} ecraser={envoyer} enCours={ecrire.isPending} />
   const serveur = schema ? placerErreurs((ecrire.error?.details.champs as never) ?? [], schema, v) : {}
-  const etats = ETATS[o.categorie]
+  const etats = ETATS[o.categorie] && [...ETATS[o.categorie], ...(peut('decider') ? (DECISIONS[o.categorie] ?? []) : [])]
   return (
     <form onSubmit={(e) => { e.preventDefault(); envoyer(o.rev_courante) }}>
       <p className="secondaire">La version actuelle reste lisible. Ce qui dépend de {o.code} sera marqué à réexaminer.</p>

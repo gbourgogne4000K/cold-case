@@ -1,0 +1,5660 @@
+[
+{
+"module": "M07",
+"bloc": {
+"type": "bandes",
+"titre": "S002 (page)",
+"unite": "page",
+"total": 4,
+"pistes": [
+{
+"nom": "attendu",
+"plages": [
+[
+1,
+4
+]
+]
+},
+{
+"nom": "reçu",
+"plages": [
+[
+1,
+3
+]
+]
+},
+{
+"nom": "indexé",
+"plages": [
+[
+1,
+1
+],
+[
+3,
+3
+]
+]
+},
+{
+"nom": "examiné",
+"plages": [
+[
+1,
+1
+],
+[
+3,
+3
+]
+]
+},
+{
+"nom": "vérifié",
+"plages": []
+},
+{
+"nom": "illisible",
+"plages": [
+[
+2,
+2
+]
+]
+},
+{
+"nom": "reste à lire",
+"plages": [
+[
+2,
+2
+],
+[
+4,
+4
+]
+]
+}
+]
+}
+},
+{
+"module": "M28",
+"bloc": {
+"type": "bandes",
+"titre": "Période visée et plages observées",
+"unite": "s",
+"total": null,
+"pistes": [
+{
+"nom": "Visée",
+"plages": [
+[
+72480.0,
+72480.0
+]
+]
+},
+{
+"nom": "Observée",
+"plages": [
+[
+70200.0,
+72240.0
+],
+[
+72660.0,
+75600.0
+]
+]
+},
+{
+"nom": "Lacunes",
+"plages": [
+[
+72480.0,
+72480.0
+]
+]
+}
+]
+}
+},
+{
+"module": "M20",
+"bloc": {
+"type": "calcul",
+"titre": "Fenêtre d'arrivée",
+"code": "CALC004",
+"entrees": {
+"depart min": "20 h 59 min 45 s",
+"depart max": "21 h 00 min 15 s",
+"duree min": "7 min 30 s",
+"duree max": "libre",
+"arrivee min": "21 h 07 min 15 s",
+"arrivee max": "21 h 07 min 45 s"
+},
+"resultat": {
+"verdict": "compatible",
+"durée disponible": "7 min à 8 min",
+"arrivée possible": "21 h 07 min 15 s à 21 h 07 min 45 s",
+"déficit (s)": 0
+},
+"phrase": "Réalisable sous ces bornes, ce qui n'établit pas que le trajet a eu lieu. Exemple : départ 20 h 59 min 45 s, durée 7 min 30 s, arrivée 21 h 07 min 15 s."
+}
+},
+{
+"module": "M23",
+"bloc": {
+"type": "calcul",
+"titre": "Visée géométrique",
+"code": "CALC001",
+"entrees": {
+"oeil": "0 ; 0 ; 1,6",
+"cible": "10 ; 0 ; 1,6"
+},
+"resultat": {
+"ligne de vue": "bloque",
+"part visible": "4 points sur 8 (centres de 2 × 4 cases égales)"
+},
+"phrase": "Dégagement géométrique seulement. Perception et identification ne sont pas établies."
+}
+},
+{
+"module": "M42",
+"bloc": {
+"type": "calcul",
+"titre": "Seuil de bascule",
+"code": "CALC001",
+"entrees": {
+"paramètre": "retard"
+},
+"resultat": {
+"seuil (s)": 165,
+"à la frontière": "compatible",
+"juste avant": "incompatible"
+},
+"phrase": "À 164 s le résultat est « incompatible », à 165 s il devient « compatible »."
+}
+},
+{
+"module": "M09",
+"bloc": {
+"type": "citation",
+"titre": "Passage",
+"ref": "S002@1:L01",
+"texte": "Une silhouette en manteau gris à l’image franchit le repère B. Le visage est masqué par un panneau. L’enregistrement est monochrome.",
+"locuteur": null
+}
+},
+{
+"module": "M24",
+"bloc": {
+"type": "citation",
+"titre": "Perception affirmée",
+"ref": "S001@1:L01",
+"texte": "J'ai entendu un moteur",
+"locuteur": "V"
+}
+},
+{
+"module": "M31",
+"bloc": {
+"type": "citation",
+"titre": "Passage cible",
+"ref": "S001@1:L01",
+"texte": "Rendez-vous au vieux port ce soir."
+}
+},
+{
+"module": "M34",
+"bloc": {
+"type": "citation",
+"titre": "Conclusion, échantillon E4",
+"ref": "S001@1:L01",
+"texte": "La personne P1 peut être un contributeur du mélange"
+}
+},
+{
+"module": "M08",
+"bloc": {
+"type": "comparaison",
+"titre": "Une barque en mer",
+"gauche": {
+"titre": "Avant",
+"blocs": [
+{
+"type": "liste",
+"titre": "1 origine(s) connue(s)",
+"elements": [
+{
+"ref": "A001"
+},
+{
+"ref": "A002"
+},
+{
+"ref": "A003"
+},
+{
+"ref": "A004"
+},
+{
+"ref": "A005"
+},
+{
+"ref": "A006"
+},
+{
+"ref": "A007"
+},
+{
+"ref": "A008"
+},
+{
+"ref": "A009"
+},
+{
+"ref": "A010"
+},
+{
+"ref": "A011"
+},
+{
+"ref": "A012"
+}
+]
+}
+]
+},
+"droite": {
+"titre": "Sans G01",
+"blocs": [
+{
+"type": "liste",
+"titre": "0 origine(s) connue(s)",
+"elements": [
+{
+"ref": "A002"
+}
+]
+}
+]
+}
+}
+},
+{
+"module": "M10",
+"bloc": {
+"type": "comparaison",
+"titre": "ENT01 et ENT02",
+"gauche": {
+"titre": "Concordances",
+"blocs": [
+{
+"type": "tableau",
+"titre": "Indices",
+"colonnes": [
+"Genre",
+"Passage",
+"Montre"
+],
+"lignes": [
+[
+"role",
+{
+"ref": "S001@1:L05"
+},
+"même fonction"
+]
+]
+}
+]
+},
+"droite": {
+"titre": "Séparations",
+"blocs": [
+{
+"type": "liste",
+"titre": "Motifs",
+"elements": [
+"Aucun trouvé"
+]
+},
+{
+"type": "texte",
+"titre": "Trancherait",
+"paragraphes": [
+"registre des signatures"
+]
+}
+]
+}
+}
+},
+{
+"module": "M16",
+"bloc": {
+"type": "comparaison",
+"titre": "Les deux énoncés",
+"gauche": {
+"titre": "A003",
+"blocs": [
+{
+"type": "citation",
+"titre": "La porte du hangar est ouverte",
+"ref": "S003@1:L01",
+"texte": "À 21 h 07, la porte du hangar était ouverte.",
+"locuteur": null
+}
+]
+},
+"droite": {
+"titre": "A004",
+"blocs": [
+{
+"type": "citation",
+"titre": "La porte du hangar n'est pas ouverte",
+"ref": "S004@1:L01",
+"texte": "À 21 h 07, la porte du hangar n'était pas ouverte.",
+"locuteur": null
+}
+]
+}
+}
+},
+{
+"module": "M21",
+"bloc": {
+"type": "comparaison",
+"titre": "matin et milieu",
+"gauche": {
+"titre": "matin",
+"blocs": [
+{
+"type": "plan",
+"titre": "Atelier, matin",
+"unite": "1 unité = 5/4 m",
+"niveaux": [
+"RDC",
+"étage"
+],
+"points": [
+{
+"id": "porte",
+"x": 4,
+"y": 2,
+"libelle": "porte"
+}
+],
+"segments": [],
+"zones": [
+{
+"points": [
+[
+0,
+0
+],
+[
+4,
+0
+],
+[
+4,
+4
+],
+[
+0,
+4
+]
+],
+"libelle": "salle",
+"niveau": "RDC",
+"etat": "documentee"
+},
+{
+"points": [
+[
+4,
+0
+],
+[
+8,
+0
+],
+[
+8,
+4
+],
+[
+4,
+4
+]
+],
+"libelle": "couloir (non documentée)",
+"niveau": "RDC",
+"etat": "inconnue"
+}
+]
+},
+{
+"type": "tableau",
+"titre": "Objets",
+"colonnes": [
+"Objet",
+"État"
+],
+"lignes": [
+[
+"lampe",
+{
+"etat": "atteste",
+"texte": "sur la table"
+}
+],
+[
+"chaise",
+{
+"etat": "atteste",
+"texte": "contre le mur"
+}
+]
+]
+}
+]
+},
+"droite": {
+"titre": "milieu",
+"blocs": [
+{
+"type": "plan",
+"titre": "Atelier, milieu",
+"unite": "1 unité = 5/4 m",
+"niveaux": [
+"RDC",
+"étage"
+],
+"points": [
+{
+"id": "porte",
+"x": 4,
+"y": 2,
+"libelle": "porte"
+}
+],
+"segments": [],
+"zones": [
+{
+"points": [
+[
+0,
+0
+],
+[
+4,
+0
+],
+[
+4,
+4
+],
+[
+0,
+4
+]
+],
+"libelle": "salle (non documentée)",
+"niveau": "RDC",
+"etat": "inconnue"
+},
+{
+"points": [
+[
+4,
+0
+],
+[
+8,
+0
+],
+[
+8,
+4
+],
+[
+4,
+4
+]
+],
+"libelle": "couloir (non documentée)",
+"niveau": "RDC",
+"etat": "inconnue"
+}
+]
+},
+{
+"type": "tableau",
+"titre": "Objets",
+"colonnes": [
+"Objet",
+"État"
+],
+"lignes": [
+[
+"lampe",
+{
+"etat": "indetermine",
+"texte": "indéterminé"
+}
+],
+[
+"chaise",
+{
+"etat": "indetermine",
+"texte": "indéterminé"
+}
+]
+]
+}
+]
+}
+}
+},
+{
+"module": "M23",
+"bloc": {
+"type": "comparaison",
+"titre": "Même caméra, une seule cote change",
+"gauche": {
+"titre": "écran.haut = 1,8 m",
+"blocs": [
+{
+"type": "scene3d",
+"titre": "bloque",
+"unite": "m",
+"oeil": [
+0,
+0,
+"8/5"
+],
+"cible": [
+10,
+0,
+"8/5"
+],
+"mention": "Illustration, pas une observation",
+"volumes": [
+{
+"min": [
+4,
+-1,
+0
+],
+"max": [
+"41/10",
+1,
+"9/5"
+],
+"libelle": "écran"
+}
+],
+"lignes": [
+{
+"de": [
+0,
+0,
+"8/5"
+],
+"a": [
+10,
+0,
+"8/5"
+],
+"degage": false
+}
+]
+}
+]
+},
+"droite": {
+"titre": "écran.haut = 1,4 m",
+"blocs": [
+{
+"type": "scene3d",
+"titre": "libre",
+"unite": "m",
+"oeil": [
+0,
+0,
+"8/5"
+],
+"cible": [
+10,
+0,
+"8/5"
+],
+"mention": "Illustration, pas une observation",
+"volumes": [
+{
+"min": [
+4,
+-1,
+0
+],
+"max": [
+"41/10",
+1,
+"7/5"
+],
+"libelle": "écran"
+}
+],
+"lignes": [
+{
+"de": [
+0,
+0,
+"8/5"
+],
+"a": [
+10,
+0,
+"8/5"
+],
+"degage": true
+}
+]
+}
+]
+}
+}
+},
+{
+"module": "M27",
+"bloc": {
+"type": "comparaison",
+"titre": "Journal brut et interprétation",
+"gauche": {
+"titre": "Journal",
+"blocs": [
+{
+"type": "citation",
+"titre": "SYNC_AUTO",
+"ref": "S001@1:L01",
+"texte": "2014-10-12 03:10:00 SYNC_AUTO terminal=T1 compte=C1"
+}
+]
+},
+"droite": {
+"titre": "Interprétation",
+"blocs": [
+{
+"type": "texte",
+"titre": "messagerie",
+"paragraphes": [
+"synchronisation automatique"
+]
+}
+]
+}
+}
+},
+{
+"module": "M32",
+"bloc": {
+"type": "comparaison",
+"titre": "journal : proximité de formulation",
+"gauche": {
+"titre": "Écrit étudié",
+"blocs": [
+{
+"type": "citation",
+"titre": "Passage",
+"ref": "S001@1:L01",
+"texte": "La lune tombe sur le quai désert."
+},
+{
+"type": "liste",
+"titre": "Mots propres",
+"elements": [
+"désert",
+"quai"
+]
+}
+]
+},
+"droite": {
+"titre": "édition du 8 mai",
+"blocs": [
+{
+"type": "citation",
+"titre": "Passage",
+"ref": "S002@1:L01",
+"texte": "La lune tombe sur le port endormi."
+},
+{
+"type": "liste",
+"titre": "Mots propres",
+"elements": [
+"endormi",
+"port"
+]
+}
+]
+}
+}
+},
+{
+"module": "M38",
+"bloc": {
+"type": "comparaison",
+"titre": "Les deux déroulements",
+"gauche": {
+"titre": "H01",
+"blocs": [
+{
+"type": "tableau",
+"titre": "Déroulement",
+"colonnes": [
+"N°",
+"Action",
+"De, vers",
+"Statut",
+"Contrôle"
+],
+"lignes": [
+[
+1,
+"sort du hall",
+"hall, quai",
+"documentee",
+"cohérente"
+],
+[
+2,
+"marche vers la passerelle",
+"quai, passerelle",
+"supposee",
+"il manque 120 s"
+]
+]
+}
+]
+},
+"droite": {
+"titre": "H02",
+"blocs": [
+{
+"type": "tableau",
+"titre": "Déroulement",
+"colonnes": [
+"N°",
+"Action",
+"De, vers",
+"Statut",
+"Contrôle"
+],
+"lignes": [
+[
+1,
+"sort du hall",
+"hall, quai",
+"documentee",
+"cohérente"
+],
+[
+2,
+"rejoint la passerelle autrement",
+"quai, passerelle",
+"supposee",
+"durée minimale inconnue"
+]
+]
+}
+]
+}
+}
+},
+{
+"module": "M43",
+"bloc": {
+"type": "comparaison",
+"titre": "Les deux lectures",
+"gauche": {
+"titre": "Première lecture, R03",
+"blocs": [
+{
+"type": "tableau",
+"titre": "Relevés",
+"colonnes": [
+"Passage",
+"Lecture",
+"Bornes",
+"Incertitude"
+],
+"lignes": [
+[
+{
+"ref": "S001@1:l1"
+},
+"La barque part à 21 h 07.",
+null,
+null
+],
+[
+{
+"ref": "S001@1:l2"
+},
+"Personne ne reste sur le quai.",
+null,
+null
+],
+[
+{
+"ref": "S001@1:l3"
+},
+"Le feu est rouge.",
+null,
+null
+]
+]
+}
+]
+},
+"droite": {
+"titre": "Seconde lecture, R14",
+"blocs": [
+{
+"type": "tableau",
+"titre": "Relevés",
+"colonnes": [
+"Passage",
+"Lecture",
+"Bornes",
+"Incertitude"
+],
+"lignes": [
+[
+{
+"ref": "S001@1:l1"
+},
+"La barque part à 21 h 07.",
+"21 h 07 à 21 h 07",
+null
+],
+[
+{
+"ref": "S001@1:l2"
+},
+"Personne ne reste sur le quai.",
+null,
+"polarité negative, certitude non_precisee"
+],
+[
+{
+"ref": "S001@1:l3"
+},
+"Le feu est rouge.",
+null,
+null
+]
+]
+}
+]
+}
+}
+},
+{
+"module": "M47",
+"bloc": {
+"type": "comparaison",
+"titre": "Portée",
+"gauche": {
+"titre": "Examen passé",
+"blocs": [
+{
+"type": "citation",
+"titre": "Rapport",
+"ref": "S001@1:L02",
+"texte": "Le rapport de 2015 conclut sans préciser la quantité restante."
+},
+{
+"type": "texte",
+"titre": "Question",
+"paragraphes": [
+"La trace est-elle exploitable ?"
+]
+}
+]
+},
+"droite": {
+"titre": "Réexamen envisagé",
+"blocs": [
+{
+"type": "texte",
+"titre": "Question",
+"paragraphes": [
+"Une relecture des données brutes change-t-elle la conclusion ?"
+]
+}
+]
+}
+}
+},
+{
+"module": "M49",
+"bloc": {
+"type": "comparaison",
+"titre": "Passage ajoute",
+"gauche": {
+"titre": "Avant",
+"blocs": []
+},
+"droite": {
+"titre": "Après",
+"blocs": [
+{
+"type": "citation",
+"titre": "S006@1:l1",
+"ref": "S006@1:l1",
+"texte": "S006 · Registre d’horloge retrouvé en archives"
+},
+{
+"type": "citation",
+"titre": "S006@1:L01",
+"ref": "S006@1:L01",
+"texte": "Pour la caméra de B, le registre de la soirée atteste un retard sur l’heure du port compris entre 2 min 45 s et 3 min 15 s pendant toute la séquence. Ces bornes incluent l’incertitude de lecture."
+},
+{
+"type": "citation",
+"titre": "S006@1:L02",
+"ref": "S006@1:L02",
+"texte": "La copie S002 conserve l’heure brute de la caméra sans correction."
+}
+]
+}
+}
+},
+{
+"module": "M23",
+"bloc": {
+"type": "coupe",
+"titre": "Coupe dans le plan de visée",
+"unite": "m",
+"oeil": [
+0,
+"8/5"
+],
+"cible": [
+10,
+"8/5"
+],
+"obstacles": [
+{
+"x": 6,
+"bas": 0,
+"haut": 1,
+"libelle": "mur",
+"x_fin": 6
+},
+{
+"x": 6,
+"bas": 2,
+"haut": 3,
+"libelle": "mur",
+"x_fin": 6
+}
+],
+"resultat": {
+"etat": "libre",
+"degage": true,
+"bloquants": [],
+"rasants": []
+}
+}
+},
+{
+"module": "M03",
+"bloc": {
+"type": "frise",
+"titre": "Démarches",
+"origine": "2004-01-01T00:00:00",
+"unite": "s",
+"pistes": [
+{
+"nom": "Demandées",
+"elements": [
+{
+"libelle": "Audition du gardien",
+"min": 0,
+"max": 31622399
+},
+{
+"libelle": "Examen de la trace",
+"min": 31622400,
+"max": 63158399,
+"ref": "S001@1:L01"
+}
+]
+},
+{
+"nom": "Faites",
+"elements": [
+{
+"libelle": "Examen de la trace",
+"min": 97372800,
+"max": 99791999,
+"ref": "S001@1:L01"
+}
+]
+},
+{
+"nom": "Consignées",
+"elements": [
+{
+"libelle": "Examen de la trace",
+"min": 99792000,
+"max": 102470399,
+"ref": "S001@1:L01"
+}
+]
+}
+]
+}
+},
+{
+"module": "M12",
+"bloc": {
+"type": "frise",
+"titre": "Dernière période",
+"origine": "2014-10-11T00:00:00+02:00",
+"unite": "s",
+"pistes": [
+{
+"nom": "Personne, contacts directs",
+"elements": [
+{
+"libelle": "Conversation",
+"min": 64800.0,
+"max": 64800.0,
+"ref": "E001"
+}
+]
+},
+{
+"nom": "Appareil : téléphone",
+"elements": [
+{
+"libelle": "Synchronisation",
+"min": 72000.0,
+"max": 72000.0,
+"ref": "E002"
+}
+]
+},
+{
+"nom": "Signes attribués et récits",
+"elements": []
+}
+]
+}
+},
+{
+"module": "M15",
+"bloc": {
+"type": "frise",
+"titre": "État de la porte",
+"origine": "2001-03-01T07:10",
+"unite": "s",
+"pistes": [
+{
+"nom": "T1",
+"elements": [
+{
+"libelle": "fermée",
+"min": 0,
+"max": 0,
+"ref": "A001",
+"etat": "inconnue"
+}
+]
+},
+{
+"nom": "T2",
+"elements": [
+{
+"libelle": "ouverte",
+"min": 900,
+"max": 900,
+"ref": "A002",
+"etat": "inconnue"
+}
+]
+},
+{
+"nom": "Changement d'état",
+"elements": [
+{
+"libelle": "fermée puis ouverte, heure ouverte",
+"min": 600,
+"max": 900,
+"suppose": true
+}
+]
+}
+]
+}
+},
+{
+"module": "M18",
+"bloc": {
+"type": "frise",
+"titre": "Caméra du quai, affichage et référence",
+"origine": "2026-06-02T00:00:00+02:00",
+"unite": "s",
+"pistes": [
+{
+"nom": "Caméra du quai",
+"elements": [
+{
+"libelle": "silhouette",
+"min": 76035,
+"max": 76065,
+"ref": "S001@1:L01",
+"brut": {
+"min": 75870,
+"max": 75870
+}
+},
+{
+"libelle": "lumière",
+"min": 76095,
+"max": 76125,
+"ref": "S001@1:L02",
+"brut": {
+"min": 75930,
+"max": 75930
+}
+}
+]
+}
+]
+}
+},
+{
+"module": "M19",
+"bloc": {
+"type": "frise",
+"titre": "Fenêtres propagées par acteur",
+"origine": "2026-06-02T12:00:00+02:00",
+"unite": "s",
+"pistes": [
+{
+"nom": "P",
+"elements": [
+{
+"libelle": "P ferme la grille",
+"min": 28800,
+"max": 29400,
+"ref": "E001",
+"suppose": false,
+"brut": {
+"min": 28800,
+"max": 29400
+}
+},
+{
+"libelle": "P arrive au dépôt",
+"min": 31500,
+"max": 32400,
+"ref": "E002",
+"suppose": false,
+"brut": {
+"min": null,
+"max": 32400
+}
+},
+{
+"libelle": "période sans événement documenté",
+"min": 29700,
+"max": 31500,
+"etat": "vide"
+}
+]
+},
+{
+"nom": "Q",
+"elements": [
+{
+"libelle": "Q téléphone",
+"min": 30600,
+"max": 30600,
+"ref": "E003",
+"suppose": true,
+"brut": {
+"min": 30600,
+"max": 30600
+}
+}
+]
+}
+]
+}
+},
+{
+"module": "M20",
+"bloc": {
+"type": "frise",
+"titre": "Fenêtres du trajet",
+"origine": "2014-10-11T00:00:00+02:00",
+"unite": "s",
+"pistes": [
+{
+"nom": "Départ",
+"elements": [
+{
+"libelle": "départ",
+"min": 75585,
+"max": 75615,
+"ref": "E001",
+"suppose": false
+}
+]
+},
+{
+"nom": "Arrivée observée",
+"elements": [
+{
+"libelle": "arrivée",
+"min": 75870,
+"max": 75870,
+"ref": "E002",
+"suppose": false
+}
+]
+},
+{
+"nom": "Arrivée calculée",
+"elements": [
+{
+"libelle": "départ + durée",
+"min": 76035,
+"max": null,
+"etat": "calcule"
+}
+]
+}
+]
+}
+},
+{
+"module": "M21",
+"bloc": {
+"type": "frise",
+"titre": "Changements encadrés",
+"origine": "2026-03-04T00:00:00+01:00",
+"unite": "s",
+"pistes": [
+{
+"nom": "lampe",
+"elements": [
+{
+"libelle": "sur la table > sol",
+"min": 28800,
+"max": 32400,
+"ref": "S001@1:L04",
+"etat": "encadre"
+}
+]
+},
+{
+"nom": "chaise",
+"elements": []
+}
+]
+}
+},
+{
+"module": "M22",
+"bloc": {
+"type": "frise",
+"titre": "Un déroulement possible : court",
+"origine": null,
+"unite": "s",
+"pistes": [
+{
+"nom": "court",
+"elements": [
+{
+"libelle": "arrêt à A",
+"min": 72000,
+"max": 72120,
+"suppose": true
+},
+{
+"libelle": "direct",
+"min": 72120,
+"max": 72360,
+"suppose": true
+}
+]
+}
+]
+}
+},
+{
+"module": "M24",
+"bloc": {
+"type": "frise",
+"titre": "Relevés et fenêtre étudiée",
+"origine": null,
+"unite": "s",
+"pistes": [
+{
+"nom": "Fenêtre",
+"elements": [
+{
+"libelle": "période étudiée",
+"min": 82200,
+"max": 83400,
+"ref": "S001@1:L01"
+}
+]
+},
+{
+"nom": "Relevés",
+"elements": [
+{
+"libelle": "bruit de fond",
+"min": 82800,
+"max": 82800,
+"ref": "S001@1:L06"
+}
+]
+}
+]
+}
+},
+{
+"module": "M26",
+"bloc": {
+"type": "frise",
+"titre": "Flux",
+"origine": null,
+"unite": "s",
+"pistes": [
+{
+"nom": "a, vidéo",
+"elements": [
+{
+"libelle": "enregistrement",
+"min": 0,
+"max": 120.0,
+"ref": "S001"
+},
+{
+"libelle": "coupure",
+"min": 30.0,
+"max": 31.0,
+"etat": "absence"
+},
+{
+"libelle": "claquement",
+"min": 10.0,
+"max": 10.0,
+"etat": "accord"
+},
+{
+"libelle": "sirène",
+"min": 70.0,
+"max": 70.0,
+"etat": "ecart"
+}
+]
+},
+{
+"nom": "b, audio",
+"elements": [
+{
+"libelle": "enregistrement",
+"min": 0,
+"max": 120.0,
+"ref": "S001"
+},
+{
+"libelle": "claquement",
+"min": 13.0,
+"max": 13.0,
+"etat": "accord"
+},
+{
+"libelle": "sirène",
+"min": 75.0,
+"max": 75.0,
+"etat": "ecart"
+}
+]
+}
+]
+}
+},
+{
+"module": "M36",
+"bloc": {
+"type": "frise",
+"titre": "Chronologies parallèles",
+"origine": "2014-10-12T00:00:00+02:00",
+"unite": "s",
+"pistes": [
+{
+"nom": "Repères documentés",
+"elements": [
+{
+"libelle": "Découverte",
+"min": 22800.0,
+"max": 22800.0,
+"ref": "S001@1:L01"
+},
+{
+"libelle": "Dernier signe de vie",
+"min": 1800.0,
+"max": 1800.0,
+"ref": "S001@1:L06"
+}
+]
+},
+{
+"nom": "Avis un",
+"elements": [
+{
+"libelle": "Intervalle proposé",
+"min": 8400.0,
+"max": 15600.0,
+"ref": "S001@1:L04",
+"suppose": true
+}
+]
+},
+{
+"nom": "Avis deux",
+"elements": [
+{
+"libelle": "Intervalle proposé",
+"min": -20400.0,
+"max": -13200.0,
+"ref": "S001@1:L05",
+"suppose": true
+}
+]
+}
+]
+}
+},
+{
+"module": "M38",
+"bloc": {
+"type": "frise",
+"titre": "Durées minimales cumulées",
+"origine": null,
+"unite": "s",
+"pistes": [
+{
+"nom": "H01",
+"elements": [
+{
+"libelle": "sort du hall",
+"min": 0.0,
+"max": null,
+"suppose": true
+},
+{
+"libelle": "marche vers la passerelle",
+"min": null,
+"max": null,
+"suppose": true
+}
+]
+},
+{
+"nom": "H02",
+"elements": [
+{
+"libelle": "sort du hall",
+"min": 0.0,
+"max": null,
+"suppose": true
+},
+{
+"libelle": "rejoint la passerelle autrement",
+"min": null,
+"max": null,
+"suppose": true
+}
+]
+}
+]
+}
+},
+{
+"module": "M01",
+"bloc": {
+"type": "graphe",
+"titre": "Carte des questions",
+"noeuds": [
+{
+"id": "question",
+"libelle": "Question",
+"type": "question"
+},
+{
+"id": "redaction",
+"libelle": "Rédaction du courrier",
+"type": "acte"
+},
+{
+"id": "depot",
+"libelle": "Dépôt du courrier",
+"type": "acte"
+}
+],
+"aretes": [
+{
+"de": "question",
+"vers": "redaction",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "redaction",
+"vers": "depot",
+"libelle": "",
+"type": "dependance"
+}
+]
+}
+},
+{
+"module": "M05",
+"bloc": {
+"type": "graphe",
+"titre": "Versions et filiation",
+"noeuds": [
+{
+"id": "S001",
+"libelle": "S001 (scan)",
+"type": "scan",
+"ref": "S001"
+},
+{
+"id": "S002",
+"libelle": "S002 (transcription)",
+"type": "transcription",
+"ref": "S002"
+},
+{
+"id": "absent:S001",
+"libelle": "registre papier de 1987",
+"type": "absent"
+}
+],
+"aretes": [
+{
+"de": "S001",
+"vers": "absent:S001",
+"libelle": "scan",
+"type": "derivation",
+"incertain": true
+},
+{
+"de": "S002",
+"vers": "S001",
+"libelle": "transcription",
+"type": "derivation",
+"incertain": false
+}
+]
+}
+},
+{
+"module": "M08",
+"bloc": {
+"type": "graphe",
+"titre": "Filiation : Départ d'une barque",
+"noeuds": [
+{
+"id": "S001@1:L01",
+"libelle": "S001@1:L01 (G01)",
+"ref": "S001@1:L01",
+"type": "premiere_observation"
+},
+{
+"id": "S003@1:L01",
+"libelle": "S003@1:L01 (G01)",
+"ref": "S003@1:L01",
+"type": "reprise"
+},
+{
+"id": "S004@1:L01",
+"libelle": "S004@1:L01 (G01)",
+"ref": "S004@1:L01",
+"type": "reprise"
+},
+{
+"id": "S005@1:L01",
+"libelle": "S005@1:L01 (G01)",
+"ref": "S005@1:L01",
+"type": "reprise"
+},
+{
+"id": "S006@1:L01",
+"libelle": "S006@1:L01 (G01)",
+"ref": "S006@1:L01",
+"type": "reprise"
+},
+{
+"id": "S007@1:L01",
+"libelle": "S007@1:L01 (G01)",
+"ref": "S007@1:L01",
+"type": "reprise"
+},
+{
+"id": "S008@1:L01",
+"libelle": "S008@1:L01 (G01)",
+"ref": "S008@1:L01",
+"type": "reprise"
+},
+{
+"id": "S009@1:L01",
+"libelle": "S009@1:L01 (G01)",
+"ref": "S009@1:L01",
+"type": "reprise"
+},
+{
+"id": "S010@1:L01",
+"libelle": "S010@1:L01 (G01)",
+"ref": "S010@1:L01",
+"type": "reprise"
+},
+{
+"id": "S011@1:L01",
+"libelle": "S011@1:L01 (G01)",
+"ref": "S011@1:L01",
+"type": "reprise"
+},
+{
+"id": "S012@1:L01",
+"libelle": "S012@1:L01 (G01)",
+"ref": "S012@1:L01",
+"type": "reprise"
+}
+],
+"aretes": [
+{
+"de": "S003@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S004@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S005@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S006@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S007@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S008@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S009@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S010@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S011@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+},
+{
+"de": "S012@1:L01",
+"vers": "S001@1:L01",
+"libelle": "reprend",
+"type": "certain",
+"incertain": false
+}
+]
+}
+},
+{
+"module": "M17",
+"bloc": {
+"type": "graphe",
+"titre": "Propagation de l'heure",
+"noeuds": [
+{
+"id": "audition",
+"libelle": "audition : vers 21 h 30",
+"type": "premiere",
+"ref": "S001@1:L01"
+},
+{
+"id": "rapport",
+"libelle": "rapport : 21 h 30",
+"type": "reprise",
+"ref": "S002@1:L01"
+},
+{
+"id": "badge",
+"libelle": "badge : 21 h 12 min 08 s",
+"type": "premiere",
+"ref": "S001@1:L03"
+}
+],
+"aretes": [
+{
+"de": "audition",
+"vers": "rapport",
+"type": "reprise",
+"libelle": "approximation devenue exacte, evenement change, temoin change"
+}
+]
+}
+},
+{
+"module": "M19",
+"bloc": {
+"type": "graphe",
+"titre": "Réseau de contraintes",
+"noeuds": [
+{
+"id": "E004",
+"libelle": "Action a",
+"type": "evenement",
+"ref": "E004"
+},
+{
+"id": "E005",
+"libelle": "Action b",
+"type": "evenement",
+"ref": "E005"
+},
+{
+"id": "E006",
+"libelle": "Action c",
+"type": "evenement",
+"ref": "E006"
+}
+],
+"aretes": [
+{
+"de": "E004",
+"vers": "E005",
+"libelle": "R1",
+"type": "contrainte",
+"incertain": true
+},
+{
+"de": "E005",
+"vers": "E006",
+"libelle": "R2",
+"type": "contrainte",
+"incertain": true
+},
+{
+"de": "E004",
+"vers": "E005",
+"libelle": "I1, au moins 6 min",
+"type": "contrainte",
+"incertain": true
+},
+{
+"de": "E005",
+"vers": "E006",
+"libelle": "I2, au moins 6 min",
+"type": "contrainte",
+"incertain": true
+},
+{
+"de": "E004",
+"vers": "E006",
+"libelle": "I3",
+"type": "contrainte",
+"incertain": true
+}
+]
+}
+},
+{
+"module": "M22",
+"bloc": {
+"type": "graphe",
+"titre": "Lieux et passages",
+"noeuds": [
+{
+"id": "hall",
+"libelle": "hall (obligé)",
+"type": "oblige"
+},
+{
+"id": "atelier",
+"libelle": "atelier (obligé)",
+"type": "oblige"
+},
+{
+"id": "couloir",
+"libelle": "couloir (obligé)",
+"type": "oblige"
+},
+{
+"id": "réserve",
+"libelle": "réserve",
+"type": "lieu"
+}
+],
+"aretes": [
+{
+"de": "hall",
+"vers": "atelier",
+"libelle": "nord, 2 min",
+"type": "atteste",
+"incertain": false
+},
+{
+"de": "hall",
+"vers": "couloir",
+"libelle": "galerie, 1 min 20 s",
+"type": "possible",
+"incertain": false
+},
+{
+"de": "couloir",
+"vers": "atelier",
+"libelle": "coude, 1 min",
+"type": "possible",
+"incertain": true
+},
+{
+"de": "couloir",
+"vers": "réserve",
+"libelle": "porte, 5 s",
+"type": "possible",
+"incertain": false
+}
+]
+}
+},
+{
+"module": "M25",
+"bloc": {
+"type": "graphe",
+"titre": "Ordre établi",
+"noeuds": [
+{
+"id": "a1",
+"libelle": "a1 : Vue a1",
+"type": "vue"
+},
+{
+"id": "a2",
+"libelle": "a2 : Vue a2",
+"type": "vue"
+},
+{
+"id": "b1",
+"libelle": "b1 : Vue b1",
+"type": "vue"
+},
+{
+"id": "b2",
+"libelle": "b2 : Vue b2",
+"type": "vue"
+},
+{
+"id": "a1x",
+"libelle": "a1x : Vue a1x",
+"type": "vue"
+}
+],
+"aretes": [
+{
+"de": "a1",
+"vers": "a2",
+"libelle": "avant",
+"type": "anteriorite"
+},
+{
+"de": "a2",
+"vers": "b1",
+"libelle": "avant",
+"type": "anteriorite"
+},
+{
+"de": "b1",
+"vers": "b2",
+"libelle": "avant",
+"type": "anteriorite"
+},
+{
+"de": "a1",
+"vers": "a1x",
+"libelle": "recadrage",
+"type": "derive"
+}
+]
+}
+},
+{
+"module": "M30",
+"bloc": {
+"type": "graphe",
+"titre": "Étapes de production",
+"noeuds": [
+{
+"id": "redaction",
+"libelle": "redaction, par inconnu (2014-06-12 à ?)",
+"type": "etape",
+"ref": "S001@1:L02"
+},
+{
+"id": "depot",
+"libelle": "depot, par inconnu (? à 2014-06-10)",
+"type": "etape",
+"ref": "S001@1:L03"
+}
+],
+"aretes": [
+{
+"de": "redaction",
+"vers": "depot",
+"libelle": "puis",
+"type": "precede"
+}
+]
+}
+},
+{
+"module": "M33",
+"bloc": {
+"type": "graphe",
+"titre": "De l'objet à la fraction",
+"noeuds": [
+{
+"id": "veste",
+"libelle": "Veste",
+"type": "objet",
+"ref": "S001@1:L01"
+},
+{
+"id": "f1",
+"libelle": "Prélèvement interne, face interne",
+"type": "prelevement",
+"ref": "S001@1:L02"
+},
+{
+"id": "f2",
+"libelle": "Prélèvement externe, face externe",
+"type": "prelevement",
+"ref": "S001@1:L03"
+}
+],
+"aretes": [
+{
+"de": "veste",
+"vers": "f1",
+"libelle": "",
+"type": "contient"
+},
+{
+"de": "veste",
+"vers": "f2",
+"libelle": "",
+"type": "contient"
+}
+]
+}
+},
+{
+"module": "M37",
+"bloc": {
+"type": "graphe",
+"titre": "Relations entre branches",
+"noeuds": [
+{
+"id": "pied",
+"libelle": "Passage à pied",
+"type": "hypothese",
+"ref": "H01"
+},
+{
+"id": "passage",
+"libelle": "Passage",
+"type": "hypothese",
+"ref": "H02"
+},
+{
+"id": "aucun",
+"libelle": "Aucun passage",
+"type": "hypothese",
+"ref": "H03"
+}
+],
+"aretes": [
+{
+"de": "pied",
+"vers": "passage",
+"libelle": "incluse dans",
+"type": "inclusion"
+},
+{
+"de": "pied",
+"vers": "aucun",
+"libelle": "incompatible",
+"type": "incompatible"
+},
+{
+"de": "passage",
+"vers": "aucun",
+"libelle": "incompatible",
+"type": "incompatible"
+}
+]
+}
+},
+{
+"module": "M49",
+"bloc": {
+"type": "graphe",
+"titre": "Éléments à réexaminer",
+"noeuds": [
+{
+"id": "CALC001",
+"libelle": "CALC001",
+"type": "amont",
+"ref": "CALC001"
+},
+{
+"id": "CALC002",
+"libelle": "CALC002",
+"type": "CALC",
+"ref": "CALC002"
+},
+{
+"id": "CALC003",
+"libelle": "CALC003",
+"type": "CALC",
+"ref": "CALC003"
+},
+{
+"id": "E001",
+"libelle": "E001",
+"type": "amont",
+"ref": "E001"
+},
+{
+"id": "E002",
+"libelle": "E002",
+"type": "E",
+"ref": "E002"
+},
+{
+"id": "HOR01",
+"libelle": "HOR01",
+"type": "HOR",
+"ref": "HOR01"
+},
+{
+"id": "M18-01",
+"libelle": "M18-01",
+"type": "MOD",
+"ref": "M18-01"
+},
+{
+"id": "M19-01",
+"libelle": "M19-01",
+"type": "MOD",
+"ref": "M19-01"
+},
+{
+"id": "M20-01",
+"libelle": "M20-01",
+"type": "MOD",
+"ref": "M20-01"
+},
+{
+"id": "S001",
+"libelle": "S001",
+"type": "amont",
+"ref": "S001"
+},
+{
+"id": "S002",
+"libelle": "S002",
+"type": "amont",
+"ref": "S002"
+},
+{
+"id": "S005",
+"libelle": "S005",
+"type": "amont",
+"ref": "S005"
+},
+{
+"id": "S006",
+"libelle": "S006",
+"type": "amont",
+"ref": "S006"
+}
+],
+"aretes": [
+{
+"de": "HOR01",
+"vers": "CALC002",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S006",
+"vers": "CALC002",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S002",
+"vers": "HOR01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S006",
+"vers": "HOR01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S002",
+"vers": "M18-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "HOR01",
+"vers": "M18-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S006",
+"vers": "M18-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "CALC002",
+"vers": "M18-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "E002",
+"vers": "M18-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "CALC003",
+"vers": "M18-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "HOR01",
+"vers": "CALC003",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "E002",
+"vers": "CALC003",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S002",
+"vers": "E002",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "HOR01",
+"vers": "E002",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "E001",
+"vers": "M20-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "E002",
+"vers": "M20-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S005",
+"vers": "M20-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S005",
+"vers": "M20-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "CALC001",
+"vers": "M20-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S001",
+"vers": "M19-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "E001",
+"vers": "M19-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "S002",
+"vers": "M19-01",
+"libelle": "",
+"type": "dependance"
+},
+{
+"de": "E002",
+"vers": "M19-01",
+"libelle": "",
+"type": "dependance"
+}
+]
+}
+},
+{
+"module": "M07",
+"bloc": {
+"type": "liste",
+"titre": "Reprendre ici",
+"elements": [
+{
+"ref": "S001:p31"
+}
+]
+}
+},
+{
+"module": "M10",
+"bloc": {
+"type": "liste",
+"titre": "Contradictions créées par la réunion",
+"elements": [
+"deux lieux au même instant : registre et kiosque"
+]
+}
+},
+{
+"module": "M14",
+"bloc": {
+"type": "liste",
+"titre": "Écarts qui demeurent",
+"elements": [
+{
+"etat": "contestee",
+"texte": "départ, ENTR02 : variation"
+}
+]
+}
+},
+{
+"module": "M16",
+"bloc": {
+"type": "liste",
+"titre": "Résolution",
+"elements": [
+"Pièce attendue : journal de l'alarme",
+{
+"ref": "T01"
+},
+"Statut : résolu"
+]
+}
+},
+{
+"module": "M19",
+"bloc": {
+"type": "liste",
+"titre": "Ordres compatibles",
+"elements": [
+"E004 > E005 > E006 > E007",
+"E004 > E005 > E007 > E006",
+"E004 > E006 > E005 > E007",
+"E004 > E006 > E007 > E005",
+"E004 > E007 > E005 > E006"
+]
+}
+},
+{
+"module": "M23",
+"bloc": {
+"type": "liste",
+"titre": "Plan d'essai",
+"elements": [
+"Mesurer la cote de « écran », aujourd'hui supposée",
+"soir : documenter éclairage",
+"soir : documenter contraste",
+"soir : documenter durée d'exposition",
+"soir : documenter mesure d'éclairement"
+]
+}
+},
+{
+"module": "M25",
+"bloc": {
+"type": "liste",
+"titre": "Sans ordre relatif établi",
+"elements": [
+"a1 et b1",
+"a1 et b2",
+"a2 et b1",
+"a2 et b2"
+]
+}
+},
+{
+"module": "M27",
+"bloc": {
+"type": "liste",
+"titre": "Ce qui empêche d'attribuer",
+"elements": [
+"appareil partagé ou usage inconnu",
+"automatisme non exclu",
+"synchronisation différée non exclue",
+"donnée dupliquée non exclue"
+]
+}
+},
+{
+"module": "M33",
+"bloc": {
+"type": "liste",
+"titre": "Ruptures et lacunes",
+"elements": [
+"Veste : remettant, état, lieu non documenté(s)."
+]
+}
+},
+{
+"module": "M34",
+"bloc": {
+"type": "liste",
+"titre": "Questions au spécialiste",
+"elements": [
+"Le dépôt indirect est-il évalué ?"
+]
+}
+},
+{
+"module": "M36",
+"bloc": {
+"type": "liste",
+"titre": "Questions au spécialiste",
+"elements": [
+"Quelles conditions de température ont été retenues ?"
+]
+}
+},
+{
+"module": "M37",
+"bloc": {
+"type": "liste",
+"titre": "Possibilités non couvertes",
+"elements": [
+"x",
+"passage = non"
+]
+}
+},
+{
+"module": "M39",
+"bloc": {
+"type": "liste",
+"titre": "Gel",
+"elements": [
+{
+"ref": "T01"
+},
+"Révision gelée : 3",
+"Qualification : retrospective"
+]
+}
+},
+{
+"module": "M43",
+"bloc": {
+"type": "liste",
+"titre": "Passages du lot distinct",
+"elements": [
+{
+"ref": "S001@1:l1"
+},
+{
+"ref": "S001@1:l2"
+},
+{
+"ref": "S001@1:l3"
+}
+]
+}
+},
+{
+"module": "M44",
+"bloc": {
+"type": "liste",
+"titre": "Pièces accessibles non choisies",
+"elements": [
+{
+"ref": "S002"
+}
+]
+}
+},
+{
+"module": "M46",
+"bloc": {
+"type": "liste",
+"titre": "À vérifier avant tout envoi",
+"elements": [
+"Destinataire à vérifier.",
+"Canal public non vérifié.",
+"Procédure applicable non vérifiée."
+]
+}
+},
+{
+"module": "M47",
+"bloc": {
+"type": "liste",
+"titre": "Support : scellé 4",
+"elements": [
+"disponibilité à confirmer",
+"disponibilité à confirmer",
+"conservation à confirmer"
+]
+}
+},
+{
+"module": "M48",
+"bloc": {
+"type": "liste",
+"titre": "Guide, brouillon",
+"elements": [
+"Parlez-moi du manteau rouge de ce soir-là.",
+"Comment était l'endroit à ce moment ? (éclairage non décrit)"
+]
+}
+},
+{
+"module": "M49",
+"bloc": {
+"type": "liste",
+"titre": "Éléments inchangés",
+"elements": [
+{
+"ref": "H01"
+},
+{
+"ref": "H02"
+},
+{
+"ref": "T01"
+},
+{
+"ref": "E001"
+},
+{
+"ref": "E002"
+},
+{
+"ref": "HOR01"
+},
+{
+"ref": "CALC001"
+},
+{
+"ref": "CALC002"
+},
+{
+"ref": "CALC003"
+},
+{
+"ref": "CALC004"
+}
+]
+}
+},
+{
+"module": "M51",
+"bloc": {
+"type": "liste",
+"titre": "Incertitudes",
+"elements": [
+"vitesse",
+"contacter essai@exemple.test"
+]
+}
+},
+{
+"module": "M01",
+"bloc": {
+"type": "matrice",
+"titre": "Ce qui est établi, acte par acte",
+"lignes": [
+"Rédaction du courrier",
+"Dépôt du courrier"
+],
+"colonnes": [
+"Que s'est-il passé ?",
+"Où ?",
+"Quand ?",
+"Comment ?",
+"À qui ?",
+"Par qui ?"
+],
+"cellules": [
+[
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+}
+],
+[
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "etabli",
+"texte": "Le gardien a vu déposer l'enveloppe à 11 h 20.",
+"refs": [
+"S001@1:L01"
+]
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+},
+{
+"etat": "indetermine",
+"texte": "Inconnu",
+"refs": []
+}
+]
+]
+}
+},
+{
+"module": "M04",
+"bloc": {
+"type": "matrice",
+"titre": "Accès par lecteur",
+"lignes": [
+"u632c554917",
+"R14"
+],
+"colonnes": [
+"S001",
+"S002"
+],
+"cellules": [
+[
+{
+"etat": "accessible",
+"texte": "Oui"
+},
+{
+"etat": "accessible",
+"texte": "Oui"
+}
+],
+[
+{
+"etat": "accessible",
+"texte": "Oui"
+},
+{
+"etat": "ferme",
+"texte": "Non"
+}
+]
+]
+}
+},
+{
+"module": "M08",
+"bloc": {
+"type": "matrice",
+"titre": "Indépendance entre origines",
+"lignes": [
+"G01",
+"G02",
+"G03"
+],
+"colonnes": [
+"G01",
+"G02",
+"G03"
+],
+"cellules": [
+[
+{
+"etat": "identique",
+"texte": ""
+},
+{
+"etat": "inconnue",
+"texte": "inconnue",
+"refs": []
+},
+{
+"etat": "independante",
+"texte": "independante",
+"refs": [
+"S003@1:L02"
+]
+}
+],
+[
+{
+"etat": "inconnue",
+"texte": "inconnue",
+"refs": []
+},
+{
+"etat": "identique",
+"texte": ""
+},
+{
+"etat": "independante",
+"texte": "independante",
+"refs": [
+"S003@1:L02"
+]
+}
+],
+[
+{
+"etat": "independante",
+"texte": "independante",
+"refs": [
+"S003@1:L02"
+]
+},
+{
+"etat": "independante",
+"texte": "independante",
+"refs": [
+"S003@1:L02"
+]
+},
+{
+"etat": "identique",
+"texte": ""
+}
+]
+]
+}
+},
+{
+"module": "M11",
+"bloc": {
+"type": "matrice",
+"titre": "Ouverture du local, du 2014-10-11T20:00 au 2014-10-11T21:00",
+"lignes": [
+"ENT01",
+"ENT02"
+],
+"colonnes": [
+"Droit d'accès",
+"Capacité d'entrer",
+"Visite antérieure",
+"Présence",
+"Connaissance",
+"Action constatée"
+],
+"cellules": [
+[
+{
+"etat": "oui",
+"texte": "oui",
+"refs": [
+"S001@1:L01"
+]
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+}
+],
+[
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+},
+{
+"etat": "oui",
+"texte": "oui",
+"refs": [
+"S001@1:L03"
+]
+},
+{
+"etat": "inconnu",
+"texte": "inconnu",
+"refs": []
+}
+]
+]
+}
+},
+{
+"module": "M14",
+"bloc": {
+"type": "matrice",
+"titre": "Versions de W",
+"lignes": [
+"Portait-il un sac ?"
+],
+"colonnes": [
+"ENTR01, 2001-01-01",
+"ENTR02, 2001-02-01",
+"ENTR03, 2001-03-01",
+"ENTR04, 2001-04-01"
+],
+"cellules": [
+[
+{
+"etat": "premiere_mention",
+"texte": "R : Il portait un sac rouge.",
+"refs": [
+"S001@1:L02",
+"S001@1:L01"
+]
+},
+{
+"etat": "non_demande",
+"texte": "jamais demandé",
+"refs": []
+},
+{
+"etat": "demande_sans_reponse",
+"texte": "demandé, sans réponse",
+"refs": [
+"S003@1:L01"
+]
+},
+{
+"etat": "indetermine",
+"texte": "R : Il ne portait pas de sac rouge.",
+"refs": [
+"S004@1:L02",
+"S004@1:L01"
+]
+}
+]
+]
+}
+},
+{
+"module": "M21",
+"bloc": {
+"type": "matrice",
+"titre": "Objet par période",
+"lignes": [
+"lampe",
+"chaise"
+],
+"colonnes": [
+"matin",
+"milieu",
+"fin"
+],
+"cellules": [
+[
+{
+"etat": "atteste",
+"texte": "sur la table",
+"refs": [
+"S001@1:L02"
+]
+},
+{
+"etat": "indetermine",
+"texte": "indéterminé",
+"refs": [
+"S001@1:L02",
+"S001@1:L04"
+]
+},
+{
+"etat": "atteste",
+"texte": "sol",
+"refs": [
+"S001@1:L04"
+]
+}
+],
+[
+{
+"etat": "atteste",
+"texte": "contre le mur",
+"refs": [
+"S001@1:L06"
+]
+},
+{
+"etat": "indetermine",
+"texte": "indéterminé",
+"refs": [
+"S001@1:L06"
+]
+},
+{
+"etat": "indetermine",
+"texte": "indéterminé",
+"refs": [
+"S001@1:L06"
+]
+}
+]
+]
+}
+},
+{
+"module": "M24",
+"bloc": {
+"type": "matrice",
+"titre": "Situations comparées, sans niveau chiffré",
+"lignes": [
+"ouverte",
+"fermée"
+],
+"colonnes": [
+"fenêtre",
+"Issue"
+],
+"cellules": [
+[
+{
+"etat": "suppose",
+"texte": "ouverte"
+},
+{
+"etat": "reste_possible",
+"texte": "reste possible",
+"refs": []
+}
+],
+[
+{
+"etat": "suppose",
+"texte": "fermée"
+},
+{
+"etat": "contredite_par_une_piece",
+"texte": "contredite par une piece",
+"refs": [
+"S001@1:L03"
+]
+}
+]
+]
+}
+},
+{
+"module": "M40",
+"bloc": {
+"type": "matrice",
+"titre": "Confrontation",
+"lignes": [
+"G01 • Une lumière a été vue au quai",
+"A004 • Une porte était ouverte"
+],
+"colonnes": [
+"H01 face à H02",
+"H02 face à H01"
+],
+"cellules": [
+[
+{
+"etat": "appui_relatif",
+"texte": "Comparé à H02, l'observation est attendue de la même façon.",
+"refs": [
+"A001",
+"A002",
+"A003"
+]
+},
+{
+"etat": "indetermine",
+"texte": "Comparé à H01, l'observation est attendue de la même façon.",
+"refs": [
+"A001",
+"A002",
+"A003"
+]
+}
+],
+[
+{
+"etat": "indetermine",
+"texte": "Comparé à H02, l'observation est attendue de la même façon.",
+"refs": [
+"A004"
+]
+},
+{
+"etat": "a_remplir",
+"texte": ""
+}
+]
+]
+}
+},
+{
+"module": "M15",
+"bloc": {
+"type": "plan",
+"titre": "Positions et lignes de vue",
+"unite": "m",
+"niveaux": [],
+"points": [
+{
+"id": "T1",
+"x": 0,
+"y": 0,
+"libelle": "T1",
+"suppose": false
+},
+{
+"id": "T2",
+"x": 0,
+"y": 0,
+"libelle": "T2",
+"suppose": false
+},
+{
+"id": "objet",
+"x": 10,
+"y": 0,
+"libelle": "porte"
+}
+],
+"segments": [
+{
+"de": [
+5,
+-1
+],
+"a": [
+5,
+1
+],
+"type": "obstacle",
+"libelle": "camion"
+},
+{
+"de": [
+0,
+0
+],
+"a": [
+10,
+0
+],
+"type": "vue_possible",
+"suppose": false
+},
+{
+"de": [
+0,
+0
+],
+"a": [
+10,
+0
+],
+"type": "vue_masquee",
+"suppose": true
+}
+],
+"zones": []
+}
+},
+{
+"module": "M21",
+"bloc": {
+"type": "plan",
+"titre": "Atelier, 3 mars",
+"unite": "1 unité = 5/4 m",
+"niveaux": [
+"RDC",
+"étage"
+],
+"points": [
+{
+"id": "porte",
+"x": 4,
+"y": 2,
+"libelle": "porte"
+}
+],
+"segments": [],
+"zones": [
+{
+"points": [
+[
+0,
+0
+],
+[
+4,
+0
+],
+[
+4,
+4
+],
+[
+0,
+4
+]
+],
+"libelle": "salle",
+"niveau": "RDC",
+"etat": "documentee"
+},
+{
+"points": [
+[
+4,
+0
+],
+[
+8,
+0
+],
+[
+8,
+4
+],
+[
+4,
+4
+]
+],
+"libelle": "couloir",
+"niveau": "RDC",
+"etat": "documentee"
+}
+]
+}
+},
+{
+"module": "M24",
+"bloc": {
+"type": "plan",
+"titre": "Source, témoin et stations",
+"unite": "m",
+"niveaux": [
+"0"
+],
+"points": [
+{
+"id": "source",
+"x": 0,
+"y": 0,
+"libelle": "chemin",
+"suppose": true
+},
+{
+"id": "recepteur",
+"x": 30,
+"y": 40,
+"libelle": "salon",
+"suppose": false
+},
+{
+"id": "aérodrome",
+"x": 30,
+"y": 1040,
+"libelle": "aérodrome"
+}
+],
+"segments": [
+{
+"de": [
+0,
+0
+],
+"a": [
+30,
+40
+],
+"type": "transmission",
+"suppose": true,
+"libelle": "trajet direct supposé"
+}
+],
+"zones": []
+}
+},
+{
+"module": "M23",
+"bloc": {
+"type": "scene3d",
+"titre": "Même scène en volume",
+"unite": "m",
+"oeil": [
+0,
+0,
+"8/5"
+],
+"cible": [
+10,
+0,
+"8/5"
+],
+"mention": "Illustration, pas une observation",
+"volumes": [
+{
+"min": [
+6,
+-5,
+0
+],
+"max": [
+6,
+5,
+3
+],
+"libelle": "mur",
+"suppose": false,
+"forme": {
+"a": [
+6,
+5
+],
+"de": [
+6,
+-5
+],
+"bas": 0,
+"nom": "mur",
+"haut": 3,
+"type": "mur",
+"ouvertures": [
+{
+"bas": 1,
+"fin": "3/5",
+"nom": "baie",
+"haut": 2,
+"debut": "2/5"
+}
+]
+}
+}
+],
+"lignes": [
+{
+"de": [
+0,
+0,
+"8/5"
+],
+"a": [
+10,
+0,
+"8/5"
+],
+"degage": true
+}
+]
+}
+},
+{
+"module": "M01",
+"bloc": {
+"type": "tableau",
+"titre": "Autres lectures",
+"colonnes": [
+"Acte",
+"N'a pas eu lieu",
+"Mal daté",
+"Explication ordinaire"
+],
+"lignes": [
+[
+"depot",
+"Aucune trace au registre",
+"Le registre décale d'un jour",
+"Courrier remis par le service habituel"
+],
+[
+"redaction",
+"Aucune trace au registre",
+"Le registre décale d'un jour",
+"Brouillon ancien"
+]
+]
+}
+},
+{
+"module": "M02",
+"bloc": {
+"type": "tableau",
+"titre": "Statut des documents",
+"colonnes": [
+"Document",
+"Statut",
+"Droit enregistré",
+"Droits connus"
+],
+"lignes": [
+[
+{
+"ref": "S001"
+},
+"Communiquée avec autorisation",
+"autorise",
+"Accord écrit du service"
+],
+[
+{
+"ref": "S002"
+},
+"Communiquée avec autorisation",
+"autorise",
+"Accord écrit du service"
+],
+[
+{
+"ref": "S003"
+},
+"Sous restriction",
+{
+"etat": "a_revoir",
+"texte": "indetermine"
+},
+"inconnus"
+],
+[
+"Rapport cité en page 4",
+"Simple mention",
+null,
+"inconnus"
+]
+]
+}
+},
+{
+"module": "M03",
+"bloc": {
+"type": "tableau",
+"titre": "Ce que l'on savait : 2006",
+"colonnes": [
+"Démarche",
+"État à cette date",
+"Pièce"
+],
+"lignes": [
+[
+"Audition du gardien",
+"demandée, résultat encore indisponible",
+null
+],
+[
+"Examen de la trace",
+"demandée, résultat encore indisponible",
+null
+]
+]
+}
+},
+{
+"module": "M04",
+"bloc": {
+"type": "tableau",
+"titre": "Contrôles humains",
+"colonnes": [
+"Contrôle",
+"Par",
+"Quand"
+],
+"lignes": [
+[
+"Relecture des citations décisives",
+"u632c554917",
+"avant toute conclusion"
+],
+[
+"Vérification des conversions",
+"u632c554917",
+"avant toute conclusion"
+],
+[
+"Examen des éléments à décharge",
+"u632c554917",
+"avant toute conclusion"
+],
+[
+"Arbitrage des désaccords",
+"u632c554917",
+"avant toute conclusion"
+]
+]
+}
+},
+{
+"module": "M05",
+"bloc": {
+"type": "tableau",
+"titre": "Registre des pièces",
+"colonnes": [
+"Pièce",
+"Titre",
+"Format",
+"Producteur",
+"Date",
+"Cote",
+"À compléter"
+],
+"lignes": [
+[
+{
+"ref": "S001"
+},
+"a.txt",
+"text/plain",
+null,
+null,
+null,
+"origine déclarée, producteur, date, moyen d'accès"
+],
+[
+{
+"ref": "S002"
+},
+"b.txt",
+"text/plain",
+null,
+null,
+null,
+"origine déclarée, producteur, date, moyen d'accès"
+],
+[
+{
+"ref": "S003"
+},
+"c.txt",
+"text/plain",
+null,
+null,
+null,
+"origine déclarée, producteur, date, moyen d'accès"
+]
+]
+}
+},
+{
+"module": "M06",
+"bloc": {
+"type": "tableau",
+"titre": "Recherches infructueuses",
+"colonnes": [
+"Requête",
+"Périmètre",
+"Date",
+"Résultat",
+"Constat"
+],
+"lignes": [
+[
+"\"W 120\"",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"\"Le Registre des marées\" 1998..1999",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"\"Registre des marées\" 1998..1999",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"\"Le Registre des marées\" annexe",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"\"Le Registre des marées\" pièce jointe",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"\"Le Registre des marées\" erratum",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"\"Le Registre des marées\" rectificatif",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"\"Le Registre des marées\" version modifiée",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"inventaire Service du port \"W 120\" 1998..1999",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"\"Le Registre des marées\" panne du marégraphe",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+],
+[
+"panne du marégraphe 1998..1999",
+"catalogue en ligne, fonds W, 1998 à 1999",
+"2020-01-10",
+"vide",
+""
+]
+]
+}
+},
+{
+"module": "M07",
+"bloc": {
+"type": "tableau",
+"titre": "Éléments sensibles de S001",
+"colonnes": [
+"Repère",
+"Catégorie",
+"Texte lu",
+"Confiance",
+"Image"
+],
+"lignes": [
+[
+{
+"ref": "S001@2:img1"
+},
+"locuteur",
+"R :",
+86,
+{
+"etat": "a_controler",
+"texte": "a controler"
+}
+],
+[
+{
+"ref": "S001@2:img1"
+},
+"negation",
+"n'était",
+91,
+{
+"etat": "lu_sans_controle",
+"texte": "lu sans controle"
+}
+],
+[
+{
+"ref": "S001@2:img1"
+},
+"negation",
+"pas",
+96,
+{
+"etat": "lu_sans_controle",
+"texte": "lu sans controle"
+}
+],
+[
+{
+"ref": "S001@2:img1"
+},
+"heure",
+"21h07",
+96,
+{
+"etat": "lu_sans_controle",
+"texte": "lu sans controle"
+}
+],
+[
+{
+"ref": "S001@2:img1"
+},
+"nom",
+"Martin",
+96,
+{
+"etat": "lu_sans_controle",
+"texte": "lu sans controle"
+}
+],
+[
+{
+"ref": "S001@2:img1"
+},
+"decimale",
+"1,80",
+93,
+{
+"etat": "lu_sans_controle",
+"texte": "lu sans controle"
+}
+]
+]
+}
+},
+{
+"module": "M08",
+"bloc": {
+"type": "tableau",
+"titre": "Chaînes, du dernier récit au premier",
+"colonnes": [
+"Passage",
+"Chaîne",
+"Origine"
+],
+"lignes": [
+[
+{
+"ref": "S001@1:L01"
+},
+"S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S003@1:L01"
+},
+"S003@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S004@1:L01"
+},
+"S004@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S005@1:L01"
+},
+"S005@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S006@1:L01"
+},
+"S006@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S007@1:L01"
+},
+"S007@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S008@1:L01"
+},
+"S008@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S009@1:L01"
+},
+"S009@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S010@1:L01"
+},
+"S010@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S011@1:L01"
+},
+"S011@1:L01 ← S001@1:L01",
+"S001@1:L01"
+],
+[
+{
+"ref": "S012@1:L01"
+},
+"S012@1:L01 ← S001@1:L01",
+"S001@1:L01"
+]
+]
+}
+},
+{
+"module": "M09",
+"bloc": {
+"type": "tableau",
+"titre": "Propositions",
+"colonnes": [
+"N°",
+"Énoncé",
+"Nature",
+"Polarité",
+"Certitude",
+"Assertion"
+],
+"lignes": [
+[
+1,
+"Le répondant ne sait plus si la porte était ouverte",
+"declaration",
+"indeterminee",
+"ne_sait_plus",
+{
+"ref": "A001"
+}
+]
+]
+}
+},
+{
+"module": "M10",
+"bloc": {
+"type": "tableau",
+"titre": "Décisions",
+"colonnes": [
+"Décision",
+"Entités",
+"Justification",
+"À revoir"
+],
+"lignes": [
+[
+"fusionner",
+"ENT01, ENT02",
+"même fonction au registre",
+"E001, E002"
+],
+[
+"annuler la fusion",
+"ENT01, ENT02",
+"deux lieux au même instant",
+"E001, E002"
+]
+]
+}
+},
+{
+"module": "M11",
+"bloc": {
+"type": "tableau",
+"titre": "Croisement",
+"colonnes": [
+"Acte",
+"Entité",
+"Situation",
+"Détail"
+],
+"lignes": [
+[
+"ouverture",
+{
+"ref": "ENT01"
+},
+"indéterminée",
+"Droit d'accès : oui; Connaissance : inconnu"
+],
+[
+"ouverture",
+{
+"ref": "ENT02"
+},
+"indéterminée",
+"Droit d'accès : inconnu; Connaissance : oui"
+]
+]
+}
+},
+{
+"module": "M12",
+"bloc": {
+"type": "tableau",
+"titre": "Bornes",
+"colonnes": [
+"Repère",
+"Événement",
+"Remarque"
+],
+"lignes": [
+[
+"Dernière borne solide",
+{
+"ref": "E001"
+},
+"contact direct vérifié"
+],
+[
+"Plus tardif, contesté",
+{
+"ref": "E002"
+},
+"activité technique non attribuée à une personne"
+]
+]
+}
+},
+{
+"module": "M13",
+"bloc": {
+"type": "tableau",
+"titre": "Qui a introduit le détail",
+"colonnes": [
+"Détail",
+"Première occurrence",
+"Introduit par",
+"Repris par la personne",
+"Constat"
+],
+"lignes": [
+[
+"sac rouge",
+{
+"ref": "S001@1:L03"
+},
+{
+"etat": "contestee",
+"texte": "la question"
+},
+"non",
+"Introduit par la question. Il ne vaut pas souvenir spontané."
+],
+[
+"quai",
+{
+"ref": "S001@1:L02"
+},
+"la personne",
+"non",
+"Apporté par la personne, en réponse à une question qui ne le nommait pas."
+]
+]
+}
+},
+{
+"module": "M14",
+"bloc": {
+"type": "tableau",
+"titre": "Formulations : départ",
+"colonnes": [
+"Entretien",
+"Passage",
+"Mots",
+"Question",
+"Nuances"
+],
+"lignes": [
+[
+"ENTR01",
+{
+"ref": "S001@1:L02"
+},
+"R : À 19 h.",
+{
+"ref": "S001@1:L01"
+},
+""
+],
+[
+"ENTR02",
+{
+"ref": "S002@1:L02"
+},
+"R : Je crois que c'était vers 20 h.",
+{
+"ref": "S002@1:L01"
+},
+"Je crois, vers"
+]
+]
+}
+},
+{
+"module": "M15",
+"bloc": {
+"type": "tableau",
+"titre": "Ce que chacun pouvait percevoir",
+"colonnes": [
+"Observateur",
+"Assertion",
+"Nature",
+"État décrit",
+"Visibilité",
+"Inconnu"
+],
+"lignes": [
+[
+"T1",
+{
+"ref": "A001"
+},
+"observation personnelle",
+"fermée",
+"position de l'observateur ou de l'objet inconnue",
+"position, direction du regard, ouverture du champ, portée, conditions de perception"
+],
+[
+"T2",
+{
+"ref": "A002"
+},
+"observation personnelle",
+"ouverte",
+"position de l'observateur ou de l'objet inconnue",
+"position, direction du regard, ouverture du champ, portée, conditions de perception"
+]
+]
+}
+},
+{
+"module": "M16",
+"bloc": {
+"type": "tableau",
+"titre": "Critères de comparabilité",
+"colonnes": [
+"Critère",
+"A003",
+"A004",
+"Confirmé",
+"Motif"
+],
+"lignes": [
+[
+"même personne ou entité",
+null,
+null,
+{
+"etat": "verifie",
+"texte": "oui"
+},
+"confirmé sur pièces"
+],
+[
+"même objet",
+"porte du hangar",
+"porte du hangar",
+{
+"etat": "verifie",
+"texte": "oui"
+},
+"confirmé sur pièces"
+],
+[
+"même état ou même action",
+null,
+null,
+{
+"etat": "verifie",
+"texte": "oui"
+},
+"confirmé sur pièces"
+],
+[
+"même instant",
+"21 h 07",
+"21 h 07",
+{
+"etat": "verifie",
+"texte": "oui"
+},
+"confirmé sur pièces"
+],
+[
+"mêmes unités",
+null,
+null,
+{
+"etat": "verifie",
+"texte": "oui"
+},
+"confirmé sur pièces"
+],
+[
+"mêmes sens des termes",
+null,
+null,
+{
+"etat": "verifie",
+"texte": "oui"
+},
+"confirmé sur pièces"
+]
+]
+}
+},
+{
+"module": "M17",
+"bloc": {
+"type": "tableau",
+"titre": "Occurrences",
+"colonnes": [
+"Nom",
+"Expression exacte",
+"Passage",
+"Locuteur",
+"Événement",
+"Type",
+"Qualité",
+"Usage comme borne"
+],
+"lignes": [
+[
+"audition",
+"vers 21 h 30",
+{
+"ref": "S001@1:L01"
+},
+"A",
+"Départ de la personne",
+"depart",
+"estimee",
+{
+"etat": "interdite",
+"texte": "première occurrence estimee; heure approchée dans la chaîne"
+}
+],
+[
+"rapport",
+"21 h 30",
+{
+"ref": "S002@1:L01"
+},
+null,
+"Arrivée au quai",
+"arrivee",
+"rapportee",
+{
+"etat": "interdite",
+"texte": "première occurrence estimee; heure approchée dans la chaîne; approximation devenue exacte; evenement change; temoin change"
+}
+],
+[
+"badge",
+"21 h 12 min 08 s",
+{
+"ref": "S001@1:L03"
+},
+null,
+"Passage du portail",
+"enregistrement",
+"mesuree",
+{
+"etat": "utilisable",
+"texte": "borne utilisable"
+}
+]
+]
+}
+},
+{
+"module": "M18",
+"bloc": {
+"type": "tableau",
+"titre": "Heures brutes et de référence",
+"colonnes": [
+"Lecture",
+"Affichage",
+"Passage",
+"Référence au plus tôt",
+"Référence au plus tard"
+],
+"lignes": [
+[
+"silhouette",
+"21 h 04 min 30 s",
+{
+"ref": "S001@1:L01"
+},
+"21 h 07 min 15 s",
+"21 h 07 min 45 s"
+],
+[
+"lumière",
+"21 h 05 min 30 s",
+{
+"ref": "S001@1:L02"
+},
+"21 h 08 min 15 s",
+"21 h 08 min 45 s"
+]
+]
+}
+},
+{
+"module": "M19",
+"bloc": {
+"type": "tableau",
+"titre": "Variantes sans modifier les sources",
+"colonnes": [
+"Variante",
+"Contraintes retirées",
+"Résultat",
+"Déficit (s)"
+],
+"lignes": [
+[
+"sans plafond",
+"I3",
+{
+"etat": "coherent",
+"texte": "coherent"
+},
+null
+],
+[
+"sans I1",
+"I1",
+{
+"etat": "coherent",
+"texte": "coherent"
+},
+null
+],
+[
+"sans I2",
+"I2",
+{
+"etat": "coherent",
+"texte": "coherent"
+},
+null
+],
+[
+"sans I3",
+"I3",
+{
+"etat": "coherent",
+"texte": "coherent"
+},
+null
+]
+]
+}
+},
+{
+"module": "M20",
+"bloc": {
+"type": "tableau",
+"titre": "Sensibilité : durée minimale",
+"colonnes": [
+"Variation (s)",
+"Résultat",
+"Déficit (s)"
+],
+"lignes": [
+[
+-361,
+{
+"etat": "parametres_impossibles",
+"texte": "parametres impossibles"
+},
+null
+],
+[
+-360,
+{
+"etat": "compatible",
+"texte": "compatible"
+},
+0
+],
+[
+-359,
+{
+"etat": "compatible",
+"texte": "compatible"
+},
+0
+],
+[
+0,
+{
+"etat": "compatible",
+"texte": "compatible"
+},
+0
+],
+[
+59,
+{
+"etat": "compatible",
+"texte": "compatible"
+},
+0
+],
+[
+60,
+{
+"etat": "compatible",
+"texte": "compatible"
+},
+0
+],
+[
+61,
+{
+"etat": "incompatible",
+"texte": "incompatible"
+},
+1
+]
+]
+}
+},
+{
+"module": "M22",
+"bloc": {
+"type": "tableau",
+"titre": "Essais dans la fenêtre",
+"colonnes": [
+"Itinéraire",
+"Interruption",
+"Résultat",
+"Contrainte violée"
+],
+"lignes": [
+[
+"court",
+"sans interruption",
+{
+"etat": "compatible",
+"texte": "compatible"
+},
+null
+],
+[
+"court",
+"salut",
+{
+"etat": "incompatible",
+"texte": "incompatible"
+},
+"L'arrivée dépasse l'échéance."
+],
+[
+"long",
+"sans interruption",
+{
+"etat": "incompatible",
+"texte": "incompatible"
+},
+"L'arrivée dépasse l'échéance."
+],
+[
+"long",
+"salut",
+{
+"etat": "incompatible",
+"texte": "incompatible"
+},
+"L'arrivée dépasse l'échéance."
+]
+]
+}
+},
+{
+"module": "M23",
+"bloc": {
+"type": "tableau",
+"titre": "Ce qui est établi",
+"colonnes": [
+"Niveau",
+"Statut",
+"Pièce"
+],
+"lignes": [
+[
+"voir une zone",
+{
+"etat": "etabli_par_piece",
+"texte": "etabli par piece"
+},
+{
+"ref": "S001@1:L03"
+}
+],
+[
+"remarquer l'objet",
+{
+"etat": "etabli_par_piece",
+"texte": "etabli par piece"
+},
+{
+"ref": "S001@1:L03"
+}
+],
+[
+"l'identifier",
+{
+"etat": "etabli_par_piece",
+"texte": "etabli par piece"
+},
+{
+"ref": "S001@1:L03"
+}
+],
+[
+"s'en souvenir",
+{
+"etat": "non_etabli",
+"texte": "non etabli"
+},
+null
+]
+]
+}
+},
+{
+"module": "M24",
+"bloc": {
+"type": "tableau",
+"titre": "Qui pouvait percevoir ?",
+"colonnes": [
+"Personne",
+"Qualification",
+"Motif",
+"Passage"
+],
+"lignes": [
+[
+"voisine",
+{
+"etat": "silence_non_interprete",
+"texte": "silence non interprete"
+},
+"aucune question connue sur ce point : son silence ne dit rien",
+null
+],
+[
+"gardien",
+{
+"etat": "non_detection_explicite",
+"texte": "non detection explicite"
+},
+"interrogé, sur place, en mesure de percevoir, dit ne rien avoir perçu",
+{
+"ref": "S001@1:L05"
+}
+]
+]
+}
+},
+{
+"module": "M25",
+"bloc": {
+"type": "tableau",
+"titre": "Registre",
+"colonnes": [
+"Vue",
+"Série",
+"Numéro",
+"Cote",
+"Date déclarée",
+"Support"
+],
+"lignes": [
+[
+"a1 : Vue a1",
+"A",
+"1",
+null,
+null,
+{
+"ref": "S001"
+}
+],
+[
+"a2 : Vue a2",
+"A",
+"2",
+null,
+null,
+{
+"ref": "S001"
+}
+],
+[
+"b1 : Vue b1",
+"B",
+"1",
+null,
+null,
+{
+"ref": "S001"
+}
+],
+[
+"b2 : Vue b2",
+"B",
+"2",
+null,
+null,
+{
+"ref": "S001"
+}
+],
+[
+"a1x : Vue a1x",
+null,
+null,
+null,
+null,
+{
+"ref": "S001"
+}
+]
+]
+}
+},
+{
+"module": "M26",
+"bloc": {
+"type": "tableau",
+"titre": "Alignement, décalage 3 s",
+"colonnes": [
+"Repère",
+"A (s)",
+"B (s)",
+"Résidu (s)",
+"Accord"
+],
+"lignes": [
+[
+"claquement",
+10,
+13,
+0,
+"oui"
+],
+[
+"sirène",
+70,
+75,
+2,
+{
+"etat": "ecart",
+"texte": "non"
+}
+]
+]
+}
+},
+{
+"module": "M27",
+"bloc": {
+"type": "tableau",
+"titre": "De l'événement à la personne",
+"colonnes": [
+"Niveau",
+"Valeur",
+"État",
+"Passage"
+],
+"lignes": [
+[
+"compte",
+"C1",
+"établi",
+{
+"ref": "S001@1:L01"
+}
+],
+[
+"appareil",
+"T1",
+"établi",
+{
+"ref": "S001@1:L01"
+}
+],
+[
+"point d acces",
+null,
+"indéterminé",
+null
+],
+[
+"utilisateur",
+null,
+"indéterminé",
+null
+],
+[
+"action humaine",
+null,
+"indéterminé",
+null
+]
+]
+}
+},
+{
+"module": "M28",
+"bloc": {
+"type": "tableau",
+"titre": "Maillons",
+"colonnes": [
+"Maillon",
+"État"
+],
+"lignes": [
+[
+"production",
+"établi"
+],
+[
+"conservation",
+"établi"
+],
+[
+"couverture et détection",
+"établi"
+],
+[
+"compte rendu",
+"établi"
+]
+]
+}
+},
+{
+"module": "M29",
+"bloc": {
+"type": "tableau",
+"titre": "Échéances de « demain à midi »",
+"colonnes": [
+"Rédaction",
+"Échéance",
+"Lecture"
+],
+"lignes": [
+[
+"2014-06-02",
+"mardi 2014-06-03 à 12:00:00",
+"demain"
+],
+[
+"2014-06-03",
+"mercredi 2014-06-04 à 12:00:00",
+"demain"
+]
+]
+}
+},
+{
+"module": "M30",
+"bloc": {
+"type": "tableau",
+"titre": "Branches",
+"colonnes": [
+"Branche",
+"Situation",
+"Conflit",
+"Condition"
+],
+"lignes": [
+[
+"H01 note",
+"en conflit sous condition",
+"disponible au plus tôt le 2014-06-12 par note interne, rédaction au plus tard le 2014-06-10",
+"si note interne est le seul canal"
+],
+[
+"H02 autre canal",
+"réalisable",
+null,
+null
+]
+]
+}
+},
+{
+"module": "M31",
+"bloc": {
+"type": "tableau",
+"titre": "Correspondances, 1 suite(s) essayée(s)",
+"colonnes": [
+"Groupe",
+"Suite",
+"Sans normalisation",
+"Avec normalisation"
+],
+"lignes": [
+[
+"reference",
+"au vieux port",
+"1 sur 4 fenêtres, 1 texte(s)",
+"2 sur 4 fenêtres, 1 texte(s)"
+],
+[
+"temoin exterieur",
+"au vieux port",
+"0 sur 5 fenêtres, 0 texte(s)",
+"0 sur 5 fenêtres, 0 texte(s)"
+]
+]
+}
+},
+{
+"module": "M32",
+"bloc": {
+"type": "tableau",
+"titre": "Diffusion, écrit daté du 2014-05-05",
+"colonnes": [
+"Édition",
+"Date",
+"Lieu et canal",
+"Constat",
+"Passage"
+],
+"lignes": [
+[
+"1er mai",
+"2014-05-01",
+"port, papier",
+"antérieure à l'écrit",
+{
+"ref": "S002@1:L02"
+}
+],
+[
+"8 mai",
+"2014-05-08",
+"port, papier",
+"postérieure à l'écrit : elle n'explique pas un emprunt antérieur",
+{
+"ref": "S002@1:L02"
+}
+]
+]
+}
+},
+{
+"module": "M33",
+"bloc": {
+"type": "tableau",
+"titre": "Résultats par élément",
+"colonnes": [
+"Élément",
+"Constat",
+"Résultat",
+"Passage"
+],
+"lignes": [
+[
+"Veste",
+"sans résultat documenté",
+null,
+null
+],
+[
+"Prélèvement interne",
+"résultat documenté",
+"négatif",
+{
+"ref": "S001@1:L04"
+}
+],
+[
+"Prélèvement externe",
+"sans résultat documenté",
+null,
+null
+]
+]
+}
+},
+{
+"module": "M34",
+"bloc": {
+"type": "tableau",
+"titre": "Ce que le rapport établit, champ par champ",
+"colonnes": [
+"Champ",
+"Conclusion",
+"Passage"
+],
+"lignes": [
+[
+"Contribution possible",
+"contribution possible",
+{
+"ref": "S001@1:L01"
+}
+],
+[
+"Nature du matériau",
+"indéterminé",
+null
+],
+[
+"Mode de dépôt",
+"indéterminé",
+null
+],
+[
+"Période du dépôt",
+"indéterminé",
+null
+],
+[
+"Activité",
+"indéterminé",
+null
+],
+[
+"Attribution de l'acte",
+"indéterminée",
+null
+]
+]
+}
+},
+{
+"module": "M35",
+"bloc": {
+"type": "tableau",
+"titre": "Traces",
+"colonnes": [
+"Trace",
+"Collecte",
+"Niveau de comparaison",
+"Groupe",
+"Passage"
+],
+"lignes": [
+[
+"Fibre bleue 1",
+"emballage 2",
+"ressemblance visuelle",
+{
+"ref": "G01"
+},
+{
+"ref": "S001@1:L01"
+}
+],
+[
+"Fibre bleue 2",
+"emballage 2",
+"ressemblance visuelle",
+{
+"ref": "G01"
+},
+{
+"ref": "S001@1:L01"
+}
+],
+[
+"Fibre bleue 3",
+"emballage 2",
+"ressemblance visuelle",
+{
+"ref": "G01"
+},
+{
+"ref": "S001@1:L01"
+}
+]
+]
+}
+},
+{
+"module": "M36",
+"bloc": {
+"type": "tableau",
+"titre": "Avis",
+"colonnes": [
+"Avis",
+"Nature",
+"Passage",
+"Texte"
+],
+"lignes": [
+[
+"un, 1",
+"constat",
+{
+"ref": "S001@1:L03"
+},
+"Constat de l'état du corps."
+],
+[
+"deux, 1",
+"interpretation",
+{
+"ref": "S001@1:L05"
+},
+"Second avis, délai de 10 à 12 h."
+]
+]
+}
+},
+{
+"module": "M37",
+"bloc": {
+"type": "tableau",
+"titre": "Branches",
+"colonnes": [
+"Hypothèse",
+"Proposition",
+"Meilleur argument",
+"Objection",
+"Ferait réviser"
+],
+"lignes": [
+[
+{
+"ref": "H01"
+},
+"Passage à pied",
+"Le plus simple",
+"Non vérifié",
+"Séquence continue"
+],
+[
+{
+"ref": "H02"
+},
+"Passage",
+"Le plus simple",
+"Non vérifié",
+"Séquence continue"
+],
+[
+{
+"ref": "H03"
+},
+"Aucun passage",
+"Le plus simple",
+"Non vérifié",
+"Séquence continue"
+]
+]
+}
+},
+{
+"module": "M38",
+"bloc": {
+"type": "tableau",
+"titre": "Premier point qui les départage",
+"colonnes": [
+"Hypothèse",
+"Observable"
+],
+"lignes": [
+[
+{
+"ref": "H01"
+},
+"image continue"
+],
+[
+{
+"ref": "H02"
+},
+"véhicule au quai"
+],
+[
+"Test",
+"images du quai"
+]
+]
+}
+},
+{
+"module": "M39",
+"bloc": {
+"type": "tableau",
+"titre": "Issues écrites d'avance",
+"colonnes": [
+"Issue",
+"Décision"
+],
+"lignes": [
+[
+"Favorable",
+"Autre décision écrite après coup"
+],
+[
+"Défavorable",
+"La marche reste incompatible"
+],
+[
+"Inexploitable",
+"Garder les variantes ouvertes"
+]
+]
+}
+},
+{
+"module": "M40",
+"bloc": {
+"type": "tableau",
+"titre": "Lecture de la matrice",
+"colonnes": [
+"Constat",
+"Éléments"
+],
+"lignes": [
+[
+"Pivots discriminants",
+"aucun"
+],
+[
+"Expliqué par toutes",
+"G01"
+],
+[
+"Expliqué par aucune",
+"aucun"
+],
+[
+"Hypothèses non départagées",
+"H01, H02"
+]
+]
+}
+},
+{
+"module": "M41",
+"bloc": {
+"type": "tableau",
+"titre": "Recalcul à tolérance commune",
+"colonnes": [
+"Critère",
+"Tolérances",
+"Première",
+"Rivale"
+],
+"lignes": [
+[
+"marge horaire",
+"initiales",
+"compatible",
+"déficit 3"
+],
+[
+"marge horaire",
+"commune, 5 min",
+"compatible",
+"compatible"
+],
+[
+"marge horaire",
+"commune, 0 min",
+"déficit 4",
+"déficit 3"
+]
+]
+}
+},
+{
+"module": "M42",
+"bloc": {
+"type": "tableau",
+"titre": "Solidité sur les essais décrits",
+"colonnes": [
+"Conclusion",
+"Classement",
+"Essais",
+"Dépend de"
+],
+"lignes": [
+[
+"trajet M20-01 : incompatible",
+"sensible",
+5,
+""
+],
+[
+"Lumière au quai",
+"sensible",
+1,
+"G01"
+],
+[
+"Porte ouverte",
+"stable sur les essais",
+1,
+""
+]
+]
+}
+},
+{
+"module": "M43",
+"bloc": {
+"type": "tableau",
+"titre": "Divergences",
+"colonnes": [
+"Passage",
+"Genre",
+"Nature",
+"Décision"
+],
+"lignes": [
+[
+{
+"ref": "S001@1:l1"
+},
+"bornes",
+{
+"etat": "a_revoir",
+"texte": "À qualifier"
+},
+null
+],
+[
+{
+"ref": "S001@1:l2"
+},
+"absent de la seconde",
+{
+"etat": "a_revoir",
+"texte": "À qualifier"
+},
+null
+],
+[
+{
+"ref": "S001@1:l3"
+},
+"absent de la premiere",
+{
+"etat": "a_revoir",
+"texte": "À qualifier"
+},
+null
+]
+]
+}
+},
+{
+"module": "M44",
+"bloc": {
+"type": "tableau",
+"titre": "Comparaison, sans lien entre dossiers",
+"colonnes": [
+"Critère",
+"Extraits",
+"Constat",
+"Fréquence",
+"Origine"
+],
+"lignes": [
+[
+"formule",
+"DOS-0045, a1 / DOS-0046, b1",
+"semblable",
+"rarete inconnue",
+{
+"etat": "dependant",
+"texte": "Reprise d'une même source"
+}
+],
+[
+"moment",
+"DOS-0045, a1 / DOS-0046, b1",
+"different",
+"rarete inconnue",
+"Aucune origine commune connue"
+]
+]
+}
+},
+{
+"module": "M45",
+"bloc": {
+"type": "tableau",
+"titre": "À faire",
+"colonnes": [
+"Contrôle",
+"Responsable",
+"Échéance",
+"Arrêt ou reprise"
+],
+"lignes": [
+[
+"registre",
+"responsable du dossier",
+"2026-05-02",
+"copie obtenue ou refus écrit"
+],
+[
+"archive",
+"responsable du dossier",
+"2026-05-02",
+"copie obtenue ou refus écrit"
+],
+[
+"comparaison",
+"En attente",
+"pièce manquante",
+"réception de la pièce"
+]
+]
+}
+},
+{
+"module": "M46",
+"bloc": {
+"type": "tableau",
+"titre": "Suivi",
+"colonnes": [
+"Étape",
+"Date",
+"Interlocuteur",
+"Réponse"
+],
+"lignes": [
+[
+"non envoyee",
+null,
+null,
+null
+],
+[
+"refus",
+"2026-06-01",
+null,
+"pages nominatives seulement"
+]
+]
+}
+},
+{
+"module": "M47",
+"bloc": {
+"type": "tableau",
+"titre": "Gain attendu",
+"colonnes": [
+"Hypothèse",
+"Si confirmé",
+"Si différent"
+],
+"lignes": [
+[
+{
+"ref": "H01"
+},
+"branche maintenue",
+"branche à revoir"
+]
+]
+}
+},
+{
+"module": "M48",
+"bloc": {
+"type": "tableau",
+"titre": "Détails suggérés",
+"colonnes": [
+"Question",
+"Apporte",
+"Forme ouverte"
+],
+"lignes": [
+[
+"Que vous rappelez-vous de ce passage ?",
+"rien",
+null
+],
+[
+"Comment était l'endroit à ce moment ?",
+"rien",
+null
+],
+[
+"Comment est venue la connaissance de ce point ?",
+"rien",
+null
+],
+[
+"Quels repères aident à dater ce moment ?",
+"rien",
+null
+],
+[
+"Qu'est-ce qui a été vécu, et qu'est-ce qui a été appris ensuite ?",
+"rien",
+null
+],
+[
+"Avez-vous vu le manteau bleu à 21 h ?",
+"bleu (couleur), 21 h (heure), Avez-vous (question fermée)",
+"Que vous rappelez-vous de ce passage ?"
+]
+]
+}
+},
+{
+"module": "M49",
+"bloc": {
+"type": "tableau",
+"titre": "Recalculs",
+"colonnes": [
+"Fiche",
+"Avant",
+"Après",
+"Sections changées",
+"Gestes humains à revoir"
+],
+"lignes": [
+[
+{
+"ref": "M18-01"
+},
+3,
+5,
+"aucune",
+"M18.1"
+],
+[
+{
+"ref": "M19-01"
+},
+1,
+1,
+"aucune",
+"M19.1"
+],
+[
+{
+"ref": "M20-01"
+},
+4,
+8,
+"M20.1, M20.2, M20.3, M20.4",
+""
+]
+]
+}
+},
+{
+"module": "M50",
+"bloc": {
+"type": "tableau",
+"titre": "Situation",
+"colonnes": [
+"Piste",
+"Situation",
+"Résultat"
+],
+"lignes": [
+[
+{
+"ref": "T01"
+},
+"blocage documentaire",
+"L'annexe n'est pas au dossier"
+]
+]
+}
+},
+{
+"module": "M51",
+"bloc": {
+"type": "tableau",
+"titre": "2. Prochaine vérification",
+"colonnes": [
+"Action",
+"Document",
+"Responsable",
+"Changerait",
+"Limite"
+],
+"lignes": [
+[
+"Rechercher une séquence vidéo continue",
+"vidéo entre les deux repères",
+"responsable du dossier",
+"la continuité du passage",
+"images lacunaires"
+]
+]
+}
+},
+{
+"module": "M52",
+"bloc": {
+"type": "tableau",
+"titre": "Contrôles",
+"colonnes": [
+"Contrôle",
+"Résultat"
+],
+"lignes": [
+[
+"Citations conformes au support",
+2
+],
+[
+"Citations infidèles",
+"aucune"
+],
+[
+"Originaux absents ou altérés",
+"aucun"
+],
+[
+"Non faits",
+"relecture des unités et des signes"
+]
+]
+}
+},
+{
+"module": "M01",
+"bloc": {
+"type": "texte",
+"titre": "Question",
+"paragraphes": [
+"Qui est le meurtrier du quai ce soir-là ?",
+"Événement : dépôt d'un courrier. Période : 4 mai. Précision : à l'heure.",
+"Libellé neutre proposé : Qui est le personne en cause du quai ce soir-là ?"
+]
+}
+},
+{
+"module": "M02",
+"bloc": {
+"type": "texte",
+"titre": "Empreinte du lot",
+"paragraphes": [
+"cd7309589d2b0fc8f6d52c41947d9d45242fbbde2fe3599e62f1cecbb9b9e442",
+"2 fragment(s), 2 substitution(s). Droits relus au moment de chaque envoi."
+]
+}
+},
+{
+"module": "M05",
+"bloc": {
+"type": "texte",
+"titre": "Portée de l'empreinte",
+"paragraphes": [
+"Une empreinte établit que les octets n'ont pas changé depuis leur réception. Elle ne dit rien de l'authenticité du document."
+]
+}
+},
+{
+"module": "M06",
+"bloc": {
+"type": "texte",
+"titre": "Portée",
+"paragraphes": [
+"11 requête(s) exécutée(s) sur 11. Un résultat vide décrit le périmètre interrogé à sa date, rien de plus."
+]
+}
+},
+{
+"module": "M12",
+"bloc": {
+"type": "texte",
+"titre": "À vérifier d'abord",
+"paragraphes": [
+"trajet après 18 h",
+"Pièce : vidéo du quai"
+]
+}
+},
+{
+"module": "M13",
+"bloc": {
+"type": "texte",
+"titre": "Limite",
+"paragraphes": [
+"L'effet de ces conditions sur le récit relève d'un professionnel habilité. Le logiciel ne l'évalue pas."
+]
+}
+},
+{
+"module": "M16",
+"bloc": {
+"type": "texte",
+"titre": "Propositions incompatibles",
+"paragraphes": [
+"La porte du hangar est ouverte",
+"La porte du hangar est fermée",
+"Périmètre : porte du hangar, lieu non précisé, 21 h 07.",
+"Ces deux propositions ne peuvent pas être vraies ensemble dans ce périmètre. Rien ici ne dit laquelle est fausse."
+]
+}
+},
+{
+"module": "M28",
+"bloc": {
+"type": "texte",
+"titre": "Portée de l'absence",
+"paragraphes": [
+"Absence sans valeur d'exclusion",
+"Hypothèses ouvertes : H01, H02",
+"Contrôle : autre caméra entre 20 h 04 et 20 h 11"
+]
+}
+},
+{
+"module": "M29",
+"bloc": {
+"type": "texte",
+"titre": "Message, fautes et ponctuation conservées",
+"paragraphes": [
+"Payez 300 puis 250, soit 560 au total.",
+"Réponse demain à midi."
+]
+}
+},
+{
+"module": "M37",
+"bloc": {
+"type": "texte",
+"titre": "Question commune",
+"paragraphes": [
+"La silhouette en B peut-elle être R ?",
+"Proposition : R a marché de A à B",
+"Contraire : Une autre personne est passée en B",
+"Objet : silhouette. Lieu : repère B. Période : la soirée."
+]
+}
+},
+{
+"module": "M39",
+"bloc": {
+"type": "texte",
+"titre": "Critère de lecture",
+"paragraphes": [
+"registre d'horloge, caméra de B, la séquence",
+"retard en secondes, seuil 165 s",
+"Inutilisable si : période non couverte"
+]
+}
+},
+{
+"module": "M41",
+"bloc": {
+"type": "texte",
+"titre": "Contre-conclusion",
+"paragraphes": [
+"À tolérance égale, rien ne départage les deux lectures.",
+"Objection conservée : horloge non vérifiée"
+]
+}
+},
+{
+"module": "M43",
+"bloc": {
+"type": "texte",
+"titre": "Statut de la seconde lecture",
+"paragraphes": [
+"Relecture informee.",
+"exposition declaree à H01",
+"Une lecture distincte n'est pas un témoin de plus, et aucune indépendance de pensée n'est établie."
+]
+}
+},
+{
+"module": "M44",
+"bloc": {
+"type": "texte",
+"titre": "Cadre de comparaison",
+"paragraphes": [
+"Affaires : DOS-0046. Période : une année.",
+"Corpus : départs signalés. Nombre de cas : inconnu.",
+"Sélection : cité dans la presse"
+]
+}
+},
+{
+"module": "M46",
+"bloc": {
+"type": "texte",
+"titre": "Brouillon, non envoyé",
+"paragraphes": [
+"À l'attention de : Service des archives [destinataire à vérifier]",
+"Objet : demande de communication, référence W-112/4",
+"Madame, Monsieur,",
+"Dans le cadre d'une recherche documentaire. Je souhaite obtenir la communication du document suivant : Registre d'horloge, pour la période du 2014-05-01 au 2014-05-31, annexe « caméra B ». La partie suivante suffirait : la page de la soirée.",
+"Demande minimale : la seule page de la soirée. À défaut, je vous remercie de m'indiquer si vous pouvez proposer l'inventaire correspondant.",
+"Merci de m'indiquer une estimation des frais éventuels avant tout engagement.",
+"Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées."
+]
+}
+},
+{
+"module": "M47",
+"bloc": {
+"type": "texte",
+"titre": "Note technique préparatoire",
+"paragraphes": [
+"Question soumise : Une relecture des données brutes change-t-elle la conclusion ?",
+"Résultat antérieur : non concluant (S001@1:L02).",
+"Méthode antérieure : non précisée par le rapport.",
+"Points à confirmer : disponibilité à confirmer, conservation à confirmer, faisabilité, conservation, caractère destructif.",
+"Merci d'examiner aussi l'explication suivante : contamination ordinaire.",
+"Conditions à préciser : seuils d'analyse.",
+"Données utiles à la reproduction : tracés.",
+"Risque de résultat équivoque : mélange ininterprétable."
+]
+}
+},
+{
+"module": "M49",
+"bloc": {
+"type": "texte",
+"titre": "Pièce",
+"paragraphes": [
+"S006 : identique rejoue, 2 remise(s).",
+"État précédent figé à la révision 51."
+]
+}
+},
+{
+"module": "M51",
+"bloc": {
+"type": "texte",
+"titre": "Synthèse",
+"paragraphes": [
+"Le trajet est réalisable, horloge corrigée. Une vidéo continue est à rechercher. L'identité reste indéterminée."
+]
+}
+},
+{
+"module": "M52",
+"bloc": {
+"type": "texte",
+"titre": "Reprise",
+"paragraphes": [
+"Dernier lot : S001 et S002",
+"Première action : chercher la vidéo",
+"Commande : /REPRISE"
+]
+}
+}
+]

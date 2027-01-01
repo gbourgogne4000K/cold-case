@@ -34,10 +34,10 @@ export function Plan({ b, choisi, choisir, hauteur = 420 }: { b: BlocPlan; chois
   const M = 46, e = Math.min((largeur - 2 * M) / (x1 - x0 || 1), (hauteur - 2 * M) / (y1 - y0 || 1), 400)
   const dx = (largeur - (x1 - x0) * e) / 2, Ht = Math.min(hauteur, Math.max(170, (y1 - y0) * e + 2 * M)), dy = (Ht - (y1 - y0) * e) / 2
   const X = (v: Parameters<typeof n>[0]) => dx + (n(v) - x0) * e, Y = (v: Parameters<typeof n>[0]) => Ht - dy - (n(v) - y0) * e
-  const barre = graduations(0, 110 / e, 1).at(-1) || 110 / e
+  const p10 = 10 ** Math.floor(Math.log10(110 / e)), barre = [5, 2, 1].map((k) => k * p10).find((v) => v * e <= 110)!
   const clic = (l: string) => (choisir ? { tabIndex: 0, role: 'button', onClick: () => choisir(l), onKeyDown: surTouche(() => choisir(l)) } : {})
   const legende: Legende[] = [...new Map(segments.map((s) => [`${s.type}${s.suppose}`, { classe: `segment-legende ${s.type} ${s.suppose ? 'suppose' : ''}`, texte: libelle(s.type) + (s.suppose ? ', supposé' : '') }])).values(),
-    ...(points.some((p) => p.suppose) ? [{ classe: 'zone suppose', texte: 'Point supposé, contour pointillé' }] : []), ...[...new Set(zones.map((z) => z.etat).filter((x) => x))].map((z) => ({ classe: `zone zone-${ton(z)}`, texte: `Zone ${libelleMin(z!)}` }))]
+    ...(points.some((p) => p.suppose) ? [{ classe: 'zone suppose', texte: 'Point supposé, contour pointillé' }] : []), ...[...new Set(zones.map((z) => z.etat).filter((x) => x))].map((z) => ({ classe: `zone zone-${ton(z)}`, texte: `Zone : ${libelleMin(z!)}` }))]
   return (
     <Figure titre={b.titre} colonnes={colonnes} lignes={lignes} legende={legende} note={`Unité : ${b.unite}. Traits pleins mesurés, pointillés supposés.`}
       commandes={b.niveaux.length > 1 && <div className="bascule" role="group" aria-label="Niveau">{b.niveaux.map((v) => <button type="button" key={v} aria-pressed={v === actif} onClick={() => poser(v)}>{v}</button>)}</div>}>

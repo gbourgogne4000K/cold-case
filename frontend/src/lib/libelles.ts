@@ -2,7 +2,7 @@
 import { reduire } from './texte'
 
 const ACCENTUES = `
-accélération accès accessibilité activité activités agrandi altérée altérations âge âgé aîné ambiguë ambiguës ambiguïté annoncée annoncées annulée antérieur antérieure antériorité apparaît
+réussie réussies échouée métrique accélération accès accessibilité activité activités agrandi altérée altérations âge âgé aîné ambiguë ambiguës ambiguïté annoncée annoncées annulée antérieur antérieure antériorité apparaît
 appréciation approuvé approuvée arrêt arrêts arrivée arrivées arêtes attesté attestée attestés atténuation atteint audibilité authentifié autorisé autorisée autorisées avérée bloqué boîte
 calculé calculée calibré calibrée caractère catégorie catégories célibataire certifié chaîne chaînes chronométré cohérent cohérente cohérence coïncidence collecté commencé comparabilité
 comparée comparées complétée complété concernée concerné condamné confirmé confirmée conservé conservée consignée consigné constaté constatée consultée consulté contestée contesté contrôle
@@ -71,7 +71,7 @@ export function libelle(code: string | number | boolean | null | undefined): str
 }
 /** Nom d'une donnée enregistrée. Quelques mots n'ont pas le même sens comme clé que comme état. */
 const CLES: Record<string, string> = { reserve: 'Réserve', reserves: 'Réserves', reference: 'Référence', temoin: 'Témoin', extrait: 'Extrait', texte: 'Texte', plan: 'Plan', consigne: 'Consigne', a: 'A', b: 'B', de: 'De', ref: 'Repère', etat: 'État', calcul: 'Calcul', famille: 'Famille', image: 'Image' }
-export const libelleCle = (c: string) => (Object.hasOwn(CLES, c) ? CLES[c] : libelle(c))
+export const libelleCle = (c: string) => (Object.hasOwn(CLES, c) ? CLES[c] : libelle(/^[a-z]+( [a-z]+)+$/.test(c) ? c.replaceAll(' ', '_') : c))
 /** Même chose au fil d'une phrase. */
 export const libelleMin = (code: string | null | undefined) => {
   const t = libelle(code)
@@ -82,7 +82,7 @@ export type Ton = 'controle' | 'ecart' | 'revoir' | 'info' | 'neutre'
 const TONS: [Ton, RegExp][] = [
   ['revoir', /^(a_(re)?examiner|a_revoir|a_controler|a_remplir|a_reexaminer|a_traiter_vite|partiel(le)?|en_attente|attente.*|fragilisee|reserve(e)?|rasant|non_tranche|non_calibre|variation|quarantaine|lu_sans_controle|nouvelle_tentative|rapprochement|trop_ancien|demande_sans_reponse|non_detection_explicite|silence_.*|incertain(e)?|possible_.*|restreint|indetermine_droit)$/],
   ['ecart', /^(incompatible|contest.*|contredi.*|rejetee?|bloque|refusee?|interdite?|manquante?|ecart|dementi|invalide|illisible|non_reconnu|retire(e)?|echoue|conflit|masquee|geometriquement_impossible.*|parametres_impossibles|detection_impossible|ecartee.*|inexploitable|annule.*|altere.*|rompu|rupture|perimee|vue_masquee)$/],
-  ['controle', /^(realisee?|approuvee?|compatible|verifie.*|etabli.*|atteste|conforme|coherent|documentee|examine|pret|independante|identique|oui|libre|utilisable|accord|reussi|termine|repondu|teste|decisif|complet|degage|soutien|soutient|corrige|reference|clos)$/],
+  ['controle', /^(realisee?|approuvee?|compatible|verifie.*|etabli.*|atteste|conforme|coherent|documentee|examine|pret|independante|identique|oui|libre|utilisable|accord|reussie?|termine|repondu|teste|decisif|complet|degage|soutien|soutient|corrige|reference|clos)$/],
   ['info', /^(ouverte?|gelee?|en_cours|en_examen|possible|geometriquement_possible|revelee|prevue|calculee?|accessible_non_examine|appui_relatif|reste_possible|premiere_mention|rectifie|actif|planifie|encadre|prospective|autorise|public)$/],
 ]
 export function ton(etat: string | null | undefined): Ton {
@@ -95,7 +95,7 @@ export const CATEGORIES: Record<string, { un: string; des: string }> = {
   D: { un: 'Écart', des: 'Écarts' }, H: { un: 'Hypothèse', des: 'Hypothèses' }, T: { un: 'Test', des: 'Tests' }, J: { un: 'Décision', des: 'Décisions' }, CALC: { un: 'Calcul', des: 'Calculs' },
   MOD: { un: 'Fiche de module', des: 'Fiches de module' }, ENT: { un: 'Entité', des: 'Entités' }, ENTR: { un: 'Entretien', des: 'Entretiens' }, HOR: { un: 'Horloge', des: 'Horloges' }, SCENE: { un: 'Scène', des: 'Scènes' },
   MEDIA: { un: 'Média', des: 'Médias' }, OBJ: { un: 'Scellé ou objet', des: 'Scellés et objets' }, CORPUS: { un: 'Corpus', des: 'Corpus' }, VAR: { un: 'Variante', des: 'Variantes' },
-  CONF: { un: 'Confrontation', des: 'Confrontations' }, CONCL: { un: 'Conclusion', des: 'Conclusions' },
+  PISTE: { un: 'Piste à vérifier', des: 'Pistes à vérifier' }, CONF: { un: 'Confrontation', des: 'Confrontations' }, CONCL: { un: 'Conclusion', des: 'Conclusions' },
 }
 export const categorie = (c: string, n = 1) => { const x = CATEGORIES[c]; return x ? (n > 1 ? x.des : x.un) : c }
 export const categorieDe = (ref: string) => /^([A-Z]+)\d/.exec(ref)?.[1] ?? ''

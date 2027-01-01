@@ -132,7 +132,7 @@ type Libre = Record<string, unknown>
 export interface Reponses {
   'GET /sante': { base: string; initialise: boolean }
   'POST /initialisation': Profil; 'POST /session': Profil; 'GET /session': Profil; 'GET /utilisateurs': Compte[]
-  'GET /installation': Installation; 'POST /demonstration': { id: string; nouveau: boolean }; 'GET /methode': Module[]; 'GET /objets/schemas': Record<string, SchemaJson>
+  'GET /installation': Installation; 'POST /demonstration': { id: string; nouveau: boolean }; 'GET /methode': Module[]; 'GET /extensions': Module[]; 'GET /cases/{case}/extensions': { actives: Record<string, boolean>; operations: Operation[] }; 'GET /objets/schemas': Record<string, SchemaJson>
   'GET /cases': Dossier[]; 'POST /cases': Dossier; 'GET /cases/{case}': Dossier; 'PATCH /cases/{case}': Dossier
   'GET /cases/{case}/members': Membre[]; 'PUT /cases/{case}/members': Membre[]; 'DELETE /cases/{case}/members/{login}': Membre[]
   'GET /cases/{case}/sources': Bibliotheque; 'GET /cases/{case}/sources/{source}': Piece; 'GET /cases/{case}/sources/{source}/units': Unites

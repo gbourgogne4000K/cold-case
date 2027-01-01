@@ -5,6 +5,7 @@ import { adresse, appeler, type ErreurApi } from '../api/client'
 import type { DetailExecution, Evenement, PlanAgents, TacheVue } from '../api/modeles'
 import { useEcrire, useLire } from '../api/requetes'
 import { Propositions } from '../agents/Propositions'
+import { EtatTache, nomEtat } from '../agents/EtatTache'
 import { Tache } from '../agents/Tache'
 import { Bouton, Champ, Confirmation, Etat, Lecture, Onglets, Ref, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier } from '../composants/contextes'
@@ -68,7 +69,7 @@ export function Agents() {
           {peut('lancer') ? <Lancement key={commande ?? ''} commande={commande} lance={(d) => changer({ run: d.code }, { replace: true })} /> : <p className="absent">Votre rôle permet de suivre les tâches, pas d'en lancer.</p>}
           <Lecture q={runs} quoi="Lecture des exécutions">{(rs) => rs.length === 0 ? <Vide titre="Aucune exécution">Choisissez une commande, lisez l'aperçu du plan, puis lancez-le. Sans fournisseur configuré, les calculs du serveur partent et les lectures attendent votre travail.</Vide> : (
             <div className="liste-detail">
-              <ul className="liste-choix" aria-label="Exécutions">{rs.map((r) => <li key={r.code}><button type="button" aria-pressed={r.code === (run ?? rs[0].code)} onClick={() => changer({ run: r.code }, { replace: true })}><strong>{r.code}</strong><span>{r.commande}</span><Etat etat={r.etat} /><span className="secondaire">{afficherDate(r.cree_le)}</span></button></li>)}</ul>
+              <ul className="liste-choix" aria-label="Exécutions">{rs.map((r) => <li key={r.code}><button type="button" aria-pressed={r.code === (run ?? rs[0].code)} onClick={() => changer({ run: r.code }, { replace: true })}><strong>{r.code}</strong><span>{r.commande}</span><EtatTache e={r.etat} /><span className="secondaire">{afficherDate(r.cree_le)}</span></button></li>)}</ul>
               <Execution key={run ?? rs[0].code} code={rs.some((r) => r.code === run) ? run! : rs[0].code} />
             </div>)}</Lecture>
           {flux.recents.length > 0 && <details className="fil" open><summary>Derniers événements reçus</summary><ol>{flux.recents.slice(0, 15).map((e) => <li key={e.id}><span className="secondaire">{new Date(e.le).toLocaleTimeString('fr-FR')}</span> {phrase(e)}</li>)}</ol></details>}
@@ -82,10 +83,10 @@ export function Agents() {
 function phrase(e: Evenement) {
   const d = e.donnees as Record<string, string | string[]>
   const t = (k: string) => String(d[k] ?? '')
-  if (e.type === 'tache') return <>{t('run')}, {t('tache')}{d.role ? ` (${t('role')})` : ''} : {libelle(t('etat')).toLowerCase()}</>
-  if (e.type === 'execution') return <>{t('run')} : {libelle(t('etat')).toLowerCase()}</>
-  if (e.type === 'proposition') return <>Proposition {t('proposition')} pour <Ref r={t('operation') || 'M01.1'} /> : {libelle(t('etat')).toLowerCase()}</>
-  if (e.type === 'operation') return <><Ref r={t('operation')} /> : {libelle(t('etat')).toLowerCase()}</>
+  if (e.type === 'tache') return <>{t('run')}, {t('tache')}{d.role ? ` (${t('role')})` : ''} : {nomEtat(t('etat')).toLowerCase()}</>
+  if (e.type === 'execution') return <>{t('run')} : {nomEtat(t('etat')).toLowerCase()}</>
+  if (e.type === 'proposition') return <>Proposition {t('proposition')} pour <Ref r={t('operation') || 'M01.1'} /> : {nomEtat(t('etat')).toLowerCase()}</>
+  if (e.type === 'operation') return <><Ref r={t('operation')} /> : {nomEtat(t('etat')).toLowerCase()}</>
   if (e.type === 'decision') return <>Décision <Ref r={t('code')} /> sur {t('objet')}</>
   if (e.type === 'impacts') return <>{pluriel((d.codes as string[] | undefined)?.length ?? 0, 'élément')} à réexaminer</>
   return <>{libelle(e.type)}</>
@@ -178,8 +179,8 @@ function Execution({ code }: { code: string }) {
       const vives = r.liste.filter((t) => VIVES.includes(t.etat)).length, sansTravailleur = r.liste.some((t) => t.etat === 'pret') && !r.travailleurs_actifs.length
       return (
         <article className="execution">
-          <header><h2>{r.code} · {r.commande}</h2><Etat etat={r.etat} />{r.simulation && <Etat etat="simulation" ton="revoir" texte="Simulation" />}<span className="secondaire">{r.lance_par}, {afficherDate(r.cree_le)}, dossier en révision {r.case_revision}</span></header>
-          <p className="suite">{Object.entries(r.taches).map(([e, n]) => <Etat key={e} etat={e} texte={`${n} ${libelle(e).toLowerCase()}`} />)}</p>
+          <header><h2>{r.code} · {r.commande}</h2><EtatTache e={r.etat} />{r.simulation && <Etat etat="simulation" ton="revoir" texte="Simulation" />}<span className="secondaire">{r.lance_par}, {afficherDate(r.cree_le)}, dossier en révision {r.case_revision}</span></header>
+          <p className="suite">{Object.entries(r.taches).map(([e, n]) => <EtatTache key={e} e={e} n={n} />)}</p>
           {sansTravailleur && r.etat === 'actif' && <p className="bandeau ton-revoir"><Icone nom="revoir" />Des tâches sont prêtes, aucune ne tourne en ce moment. Si cela dure, le processus de travail de l'application n'est pas démarré.</p>}
           {r.accord_requis && <div className="bandeau ton-revoir"><Icone nom="revoir" /><span>Rien n'est parti. Cette exécution attend la lecture du contenu exact, puis un accord.</span><button type="button" onClick={() => montrer('envoi')}>Lire ce qui partirait</button></div>}
           <dl className="mesures"><div><dt>Appels engagés</dt><dd>{afficherNombre(r.budget.appels_engages)}{r.budget.appels !== null && ` sur ${afficherNombre(r.budget.appels)}`}</dd></div><div><dt>Jetons engagés</dt><dd>{afficherNombre(r.budget.jetons_engages)}{r.budget.jetons !== null && ` sur ${afficherNombre(r.budget.jetons)}`}</dd></div><div><dt>Propositions</dt><dd>{Object.entries(r.propositions).map(([e, n]) => `${n} ${libelle(e).toLowerCase()}`).join(', ') || 'aucune'}</dd></div><div><dt>Travailleurs</dt><dd>{r.travailleurs_actifs.length || 'aucun actif'}</dd></div></dl>
@@ -190,8 +191,8 @@ function Execution({ code }: { code: string }) {
             <button type="button" onClick={() => montrer('budget')}>Changer le budget</button>
             {vives > 0 && <button type="button" className="danger" onClick={() => montrer('annuler')}>Annuler ce qui reste</button>}</div>}
           {geste.error && !modale && <VueErreur erreur={geste.error} />}
-          <Graphe b={{ type: 'graphe', titre: "Graphe d'exécution", noeuds: r.liste.map((t) => ({ id: t.code, libelle: `${t.libelle} · ${libelle(t.etat)}`, type: `${t.role ?? t.genre}`, etat: t.etat })), aretes: r.liste.flatMap((t) => t.parents.map((p) => ({ de: p.tache, vers: t.code, libelle: '', type: p.obligatoire ? 'obligatoire' : 'facultatif', incertain: !p.obligatoire }))) }} choisir={ouvrir} choisi={tache ?? undefined} />
-          <Tableau titre={`Tâches de ${r.code}`} colonnes={['Tâche', 'Rôle', 'Travail', 'État', 'Motif', 'Essais', 'Attente (s)', 'Lot', 'Propositions']} surLigne={(i) => ouvrir(r.liste[i].code)} lignes={r.liste.map((t: TacheVue) => [t.code, t.role ?? libelle(t.genre), t.libelle, { etat: t.etat, texte: libelle(t.etat) }, t.motif || null, `${t.tentative} sur ${t.tentatives_max}`, t.attente_s === null ? null : afficherNombre(Math.round(t.attente_s * 10) / 10), t.lot_masque ? 'en partie inaccessible' : pluriel(t.lot.length, 'élément'), t.propositions.join(' ') || null])} />
+          <Graphe b={{ type: 'graphe', titre: "Graphe d'exécution", noeuds: r.liste.map((t) => ({ id: t.code, libelle: `${t.libelle} · ${nomEtat(t.etat)}`, type: `${t.role ?? t.genre}`, etat: t.etat })), aretes: r.liste.flatMap((t) => t.parents.map((p) => ({ de: p.tache, vers: t.code, libelle: '', type: p.obligatoire ? 'obligatoire' : 'facultatif', incertain: !p.obligatoire }))) }} choisir={ouvrir} choisi={tache ?? undefined} />
+          <Tableau titre={`Tâches de ${r.code}`} colonnes={['Tâche', 'Rôle', 'Travail', 'État', 'Motif', 'Essais', 'Attente (s)', 'Lot', 'Propositions']} surLigne={(i) => ouvrir(r.liste[i].code)} lignes={r.liste.map((t: TacheVue) => [t.code, t.role ?? libelle(t.genre), t.libelle, { etat: t.etat, texte: nomEtat(t.etat) }, t.motif || null, `${t.tentative} sur ${t.tentatives_max}`, t.attente_s === null ? null : afficherNombre(Math.round(t.attente_s * 10) / 10), t.lot_masque ? 'en partie inaccessible' : pluriel(t.lot.length, 'élément'), t.propositions.join(' ') || null])} />
           <p className="secondaire">Cliquez sur une tâche pour voir ce qu'elle a réellement reçu, ses essais et sa consommation.</p>
           {tache && <Tache run={code} code={tache} fermer={() => ouvrir(null)} />}
           {modale === 'annuler' && <Confirmation titre={`Annuler ${r.code}`} action="Annuler les tâches restantes" danger fermer={() => montrer(null)} confirmer={() => geste.mutate('cancel')} enCours={geste.isPending} erreur={geste.error}><p>{pluriel(vives, 'tâche')} s'arrêteront. Les résultats déjà déposés et les propositions restent consultables. Un résultat qui arriverait ensuite ne sera pas pris.</p></Confirmation>}

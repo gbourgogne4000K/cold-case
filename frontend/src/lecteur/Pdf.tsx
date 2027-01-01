@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { GlobalWorkerOptions, getDocument, type PDFDocumentProxy, type PDFPageProxy } from 'pdfjs-dist'
-import travailleur from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
+// Version compatible : la principale suppose des fonctions que les navigateurs d'avant 2025 n'ont pas.
+import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist/legacy/build/pdf.min.mjs'
+import travailleur from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import type { PassageCite, Unite } from '../api/modeles'
 import { adresse } from '../api/client'
 import { Chargement } from '../composants/base'
@@ -36,7 +38,7 @@ function Page({ dossier, code, doc, echec, u, i, largeur, passages, selection, z
   const [dessinee, finir] = useState(false)
   const g = u.geometrie, L = Number(g.largeur ?? 595), H = Number(g.hauteur ?? 842), hauteur = (largeur * H) / L
   useEffect(() => {
-    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { voir(true); o.disconnect() } }, { rootMargin: '600px' })
+    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { voir(true); o.disconnect() } }, { root: cadre.current!.closest('.contenu'), rootMargin: '600px' })
     o.observe(cadre.current!)
     return () => o.disconnect()
   }, [])

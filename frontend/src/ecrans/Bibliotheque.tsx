@@ -13,7 +13,7 @@ import { afficherNombre, afficherTaille } from '../lib/nombres'
 import { pluriel, reduire } from '../lib/texte'
 import { Bandes } from '../vues/Espace'
 import { PageTitre } from './commun'
-import { GestePiece } from './GestesPiece'
+import { Effacement, GestePiece } from './GestesPiece'
 
 export const DROITS = ['indetermine', 'public', 'autorise', 'restreint', 'extrait', 'mention'] as const
 export const NATURES = ['original_recu', 'original', 'reproduction', 'scan', 'transcription', 'traduction', 'extrait', 'resume', 'edition'] as const
@@ -47,7 +47,7 @@ function Import({ precedente, finPrecedente }: { precedente: string | null; finP
   const rafraichir = useRafraichir(case_)
   const [file, poser] = useState<Envoi[]>([])
   const [survol, survoler] = useState(false)
-  const [options, regler] = useMemoire(`import:${case_}`, { droit: 'indetermine', nature_version: 'original_recu', detenteur: '', provenance: '', reserver: false, motif_reserve: '' })
+  const [options, regler] = useMemoire(`import:${case_}`, { droit: 'indetermine', nature_version: 'original_recu', detenteur: '', provenance: '', reserver: false, non_lue: false, motif_reserve: '' })
   const actif = useRef<AbortController | null>(null)
   const entree = useRef<HTMLInputElement>(null)
   const maj = useCallback((id: number, x: Partial<Envoi>) => poser((l) => l.map((e) => (e.id === id ? { ...e, ...x } : e))), [])
@@ -66,7 +66,7 @@ function Import({ precedente, finPrecedente }: { precedente: string | null; finP
   const ajouter = (fs: FileList | File[]) => {
     const liste = [...fs]
     if (!liste.length) return
-    const infos = Object.fromEntries(Object.entries({ ...options, motif_reserve: options.reserver ? options.motif_reserve : '', ...(precedente && liste.length === 1 ? { precedente } : {}) }).filter(([, v]) => v !== ''))
+    const infos = Object.fromEntries(Object.entries({ ...options, motif_reserve: options.reserver ? options.motif_reserve : '', non_lue: options.reserver && options.non_lue ? true : '', ...(precedente && liste.length === 1 ? { precedente } : {}) }).filter(([, v]) => v !== ''))
     poser((l) => [...l, ...liste.map((fichier): Envoi => ({ id: numero++, fichier, cle: nouvelleCle(), etape: 'attente', part: 0, infos }))])
     if (precedente) finPrecedente()
   }
@@ -85,6 +85,7 @@ function Import({ precedente, finPrecedente }: { precedente: string | null; finP
             <Champ titre="Provenance">{(p) => <input {...p} value={options.provenance} onChange={(e) => regler((o) => ({ ...o, provenance: e.target.value }))} />}</Champ>
           </div>
           <label className="coche"><input type="checkbox" checked={options.reserver} onChange={(e) => regler((o) => ({ ...o, reserver: e.target.checked }))} /><span>Réserver ces pièces<span className="aide">Ni lecture, ni index, ni titre visible avant le gel d'une prédiction puis une révélation.</span></span></label>
+          {options.reserver && <label className="coche"><input type="checkbox" checked={options.non_lue} onChange={(e) => regler((o) => ({ ...o, non_lue: e.target.checked }))} /><span>Je n'ai pas pris connaissance du contenu de ces fichiers<span className="aide">Sans cette déclaration, vous êtes réputé les avoir vus et vos prédictions à leur sujet seront rétrospectives.</span></span></label>}
           {options.reserver && <Champ titre="Motif de la réserve">{(p) => <input {...p} value={options.motif_reserve} onChange={(e) => regler((o) => ({ ...o, motif_reserve: e.target.value }))} />}</Champ>}
         </details>
       </div>
@@ -188,5 +189,5 @@ function HorsCircuit() {
   const { case_ } = useDossier()
   const q = useLire('GET /cases/{case}/hors-circuit', { chemin: { case: case_ } })
   return <Lecture q={q}>{({ pieces }) => pieces.length === 0 ? <Vide titre="Aucune pièce écartée">Les pièces retirées ou mises en quarantaine par le contrôle d'import apparaissent ici, avec leur motif.</Vide> : (
-    <table><thead><tr><th scope="col">Code</th><th scope="col">Titre</th><th scope="col">État</th><th scope="col">Motif</th><th scope="col"><span className="hors-ecran">Action</span></th></tr></thead><tbody>{pieces.map((p) => <tr key={p.code}><td><code>{p.code}</code></td><td>{p.titre}</td><td><Etat etat={p.etat} /></td><td>{p.motif}</td><td>{p.etat === 'retire' ? <GestePiece code={p.code} geste="retablissement" /> : <GestePiece code={p.code} geste="relecture" />}</td></tr>)}</tbody></table>)}</Lecture>
+    <table><thead><tr><th scope="col">Code</th><th scope="col">Titre</th><th scope="col">État</th><th scope="col">Motif</th><th scope="col"><span className="hors-ecran">Action</span></th></tr></thead><tbody>{pieces.map((p) => <tr key={p.code}><td><code>{p.code}</code></td><td>{p.titre}</td><td><Etat etat={p.etat} /></td><td>{p.motif}</td><td>{p.etat === 'retire' ? <span className="suite"><GestePiece code={p.code} geste="retablissement" /><Effacement code={p.code} /></span> : <GestePiece code={p.code} geste="relecture" />}</td></tr>)}</tbody></table>)}</Lecture>
 }

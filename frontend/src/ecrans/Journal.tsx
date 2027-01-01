@@ -19,7 +19,7 @@ export function Journal() {
   const vue = params.get('vue') ?? 'decisions'
   return (
     <div className="page">
-      <PageTitre titre="Journal et révisions">Qui a décidé quoi, quand et pourquoi. Aucune version n'est effacée.</PageTitre>
+      <PageTitre titre="Journal et révisions">Qui a décidé quoi, quand et pourquoi. Les versions anciennes restent lisibles, sauf effacement décidé et consigné ici.</PageTitre>
       <Onglets nom="Journal" actif={vue} choisir={(v) => changer(v === 'decisions' ? {} : { vue: v }, { replace: true })} onglets={[{ cle: 'decisions', titre: 'Décisions' }, { cle: 'reexamen', titre: 'À réexaminer' }, { cle: 'conclusions', titre: 'Conclusions et reprise' }, { cle: 'registre', titre: 'Registre et exports' }]} />
       {vue === 'decisions' && <Decisions />}
       {vue === 'reexamen' && <Reexamen />}
@@ -42,7 +42,7 @@ function Decisions() {
         <>
           <div className="barre-filtres"><input type="search" value={q} onChange={(e) => chercher(e.target.value)} placeholder="Objet, motif, auteur" aria-label="Filtrer le journal" /><span className="secondaire" role="status">{pluriel(r.total, 'décision')}, dossier en révision {r.revision}</span><BoutonCsv nom="journal" colonnes={['Code', 'Date', 'Révision', 'Objet', 'Avant', 'Après', 'Motif', 'Conséquences', 'Auteur']} lignes={vus.map((j) => [j.code, j.le, j.case_revision, j.objet, JSON.stringify(j.avant), JSON.stringify(j.apres), j.motif, j.consequences, j.auteur])} /></div>
           <div className="defile" tabIndex={0} role="region" aria-label="Décisions"><table className="journal"><thead><tr><th scope="col">Décision</th><th scope="col">Objet</th><th scope="col">Changement</th><th scope="col">Motif</th><th scope="col">Par</th></tr></thead>
-            <tbody>{vus.map((j) => <tr key={j.code}><td><Ref r={j.code} /><span className="secondaire">rév. {j.case_revision}</span></td><td><Ref r={j.objet} /></td><td className="changement">{court(j.avant) !== null && <>{court(j.avant)} <span aria-label="devient">→</span> </>}{court(j.apres)}</td><td><Texte t={j.motif} />{j.consequences && <span className="secondaire"><Texte t={j.consequences} /></span>}</td><td>{j.auteur}<span className="secondaire">{afficherDate(j.le)}</span></td></tr>)}</tbody></table></div>
+            <tbody>{vus.map((j) => <tr key={j.code}><td><Ref r={j.code} /><span className="secondaire">rév. {j.case_revision}</span></td><td><Ref r={j.objet} /></td><td className="changement">{j.avant !== null && JSON.stringify(j.avant) === JSON.stringify(j.apres) ? <>Mis à jour<span className="secondaire">état inchangé : {court(j.apres)}</span></> : <>{court(j.avant) !== null && <>{court(j.avant)} <span aria-label="devient">→</span> </>}{court(j.apres)}</>}</td><td><Texte t={j.motif} />{j.consequences && <span className="secondaire"><Texte t={j.consequences} /></span>}</td><td>{j.auteur}<span className="secondaire">{afficherDate(j.le)}</span></td></tr>)}</tbody></table></div>
           {r.total > 100 && <p className="suite"><button type="button" disabled={n === 0} onClick={() => paginer(Math.max(0, n - 100))}>Plus récentes</button><span className="secondaire">{n + 1} à {Math.min(r.total, n + 100)}</span><button type="button" disabled={n + 100 >= r.total} onClick={() => paginer(n + 100)}>Plus anciennes</button></p>}
         </>)
     }}</Lecture>

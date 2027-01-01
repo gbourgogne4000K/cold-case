@@ -22,7 +22,7 @@ export function Volet() {
     <aside className="volet" aria-label={`Preuve ${p.courant}`}>
       <header className="tete-volet">
         <button type="button" className="icone-seule" disabled={p.pile.length < 2} onClick={() => p.revenir()} aria-label="Référence précédente"><Icone nom="retour" /></button>
-        <h2>{g === 'passage' ? 'Passage' : g === 'piece' ? 'Pièce' : categorie(/^[A-Z]+/.exec(p.courant)?.[0] === 'M' ? 'MOD' : (/^[A-Z]+/.exec(p.courant)?.[0] ?? ''))}</h2>
+        <h2>{g === 'passage' ? 'Passage' : g === 'piece' ? 'Pièce' : categorie(/^[MX]\d/.test(p.courant) ? 'MOD' : (/^[A-Z]+/.exec(p.courant)?.[0] ?? ''))}</h2>
         <button type="button" className="icone-seule" onClick={p.fermer} aria-label="Fermer le volet de preuve"><Icone nom="fermer" /></button>
       </header>
       <div className="corps-volet" key={p.courant}>
@@ -102,19 +102,19 @@ function FicheObjet({ code }: { code: string }) {
   return (
     <Lecture q={q} quoi={`Ouverture de ${code}`}>{(o) => (
       <>
-        <p className="ref-volet"><code>{o.code}</code><span>{o.titre || categorie(o.categorie)}</span></p>
+        <p className="ref-volet"><code>{o.code}</code><span>{o.categorie === 'A' ? String(o.donnees.enonce) : o.titre || categorie(o.categorie)}</span></p>
         <p className="suite"><Etat etat={o.etat} />{o.a_reexaminer && <Etat etat="a_reexaminer" />}<span className="secondaire">révision {o.rev}, {libelleMin(o.origine)}, {afficherDate(o.modifie_le)}</span></p>
         {o.a_reexaminer && <p className="bandeau ton-revoir"><Icone nom="revoir" /><span>{o.motif_reexamen ? <Texte t={o.motif_reexamen} /> : 'Un élément dont il dépend a changé.'}</span></p>}
         {o.categorie === 'MOD' ? <div className="actions-volet"><Link className="bouton principal" to={lien(`/methode/${o.module}?fiche=${o.code}`)}><Icone nom="ouvrir" taille={13} />Ouvrir la fiche</Link></div>
           : o.categorie === 'A' ? <Citation ref_={String(o.donnees.citation)} texte={String(o.donnees.extrait)} locuteur={o.donnees.locuteur as string | null} /> : null}
         {peut('ecrire') && !['MOD', 'CALC', 'J'].includes(o.categorie) && (
           <div className="actions-volet">
-            {o.categorie === 'A' && o.etat !== 'approuvee' && o.etat !== 'rejetee' && DECISIONS_A.map((d) => <button type="button" key={d[0]} className={d[0] === 'approuvee' ? 'principal' : ''} onClick={() => { ecrire.reset(); decider(d) }}>{d[1]}</button>)}
+            {o.categorie === 'A' && o.etat !== 'approuvee' && o.etat !== 'rejetee' && peut('decider') && DECISIONS_A.map((d) => <button type="button" key={d[0]} className={d[0] === 'approuvee' ? 'principal' : ''} onClick={() => { ecrire.reset(); decider(d) }}>{d[1]}</button>)}
             <button type="button" onClick={() => editer(true)}>Réviser</button>
           </div>)}
         {o.categorie === 'MOD' ? <section><h3>Opérations faites</h3><p className="suite-refs">{Object.keys((o.donnees.sections ?? {}) as object).sort().map((k) => <Ref key={k} r={`${o.module}.${k}`} />)}</p></section>
           : <section><h3>Contenu</h3><Donnees d={o.donnees} sauf={o.categorie === 'A' ? ['citation', 'extrait'] : []} /></section>}
-        <section><h3>Ce dont il dépend</h3>{o.dependances?.length ? <ul className="liste-refs">{o.dependances.map((d, i) => <li key={i}><Ref r={d.ref} /><span className="titre-ref">{libelle(d.nature)}{d.texte ? ` : « ${d.texte.slice(0, 110)}${d.texte.length > 110 ? '…' : ''} »` : ''}</span>{d.perime && <Etat etat="a_reexaminer" texte="Révisé depuis" />}</li>)}</ul> : <p className="absent">Aucune dépendance enregistrée.</p>}</section>
+        <section><h3>Ce dont il dépend</h3>{o.dependances?.length ? <ul className="liste-refs">{o.dependances.map((d, i) => <li key={i}><Ref r={d.ref} /><span className="titre-ref">{libelle(d.nature)}{d.texte ? ` : « ${d.texte.replace(/^[«»"\s]+|[«»"\s]+$/g, '').slice(0, 110)}${d.texte.length > 110 ? '…' : ''} »` : ''}</span>{d.perime && <Etat etat="a_reexaminer" texte="Révisé depuis" />}</li>)}</ul> : <p className="absent">Aucune dépendance enregistrée.</p>}</section>
         {o.categorie !== 'J' && <Dependants r={code} />}
         <Revisions code={code} />
         {revision && <ReviserObjet o={o} fermer={() => editer(false)} />}

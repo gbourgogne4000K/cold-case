@@ -7,7 +7,6 @@ export interface Schemas {
   Accord: { empreinte: string }
   Acquis: { niveau: "zone" | "objet" | "identification" | "souvenir"; citation: string }
   Actes: { actes: Array<Schemas["backend__modules__m01_questions__Acte"]> }
-  Activation: { actif: boolean }
   Activite: { libelle: string; citation: string }
   Additionner: { parcours: Array<Schemas["Parcours"]> }
   Alternative: { acte: string; pas_eu_lieu: string; mal_date: string; ordinaire: string }
@@ -23,6 +22,7 @@ export interface Schemas {
   Appel_Ambigues_: { donnees: Schemas["Ambigues"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Ancien_: { donnees: Schemas["Ancien"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Annexe_: { donnees: Schemas["Annexe"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Appuyer_: { donnees: Schemas["Appuyer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Arbitrer_: { donnees: Schemas["Arbitrer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Attributions_: { donnees: Schemas["Attributions"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Audit_: { donnees: Schemas["Audit"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -36,6 +36,7 @@ export interface Schemas {
   Appel_Brouillon_: { donnees: Schemas["Brouillon"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Calibrer_: { donnees: Schemas["Calibrer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Cellules_: { donnees: Schemas["Cellules"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Chaine_: { donnees: Schemas["Chaine"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Changements_: { donnees: Schemas["Changements"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Chercher_: { donnees: Schemas["Chercher"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Choisir_: { donnees: Schemas["Choisir"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -65,6 +66,8 @@ export interface Schemas {
   Appel_Decouper_: { donnees: Schemas["Decouper"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Decrire_: { donnees: Schemas["Decrire"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Delais_: { donnees: Schemas["Delais"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Demande_: { donnees: Schemas["backend__modules__x01_reponses__Demande"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Dependre_: { donnees: Schemas["Dependre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Deposer_: { donnees: Schemas["Deposer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Depositaire_: { donnees: Schemas["Depositaire"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Details_: { donnees: Schemas["Details"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -85,6 +88,7 @@ export interface Schemas {
   Appel_Extraire_: { donnees: Schemas["Extraire"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Faisabilites_: { donnees: Schemas["Faisabilites"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Fiches_: { donnees: Schemas["Fiches"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Fragments_: { donnees: Schemas["Fragments"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Gains_: { donnees: Schemas["Gains"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Geler_: { donnees: Schemas["Geler"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Grille_: { donnees: Schemas["Grille"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -101,7 +105,6 @@ export interface Schemas {
   Appel_Inventorier_: { donnees: Schemas["Inventorier"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Inverser_: { donnees: Schemas["Inverser"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Isoler_: { donnees: Schemas["Isoler"]; artefact?: string | null; rev_base?: number | null; motif?: string }
-  Appel_Issues_: { donnees: Schemas["Issues"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Lacune_: { donnees: Schemas["Lacune"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Lecture_: { donnees: Schemas["backend__modules__m39_predictions__Lecture"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Lier_: { donnees: Schemas["Lier"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -123,6 +126,7 @@ export interface Schemas {
   Appel_Ordonner_: { donnees: Schemas["Ordonner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Ordre_: { donnees: Schemas["Ordre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Ordres_: { donnees: Schemas["Ordres"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Ouvrir_: { donnees: Schemas["Ouvrir"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Parentes_: { donnees: Schemas["Parentes"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Partager_: { donnees: Schemas["Partager"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Persister_: { donnees: Schemas["Persister"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -147,31 +151,30 @@ export interface Schemas {
   Appel_Rapprochement_: { donnees: Schemas["backend__modules__m10_identites__Rapprochement"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Recenser_: { donnees: Schemas["Recenser"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Recherche_: { donnees: Schemas["Recherche"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Recommander_: { donnees: Schemas["Recommander"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Reconstituer_: { donnees: Schemas["Reconstituer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Refaire_: { donnees: Schemas["Refaire"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Reference_: { donnees: Schemas["backend__modules__m42_fragilite__Reference"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_References_: { donnees: Schemas["References"]; artefact?: string | null; rev_base?: number | null; motif?: string }
-  Appel_Registre_: { donnees: Schemas["Registre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Regrouper_: { donnees: Schemas["Regrouper"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Relever_: { donnees: Schemas["Relever"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Reperer_: { donnees: Schemas["Reperer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Repeter_: { donnees: Schemas["Repeter"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Reponses_: { donnees: Schemas["Reponses"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Reprendre_: { donnees: Schemas["Reprendre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Reprises_: { donnees: Schemas["Reprises"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Residu_: { donnees: Schemas["Residu"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Resoudre_: { donnees: Schemas["Resoudre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
-  Appel_Resultat_: { donnees: Schemas["Resultat"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  Appel_Resultat_: { donnees: Schemas["backend__modules__m28_absences__Resultat"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Resume_: { donnees: Schemas["Resume-Input"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Retenir_: { donnees: Schemas["Retenir"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Retrait_: { donnees: Schemas["Retrait"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Risques_: { donnees: Schemas["Risques"]; artefact?: string | null; rev_base?: number | null; motif?: string }
-  Appel_Scenarios_: { donnees: Schemas["Scenarios"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Segmenter_: { donnees: Schemas["Segmenter"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_SeparerTypes_: { donnees: Schemas["SeparerTypes"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Sequencer_: { donnees: Schemas["Sequencer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Service_: { donnees: Schemas["Service"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Situer_: { donnees: Schemas["Situer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
-  Appel_Soumettre_: { donnees: Schemas["Soumettre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Statut_: { donnees: Schemas["Statut"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Suite_: { donnees: Schemas["Suite"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Suivi_: { donnees: Schemas["backend__modules__m46_demandes__Suivi"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -192,7 +195,7 @@ export interface Schemas {
   Appel_Verifs_: { donnees: Schemas["Verifs"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Viser_: { donnees: Schemas["Viser"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   Appel_Vue_: { donnees: Schemas["backend__modules__m03_historique__Vue"]; artefact?: string | null; rev_base?: number | null; motif?: string }
-  Appui: { ligne: string; mecanisme: string; limite: string; contre_argument: string; test?: string | null; hypotheses_communes?: Array<string> }
+  Appuyer: { appuis?: Array<Schemas["backend__modules__x02_precisions__Appui"]>; recherche?: Array<string> }
   Arbitrage: { ref: string; decision: "corriger_la_premiere" | "corriger_la_seconde" | "conserver_le_desaccord" | "confier_a_un_specialiste"; motif: string; responsable?: string | null }
   Arbitrer: { arbitrages: Array<Schemas["Arbitrage"]> }
   Attributions: { attributions: Array<Schemas["backend__modules__m51_conclusions__Attribution"]> }
@@ -215,7 +218,9 @@ export interface Schemas {
   Cadrage: { vue: string; objet: string; visibilite: "visible" | "zone_non_visible" | "masque" }
   Calibrer: { points: Array<Schemas["PointCommun"]> }
   Canal: { nom: string; disponible_le?: string | null; citation?: string | null }
+  Candidat: { code: string; citation: string; champs?: Record<string, string> }
   Cellules: { cellules: Array<Schemas["backend__modules__m40_matrice__Cellule"]> }
+  Chaine: { decisive: string; maillons: Array<Schemas["backend__modules__x02_precisions__Maillon"]> }
   Champ: { citation?: string | null; hypothese?: boolean; direction: [string, string, string]; demi_largeur: string }
   Changements: { sorts?: Array<Schemas["Sort"]> }
   Chercher: { elements?: Array<Schemas["Exterieur"]>; recherche?: string | null }
@@ -236,9 +241,10 @@ export interface Schemas {
   ComparerVersions: { gauche: string; droite: string }
   Composante: { citation?: string | null; hypothese?: boolean; type: "precision" | "derive" | "latence" | "arrondi"; connue?: boolean; min?: string | null; max?: string | null }
   Conclusion: { id: string; texte: string; suffisants: Array<Array<string>> }
-  Conclusions: { reponses: Array<Schemas["Reponse"]>; si_mal_posee: string; si_indetermine: string }
+  Conclusions: { reponses: Array<Schemas["backend__modules__m01_questions__Reponse"]>; si_mal_posee: string; si_indetermine: string }
   Condition: { citation?: string | null; hypothese?: boolean; nom: string; instant: string; eclairage: "jour" | "crepuscule" | "nuit_sans_source" | "artificiel" | "inconnu"; fermes?: Array<string>; absents?: Array<string>; contraste?: "fort" | "faible" | "inconnu"; duree_exposition_s?: string | null; eclairement_lux?: string | null }
   Confronter: { faits?: Array<Schemas["Fait"]>; redaction_au_plus_tard?: string | null; effet: string; intention_supposee?: string | null; consequence_observee?: string | null; appui_consequence?: string | null }
+  Conservation: { jours: number | null; motif: string }
   Consigner: { infructueuses?: Array<Schemas["Infructueuse"]> }
   Constat: { critere: string; a: string; b: string; verdict: "semblable" | "different" | "non_comparable"; description: string; frequence?: "frequent" | "rare_documente" | "rarete_inconnue"; appui_frequence?: string | null; expression?: string | null }
   Consultation: { requete: string; resultat: "document_accessible" | "notice" | "refus" | "resultat_de_recherche" | "non_executee"; autorisee?: boolean; url?: string | null; date?: string | null; page?: string | null; auteur?: string | null; limite?: string | null; source?: string | null }
@@ -248,6 +254,7 @@ export interface Schemas {
   Continu: { passage: string; debut: string; fin: string; etat: string }
   Contrainte: { critere: string; unite: string; privilegiee: string; rivale: string; raison?: string | null }
   Contre: { contre_conclusion: string; test: string; objection_conservee?: string | null }
+  Copie: { a: string; b: string; motif: string }
   Corpus: { textes: Array<Schemas["Texte"]> }
   Correspondance: { code: string; valeur: string }
   Corriger: { corrections?: Array<Schemas["backend__modules__m14_versions__Correction"]>; ecartees?: Array<string> }
@@ -259,6 +266,7 @@ export interface Schemas {
   Decalage: { citation?: string | null; hypothese?: boolean; sens?: "retarde" | "avance" | null; ecart_min?: string | null; ecart_max?: string | null; observation?: Schemas["backend__modules__m18_horloges__Observation"] | null; controle?: Schemas["backend__modules__m18_horloges__Controle"] | null }
   Decharge: { element: string; genre: "fait_disculpant" | "alibi_partiel" | "document_contraire"; portee: string; couvre: string }
   Decharges: { elements?: Array<Schemas["Decharge"]>; recherches?: Array<string> }
+  DecisionPiste: { decision: "retenir" | "mettre_en_attente" | "rejeter" | "clore" | "rouvrir"; motif: string; reouverture?: string | null; rev_base?: number | null }
   DecisionRevue: { decision: "approuver" | "rejeter" | "corriger" | "garder_desaccord"; motif?: string; entree?: Record<string, unknown> | null; avec?: string | null }
   Declaration: { source: string; unite: string; etat: "attendu" | "examine" | "verifie"; debut: number; fin: number; note?: string }
   Declarer: { plages: Array<Schemas["Plage"]> }
@@ -268,9 +276,9 @@ export interface Schemas {
   Decrire: { initial: Schemas["EtatInitial"]; scenarios: Array<Schemas["backend__modules__m38_scenarios__Scenario"]> }
   Delai: { avis: string; depuis?: "evenement_suppose"; jusqu_a: "decouverte" | "constat_officiel"; min?: string | null; max?: string | null; methode?: string | null; conditions?: string | null; population?: string | null; incertitude?: string | null; citation: string }
   Delais: { delais?: Array<Schemas["Delai"]>; aucun?: boolean }
-  Demande: { genre: "registre" | "tables" | "json" | "rapport"; format?: "pdf" | "md" }
   DemandeApercu: { sources: Array<string>; reperes?: Record<string, Array<string>>; role?: string; operations?: Array<string>; destination?: "simule" | "local" | "anthropic"; question?: string | null }
   DemandeOcr: { unites?: Array<string> | null; langues?: "fra" | "eng" | "fra+eng" | null; limite?: number }
+  Dependre: { explication_ordinaire?: string; decision?: string | null; hypotheses?: Array<string> }
   Deposer: { rang: "premiere" | "seconde"; lecteur: string; releves?: Array<Schemas["backend__modules__m43_relecture__Releve"]>; propositions?: Array<string> }
   Depositaire: { organisme: string; cote?: string | null; appui?: string | null; service_confirme: boolean; canal_public?: string | null; procedure?: string | null }
   "Detail-Input": { detail: string; acte: string; premiere_diffusion?: string | null; citation_diffusion?: string | null; destinataires?: Array<string>; connaissance_anterieure?: string | null; date_connaissance?: string | null }
@@ -297,6 +305,7 @@ export interface Schemas {
   Echelle: { citation?: string | null; hypothese?: boolean; a: [string, string]; b: [string, string]; distance_m: string }
   Eclairer: { conditions: Array<Schemas["Condition"]> }
   Edition: { rapprochement: string; edition: string; publiee_le: string; heure?: string | null; lieu: string; canal: string; citation: string; exposition: "diffusion_possible" | "acces_documente" | "exposition_attestee"; appui_exposition?: string | null }
+  Effacement: { confirmation: string; motif: string }
   Entite: { type: "personne" | "lieu" | "objet" | "support"; libelle: string; autres_noms?: Array<string>; valide_de?: string | null; valide_jusqu_a?: string | null; mentions: Array<Schemas["Mention"]> }
   Entites: { entites: Array<Schemas["Entite"]> }
   Essais: { essais: Array<Schemas["backend__modules__m38_scenarios__Essai"]> }
@@ -319,6 +328,8 @@ export interface Schemas {
   Fiches: { fiches: Array<Schemas["Fiche"]> }
   Flux: { id: string; source: string; piste: string; duree?: string | null; images_par_seconde?: string | null; copie_de?: string | null; traitements?: Array<string>; natif: boolean }
   FournisseurVue: { nom: string; distant: boolean; simulation: boolean; disponible: boolean; motif: string; tarif_connu: boolean; reglages: Record<string, unknown> }
+  Fragment: { id: string; citation: string; lecture: string; variantes?: Array<string>; genre: "reference" | "lot" | "cote" | "mesure" | "date" | "identifiant_objet"; zone?: string | null; cliche?: string | null; contraintes?: Record<string, string> }
+  Fragments: { fragments: Array<Schemas["Fragment"]> }
   Gain: { hypothese: string; si_confirme: string; si_different: string }
   Gains: { gains: Array<Schemas["Gain"]>; controles: Array<string>; risque_equivoque: string; capacite_source?: string | null }
   Gel: { rev_base?: number | null }
@@ -347,15 +358,15 @@ export interface Schemas {
   Inventorier: { sources?: Array<string>; complements?: Array<Schemas["backend__modules__m05_inventaire__Complement"]> }
   Inverser: { mesures?: Array<Schemas["backend__modules__m41_rivale__Mesure"]>; anomalies?: Array<string> }
   Isoler: { essais?: Array<Schemas["backend__modules__m19_chronologie__Essai"]>; limite?: number }
-  Issues: { si_favorable: string; si_defavorable: string; si_inexploitable: string; cas_mixte?: string | null }
+  Issue: { nom: string; restent: Array<string> }
   Lacune: { question: string; organisme?: string | null; cote?: string | null; epoque_debut?: number | null; epoque_fin?: number | null; langue_origine?: string; titres?: Array<Schemas["Titre"]>; mentionne_par?: string | null }
   Lancer: { commande: string; sources?: Array<string>; reperes?: Record<string, Array<string>>; fournisseur?: "simule" | "local" | "anthropic" | null; question?: string | null; question_lecture?: string | null; branche?: string; modules?: Array<string> | null; roles?: Array<string> | null; refaire?: boolean; nouvelle_lecture?: boolean; pieces_par_tache?: number; concurrence?: number; budget_appels?: number | null; budget_jetons?: number | null; sortie_max?: number; delai_s?: number; simulation?: Record<string, unknown> | null; empreinte?: string | null; demarrer?: boolean }
   Lier: { famille?: string | null }
+  Ligne: { objet?: string | null; face?: string | null; fraction?: string | null; examen?: string | null; lieu?: string | null; debut?: string | null; fin?: string | null; id: string; citation: string }
   Lignes: { hypotheses: Array<string>; observations: Array<string> }
   Limite: { genre: "melange" | "qualite" | "controle" | "comparaison" | "quantite"; citation: string }
   Limites: { support: "rapport_complet" | "extrait" | "resume"; limites?: Array<Schemas["Limite"]> }
   Localiser: { sans_objet?: boolean; zone?: string | null; incertitude?: string | null; citation?: string | null; personne_placee_en_un_point?: boolean }
-  Maillon: { passage: string; texte?: string | null; reprend?: Array<string>; lien?: "certain" | "possible" | "inconnu"; justification?: string | null; premiere_observation?: boolean }
   Manques: { manques?: Array<Schemas["NonFait"]>; rien_d_autre?: boolean }
   Marquer: { marques: Array<Schemas["backend__modules__m38_scenarios__Marque"]> }
   Masque: { ref: string; nature: "coordonnees" | "detail_intime" | "proche" | "autre" }
@@ -368,7 +379,7 @@ export interface Schemas {
   Mobile: { objet: string; etats: Array<Schemas["backend__modules__m25_photographies__Etat"]> }
   Montant: { texte: string; parties: Array<string>; total_annonce: string }
   Motif: { motif: string }
-  Motifs: { motifs: Array<Schemas["Appui"]> }
+  Motifs: { motifs: Array<Schemas["backend__modules__m40_matrice__Appui"]> }
   Moyen: { piste: string; alors: string; aujourd_hui: string; pieces_nouvelles?: Array<string>; condition: string }
   Moyens: { comparaisons: Array<Schemas["Moyen"]> }
   Mur: { citation?: string | null; hypothese?: boolean; nom: string; bas?: string; haut: string; incertitude_haut?: string | null; type?: "mur"; de: [string, string]; a: [string, string]; ouvertures?: Array<Schemas["Ouverture"]> }
@@ -393,6 +404,7 @@ export interface Schemas {
   Ordre: { ordre?: Array<string> | null; justification?: string | null }
   Ordres: {  }
   Ouverture: { nom: string; debut: string; fin: string; bas: string; haut: string }
+  Ouvrir: { explication_ordinaire?: string; cout?: string | null; delai?: string | null; urgence_conservation?: string | null }
   PaireSupport: { a: string; b: string; relation: "deux_prises" | "recadrage" | "extrait_entretien" | "indetermine"; indice: string }
   Param: { nom: string; chemin: "depart.min" | "depart.max" | "duree.min" | "duree.max" | "arrivee.min" | "arrivee.max" | "decalage_arrivee" | "decalage_depart"; statut: "documente" | "adopte"; variation_min: string; variation_max: string }
   Parcours: { nom: string; personne: string; depart: string; passages: Array<string>; taches?: Array<Schemas["Tache"]> }
@@ -442,10 +454,10 @@ export interface Schemas {
   Rapporter: {  }
   Recenser: { cible: string; langue_cible: string; rapprochements: Array<Schemas["backend__modules__m32_emprunt__Rapprochement"]> }
   Recherche: { action: string; document: string; responsable: string; changerait: string; limite: string; test?: string | null }
+  Recommander: { conditions_comparables: boolean; explication_ordinaire?: string; decision?: string | null }
   Reconstituer: { elements?: Array<Schemas["backend__modules__m24_environnement__Element"]>; releves?: Array<Schemas["backend__modules__m24_environnement__Releve"]> }
   Refaire: { motif?: string }
   References: { references: Array<Schemas["backend__modules__m33_scelles__Reference"]> }
-  Registre: { vues: Array<Schemas["backend__modules__m25_photographies__Vue"]> }
   ReglageFournisseur: { actif?: boolean | null; adresse?: string | null; modele?: string | null; sortie_json?: "schema" | "objet" | "libre" | null; outils?: boolean | null; effort?: "low" | "medium" | "high" | "xhigh" | "max" | null; tarif?: Schemas["Tarif"] | null }
   Regrouper: { groupes: Array<Schemas["backend__modules__m30_histoire_ecrit__Groupe"]>; question_specialiste?: string | null; pieces_suffisantes: boolean }
   Rejeu: { motif: string }
@@ -454,13 +466,12 @@ export interface Schemas {
   Relever: { details: Array<string>; expositions?: Array<Schemas["Exposition"]> }
   Reperer: { valeurs?: Array<Schemas["Valeur"]> }
   Repeter: { formules_courantes?: Array<string>; conclusion: string }
-  Reponse: { libelle: string; piece_minimale: string }
+  Reponses: { reponses?: Array<Schemas["backend__modules__x01_reponses__Reponse"]>; cloture?: string | null; recherche_faite?: boolean }
   Reprendre: { dernier_lot: string; prochains_tests?: Array<string>; premiere_action: string }
   Reprises: { points: Array<Schemas["backend__modules__m04_lectures__Point"]> }
   Requalifier: { passage: string; role?: "question" | "reponse" | "hors_echange" | null; type?: "souvenir_spontane" | "relance_ouverte" | "reponse_a_question_fermee" | "choix_impose" | "reformulation" | "acquiescement_ambigu" | null; motif: string }
   Residu: { incluses?: Array<Schemas["Ordinaire"]>; motif_absence?: string | null; possibilites_restantes: Array<string> }
   Resoudre: { impacts?: Array<Schemas["Impact"]>; meilleure_concurrente?: "erreur_de_compte_rendu" | "variation_d_horloge" | "approximation" | "meprise" | "information_ulterieure" | "deformation_intentionnelle" | null; piece_attendue: string; test?: string | null; nouveau_test?: Schemas["TestNouveau"] | null; resolution?: string | null }
-  Resultat: { genre: "negatif_explicite" | "non_concluant" | "recherche_inconnue" | "document_absent" | "publication_partielle"; citation?: string | null }
   "Resume-Input": { inexpliquees?: Array<string> }
   "Resume-Output": { code: string; commande: string; etat: "planifie" | "actif" | "pause" | "termine" | "partiel" | "echoue" | "annule"; branche: string; mode: string; simulation: boolean; lance_par: string | null; cree_le: string; termine_le: string | null; case_revision: number; taches: Record<string, number>; budget: Schemas["Budget"]; propositions: Record<string, number>; accord_requis: boolean }
   Retenir: { actions: Array<Schemas["backend__modules__m45_priorites__Action"]>; en_attente?: Array<Schemas["backend__modules__m45_priorites__Attente"]> }
@@ -472,7 +483,6 @@ export interface Schemas {
   RoleActe: { acte: string; role: "auteur_ecrit" | "deposant" | "temoin" | "auteur_acte" | "detenteur" | "signalant"; titulaire?: string | null; appui?: string | null }
   RoleVue: { id: string; nom: string; version: string; modules: Array<string>; entrees: string; mission: string; sortie: string; limites: string; outils: Array<string>; objets_recus: Array<string>; lecture_aveugle: boolean; cloisonne: boolean; consigne: string }
   SansObjet: { motif: string }
-  Scenarios: { scenarios: Array<Schemas["backend__modules__m34_biologie__Scenario"]> }
   Segment: { texte: string; fonction: "demande" | "promesse" | "delai" | "affirmation" | "condition" | "menace" | "salutation" | "changement_de_destinataire" | "reference_ambigue" | "autre"; destinataire?: string | null; assertion?: string | null }
   Segmenter: { segments: Array<Schemas["Segment"]> }
   Selection: { ref: string; texte?: string | null; zone?: Record<string, unknown> | null }
@@ -482,7 +492,6 @@ export interface Schemas {
   Situation: { citation?: string | null; hypothese?: boolean; nom: string; etats: Record<string, string>; sens: "favorable" | "defavorable" }
   Situer: { source: string; date?: string | null; date_faits?: string | null; participants: Array<Schemas["Participant"]>; langue?: string | null; langue_support?: string | null; support?: "complet" | "extrait" | "inconnu"; conservation?: string | null }
   Sort: { assertion: string; devenir: "maintenue" | "remplacee" | "retractee"; nouvelle_citation?: string | null; nouvel_enonce?: string | null; motif: string }
-  Soumettre: { decision: "valider_la_diffusion" | "refuser"; relue: boolean; motif: string; note_service?: string | null; appuis_note?: Array<string> }
   Statut: { a_vu_les_conclusions?: boolean | null; meme_conversation?: boolean; elements_vus?: Array<string> }
   Suite: { demarches: Array<Schemas["backend__modules__m03_historique__Demarche"]> }
   Suivre: { motif?: string; elements?: Array<string> }
@@ -497,6 +506,7 @@ export interface Schemas {
   Tarif: { entree: string; sortie: string; devise?: string }
   Temoigner: { complements?: Array<Schemas["backend__modules__m20_trajets__Complement"]> }
   Temps: { etape: "generation" | "envoi" | "reception" | "synchronisation" | "consultation" | "sauvegarde" | "inconnue"; brut: string; instant?: string | null; autres_etapes?: Record<string, string>; version_export: string; horloge: string }
+  TestIssues: { test: string; issues: Array<Schemas["Issue"]>; si_inexploitable: string; risque_inexploitable: string; autorise: boolean; document: string; depositaire?: string | null; delai?: string | null; cout?: string | null; risques?: string | null; urgence_conservation?: string | null }
   TestNouveau: { question: string; critere_lecture: string; si_favorable: string; si_defavorable: string; si_inexploitable: string }
   Texte: { source: string; groupe: "reference" | "temoin_exterieur"; origine: "verifiee" | "texte_revise" | "attribution_incertaine"; date?: string | null; genre: string; langue: string }
   Theme: { theme: string; question: string; cellules: Array<Schemas["backend__modules__m14_versions__Cellule"]> }
@@ -524,8 +534,12 @@ export interface Schemas {
   Zone: { nom: string; niveau: string; contour: Array<[string, string]> }
   backend__api__routes_agents__Portee: { branche?: string | null }
   backend__api__routes_agents__Rapprochement: { decision: "relancer" | "abandonner"; appels?: number | null; jetons_entree?: number; jetons_sortie?: number }
+  backend__api__routes_comptes__Activation: { actif: boolean }
   backend__api__routes_documents__Controle: { ref: string; texte?: string | null }
   backend__api__routes_documents__Correction: { repere: string; texte: string; motif: string; rev_base?: number | null }
+  backend__api__routes_dossiers__Resultat: { issue: "favorable" | "defavorable" | "inexploitable"; retour: string; rev_base?: number | null }
+  backend__api__routes_exports__Demande: { genre: "registre" | "tables" | "json" | "rapport"; format?: "pdf" | "md" }
+  backend__api__routes_modules__Activation: { inactives: Array<string> }
   backend__api__routes_modules__Appel_Aligner___1: { donnees: Schemas["backend__modules__m13_entretiens__Aligner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Aligner___2: { donnees: Schemas["backend__modules__m16_ecarts__Aligner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Aligner___3: { donnees: Schemas["backend__modules__m26_enregistrements__Aligner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -535,10 +549,13 @@ export interface Schemas {
   backend__api__routes_modules__Appel_Classer___2: { donnees: Schemas["backend__modules__m42_fragilite__Classer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Combiner___1: { donnees: Schemas["backend__modules__m37_branches__Combiner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Combiner___2: { donnees: Schemas["backend__modules__m42_fragilite__Combiner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Combiner___3: { donnees: Schemas["backend__modules__x03_fragments__Combiner"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Comparer___1: { donnees: Schemas["backend__modules__m05_inventaire__Comparer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Comparer___2: { donnees: Schemas["backend__modules__m15_observateurs__Comparer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Comparer___3: { donnees: Schemas["backend__modules__m17_heures__Comparer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Comparer___4: { donnees: Schemas["backend__modules__m43_relecture__Comparer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Comparer___5: { donnees: Schemas["backend__modules__x02_precisions__Comparer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Comparer___6: { donnees: Schemas["backend__modules__x05_separation__Comparer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Conclure___1: { donnees: Schemas["backend__modules__m15_observateurs__Conclure"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Conclure___2: { donnees: Schemas["backend__modules__m23_visibilite__Conclure"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Conclure___3: { donnees: Schemas["backend__modules__m28_absences__Conclure"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -568,6 +585,8 @@ export interface Schemas {
   backend__api__routes_modules__Appel_Eprouver___2: { donnees: Schemas["backend__modules__m22_deplacements__Eprouver"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Formuler___1: { donnees: Schemas["backend__modules__m14_versions__Formuler"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Formuler___2: { donnees: Schemas["backend__modules__m16_ecarts__Formuler"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Issues___1: { donnees: Schemas["backend__modules__m39_predictions__Issues"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Issues___2: { donnees: Schemas["backend__modules__x05_separation__Issues"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Lots___1: { donnees: Schemas["backend__modules__m04_lectures__Lots"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Lots___2: { donnees: Schemas["backend__modules__m07_couverture__Lots"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Origine___1: { donnees: Schemas["backend__modules__m18_horloges__Origine"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -582,6 +601,9 @@ export interface Schemas {
   backend__api__routes_modules__Appel_Qualifier___4: { donnees: Schemas["backend__modules__m32_emprunt__Qualifier"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Rapprocher___1: { donnees: Schemas["backend__modules__m07_couverture__Rapprocher"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Rapprocher___2: { donnees: Schemas["backend__modules__m44_biais__Rapprocher"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Rapprocher___3: { donnees: Schemas["backend__modules__x01_reponses__Rapprocher"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Registre___1: { donnees: Schemas["backend__modules__m25_photographies__Registre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Registre___2: { donnees: Schemas["backend__modules__x03_fragments__Registre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Relier___1: { donnees: Schemas["backend__modules__m22_deplacements__Relier"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Relier___2: { donnees: Schemas["backend__modules__m27_traces_numeriques__Relier"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Remonter___1: { donnees: Schemas["backend__modules__m08_familles__Remonter"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -594,11 +616,15 @@ export interface Schemas {
   backend__api__routes_modules__Appel_Rivale___2: { donnees: Schemas["backend__modules__m41_rivale__Rivale"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Roles___1: { donnees: Schemas["backend__modules__m01_questions__Roles"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Roles___2: { donnees: Schemas["backend__modules__m11_acces__Roles"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Scenarios___1: { donnees: Schemas["backend__modules__m34_biologie__Scenarios"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Scenarios___2: { donnees: Schemas["backend__modules__x05_separation__Scenarios"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Separer___1: { donnees: Schemas["backend__modules__m02_perimetre__Separer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Separer___2: { donnees: Schemas["backend__modules__m08_familles__Separer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Separer___3: { donnees: Schemas["backend__modules__m09_assertions__Separer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Separer___4: { donnees: Schemas["backend__modules__m15_observateurs__Separer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Separer___5: { donnees: Schemas["backend__modules__m18_horloges__Separer"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Soumettre___1: { donnees: Schemas["backend__modules__m52_transmission__Soumettre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
+  backend__api__routes_modules__Appel_Soumettre___2: { donnees: Schemas["backend__modules__x03_fragments__Soumettre"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Support___1: { donnees: Schemas["backend__modules__m29_message__Support"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Support___2: { donnees: Schemas["backend__modules__m47_reexamen__Support"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Tester___1: { donnees: Schemas["backend__modules__m14_versions__Tester"]; artefact?: string | null; rev_base?: number | null; motif?: string }
@@ -610,6 +636,7 @@ export interface Schemas {
   backend__api__routes_modules__Appel_Verifier___2: { donnees: Schemas["backend__modules__m24_environnement__Verifier"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__api__routes_modules__Appel_Verifier___3: { donnees: Schemas["backend__modules__m50_fermeture__Verifier"]; artefact?: string | null; rev_base?: number | null; motif?: string }
   backend__modules__m01_questions__Acte: { id: string; libelle: string; parent?: string | null; connus?: Record<string, string> }
+  backend__modules__m01_questions__Reponse: { libelle: string; piece_minimale: string }
   backend__modules__m01_questions__Roles: { roles: Array<Schemas["RoleActe"]> }
   backend__modules__m02_perimetre__Cadre: { date_arret?: string | null; juridiction?: string | null; langue?: string | null; fuseau?: string | null; precision?: string | null }
   backend__modules__m02_perimetre__Demarche: { libelle: string; categorie: "consultation_documentaire" | "acte_reserve_a_une_autorite" | "analyse_d_expert" | "demarche_exterieure"; responsable?: string | null }
@@ -643,8 +670,9 @@ export interface Schemas {
   backend__modules__m07_couverture__Verifier: { source: string; reperes?: Array<string>; verdicts?: Array<Schemas["Verdict"]> }
   backend__modules__m08_familles__Croiser: { dependances?: Array<Schemas["backend__modules__m08_familles__Dependance"]> }
   backend__modules__m08_familles__Dependance: { g1: string; g2: string; statut: "independante" | "dependante" | "possible" | "inconnue"; nature?: "echange" | "publication" | "question_suggestive" | "resume_commun" | "aucune_trace"; preuve?: string | null; explication?: string | null }
+  backend__modules__m08_familles__Maillon: { passage: string; texte?: string | null; reprend?: Array<string>; lien?: "certain" | "possible" | "inconnu"; justification?: string | null; premiere_observation?: boolean }
   backend__modules__m08_familles__Point: { point: string; assertions: Array<string> }
-  backend__modules__m08_familles__Remonter: { information: string; maillons: Array<Schemas["Maillon"]> }
+  backend__modules__m08_familles__Remonter: { information: string; maillons: Array<Schemas["backend__modules__m08_familles__Maillon"]> }
   backend__modules__m08_familles__Retirer: { points: Array<Schemas["backend__modules__m08_familles__Point"]>; retirer?: Array<string> }
   backend__modules__m08_familles__Separer: { paires: Array<Schemas["PaireSupport"]> }
   backend__modules__m09_assertions__Conserver: { attributs: Array<Schemas["Attributs"]> }
@@ -710,6 +738,7 @@ export interface Schemas {
   backend__modules__m24_environnement__Releve: { station: string; grandeur: string; role?: "bruit_de_fond" | "attenuation" | "niveau_source" | "autre"; valeur: string; unite: string; instant: string; x?: string | null; y?: string | null; citation: string }
   backend__modules__m24_environnement__Verifier: { observateurs: Array<Schemas["backend__modules__m24_environnement__Observateur"]>; usage?: "descriptif" | "exclure_le_phenomene" }
   backend__modules__m25_photographies__Etat: { vue: string; etat: string }
+  backend__modules__m25_photographies__Registre: { vues: Array<Schemas["backend__modules__m25_photographies__Vue"]> }
   backend__modules__m25_photographies__Reperes: { fixes: Array<string>; mobiles: Array<Schemas["Mobile"]> }
   backend__modules__m25_photographies__Vue: { id: string; libelle: string; support: string; auteur?: string | null; serie?: string | null; numero?: string | null; cote?: string | null; date_declaree?: string | null; lieu?: string | null }
   backend__modules__m26_enregistrements__Aligner: { flux_a: string; flux_b: string; reperes: Array<Schemas["backend__modules__m26_enregistrements__Repere"]>; tolerance?: string }
@@ -723,19 +752,21 @@ export interface Schemas {
   backend__modules__m28_absences__Attendue: { hypothese: string; attendue: boolean; mecanisme: string; sans_trace_si: string }
   backend__modules__m28_absences__Conclure: { controle_manquant: string }
   backend__modules__m28_absences__Definir: { trace: string; sous_hypotheses: Array<Schemas["backend__modules__m28_absences__Attendue"]> }
+  backend__modules__m28_absences__Resultat: { genre: "negatif_explicite" | "non_concluant" | "recherche_inconnue" | "document_absent" | "publication_partielle"; citation?: string | null }
   backend__modules__m29_message__Support: { passages: Array<string>; pages?: number | null; ordre_etabli: boolean; langue: string; illisibles?: Array<string>; versions?: Array<string> }
   backend__modules__m29_message__Tester: { montants?: Array<Schemas["Montant"]>; echeances?: Array<Schemas["Echeance"]> }
   backend__modules__m30_histoire_ecrit__Branche: { nom: string; hypothese?: string | null; redaction_de?: string | null; redaction_a?: string | null; lieu?: "sur_place" | "ailleurs" | "inconnu"; canaux_retenus?: Record<string, Array<string>>; dissociation?: Record<string, string> }
   backend__modules__m30_histoire_ecrit__Groupe: { observations: Array<number>; dependance: string }
   backend__modules__m30_histoire_ecrit__Information: { detail: string; passage: string; canaux: Array<Schemas["Canal"]>; coincidence_possible: boolean }
   backend__modules__m31_corpus__Controles: { controle_positif: string; source_controle: string }
-  backend__modules__m31_corpus__Definir: { cible: string; suites: Array<string>; variantes?: Array<string>; regles?: Array<"minuscules" | "accents" | "ligatures" | "traits">; exploratoire: boolean }
+  backend__modules__m31_corpus__Definir: { cible: string; date_cible?: string | null; langue_cible?: string; suites: Array<string>; variantes?: Array<string>; regles?: Array<"minuscules" | "accents" | "ligatures" | "traits">; exploratoire: boolean }
   backend__modules__m32_emprunt__Qualifier: { narratif?: Array<string> }
   backend__modules__m32_emprunt__Rapprochement: { id: string; passage: string; langue: string; version: string }
   backend__modules__m33_scelles__Reference: { id: string; rapport: string; cote_citee: string; organisme: string; affectations: Array<string>; appui?: string | null }
   backend__modules__m34_biologie__Distinguer: { distinctions: Array<Schemas["Distinction"]> }
   backend__modules__m34_biologie__Portee: { exclusions?: Array<string>; chiffre?: string | null; propositions_d_origine?: Array<string>; citation_chiffre?: string | null; questions: Array<string> }
   backend__modules__m34_biologie__Scenario: { genre: "depot_pertinent" | "contact_ordinaire_anterieur" | "transfert_indirect" | "manipulation_ulterieure"; suppose: string; observation: string; appui?: string | null }
+  backend__modules__m34_biologie__Scenarios: { scenarios: Array<Schemas["backend__modules__m34_biologie__Scenario"]> }
   backend__modules__m35_matieres__Dependance: { conclusion: string; hypothese?: string | null; appuis: Array<string> }
   backend__modules__m35_matieres__Groupe: { traces: Array<string>; transfert_commun: string; autres_sources: Array<string>; temoin: "teste" | "non_teste" | "inconnu" }
   backend__modules__m35_matieres__Trace: { id: string; description: string; collecte: string; compare_a?: string | null; citation: string }
@@ -752,8 +783,10 @@ export interface Schemas {
   backend__modules__m38_scenarios__Marque: { hypothese: string; etape: number; statut: "documentee" | "deduite" | "supposee" | "inconnue"; appuis?: Array<string> }
   backend__modules__m38_scenarios__Scenario: { hypothese: string; etapes: Array<Schemas["backend__modules__m38_scenarios__Etape"]> }
   backend__modules__m39_predictions__Attente: { hypothese: string; attendu: string }
+  backend__modules__m39_predictions__Issues: { si_favorable: string; si_defavorable: string; si_inexploitable: string; cas_mixte?: string | null }
   backend__modules__m39_predictions__Lecture: { support: string; zone: string; periode: string; critere: string; facteurs_inutilisables: Array<string>; reserve?: string | null }
   backend__modules__m39_predictions__Rivale: { lecteur: string; prevision_rivale: string; difference: "distincte" | "confondue" }
+  backend__modules__m40_matrice__Appui: { ligne: string; mecanisme: string; limite: string; contre_argument: string; test?: string | null; hypotheses_communes?: Array<string> }
   backend__modules__m40_matrice__Cellule: { ligne: string; h: string; rivale: string; appreciation: "appui_relatif" | "compatible" | "tension" | "refutation_conditionnelle" | "indetermine"; explication: string; condition?: string | null }
   backend__modules__m41_rivale__Mesure: { critere: string; requis: string; disponible_privilegiee: string; disponible_rivale: string }
   backend__modules__m41_rivale__Rivale: { version: string; contraintes: Array<Schemas["Contrainte"]>; auxiliaires_privilegiee?: Array<string>; auxiliaires_rivale?: Array<string> }
@@ -782,6 +815,20 @@ export interface Schemas {
   backend__modules__m51_conclusions__Attribution: { acte: string; personne?: string | null; periode?: string | null; lien?: string | null; confirmation?: string | null; decharge?: Array<string> }
   backend__modules__m51_conclusions__Proposition: { texte: string; marque: "Pièce" | "Calcul" | "Déduction" | "Spéculation" | "Non vérifié"; appuis?: Array<string>; conditions?: Array<string>; objection: string }
   backend__modules__m52_transmission__Controler: { unites_et_signes_relus: boolean; conclusions_negatives_relues: boolean }
+  backend__modules__m52_transmission__Soumettre: { decision: "valider_la_diffusion" | "refuser"; relue: boolean; motif: string; note_service?: string | null; appuis_note?: Array<string> }
+  backend__modules__x01_reponses__Avis: { ligne: string; reponse: string; accepte: boolean; motif: string }
+  backend__modules__x01_reponses__Demande: { question: string; affaire: string; lignes: Array<Schemas["Ligne"]>; decision?: string | null; hypotheses?: Array<string>; depositaire?: string | null }
+  backend__modules__x01_reponses__Rapprocher: { avis?: Array<Schemas["backend__modules__x01_reponses__Avis"]> }
+  backend__modules__x01_reponses__Reponse: { objet?: string | null; face?: string | null; fraction?: string | null; examen?: string | null; lieu?: string | null; debut?: string | null; fin?: string | null; id: string; citation: string; affaire?: string | null; nature: "resultat" | "resultat_negatif" | "non_concluant" | "non_realisee" | "partielle" | "renvoi"; contenu: string; objets_couverts?: Array<string>; renvoi_vers?: string | null; plages_fournies?: Array<Array<string>> }
+  backend__modules__x02_precisions__Appui: { champ: "sujet" | "objet" | "verbe" | "heure" | "intervalle" | "polarite" | "mode" | "localisation" | "certitude"; citation: string; famille?: string | null; documente: string; ne_documente_pas: string; debut?: string | null; fin?: string | null; repond: boolean }
+  backend__modules__x02_precisions__Comparer: {  }
+  backend__modules__x02_precisions__Maillon: { id: string; citation: string; assertion?: string | null; reprend?: Array<string>; sujet?: string | null; objet?: string | null; verbe?: string | null; localisation?: string | null; debut?: string | null; fin?: string | null; duree_affirmee?: boolean; marge?: boolean; polarite?: "affirmative" | "negative" | "indeterminee"; mode: "direct" | "rapporte"; certitude?: "inconnue" | "possible" | "probable" | "certain" }
+  backend__modules__x03_fragments__Combiner: { meme_identifiant: boolean }
+  backend__modules__x03_fragments__Registre: { nom: string; complet: "oui" | "non" | "inconnu"; appui_complet?: string | null; candidats: Array<Schemas["Candidat"]>; criteres_ajoutes?: Array<string> }
+  backend__modules__x03_fragments__Soumettre: { explication_ordinaire?: string; controle: string; document: string; depositaire?: string | null; hypotheses?: Array<string>; decision?: string | null }
+  backend__modules__x05_separation__Comparer: {  }
+  backend__modules__x05_separation__Issues: { tests: Array<Schemas["TestIssues"]> }
+  backend__modules__x05_separation__Scenarios: { question: string; hypotheses: Array<string>; copies?: Array<Schemas["Copie"]>; exclusifs: boolean; exhaustifs: boolean }
 }
 
 export interface Routes {
@@ -799,6 +846,8 @@ export interface Routes {
   "GET /cases/{case}/calculations": { chemin: { case: string }; requete: { depuis?: number; limite?: number; etat?: string | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/citation": { chemin: { case: string }; requete: { ref: string }; corps: undefined; reponse: Record<string, unknown> }
   "POST /cases/{case}/citation/controle": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_documents__Controle"]; reponse: Record<string, unknown> }
+  "GET /cases/{case}/conservation": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
+  "PUT /cases/{case}/conservation": { chemin: { case: string }; requete: Vide; corps: Schemas["Conservation"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/correspondances": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
   "PUT /cases/{case}/correspondances": { chemin: { case: string }; requete: Vide; corps: Schemas["Correspondance"]; reponse: Record<string, unknown> }
   "DELETE /cases/{case}/correspondances/{code}": { chemin: { code: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
@@ -811,8 +860,10 @@ export interface Routes {
   "GET /cases/{case}/events-list": { chemin: { case: string }; requete: { depuis?: number; limite?: number; etat?: string | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/exhibits": { chemin: { case: string }; requete: { depuis?: number; limite?: number; etat?: string | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/exports": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
-  "POST /cases/{case}/exports": { chemin: { case: string }; requete: Vide; corps: Schemas["Demande"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/exports": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_exports__Demande"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/exports/{code}/fichier": { chemin: { code: string; case: string }; requete: Vide; corps: undefined; reponse: unknown }
+  "GET /cases/{case}/extensions": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
+  "PUT /cases/{case}/extensions": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Activation"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/families": { chemin: { case: string }; requete: { depuis?: number; limite?: number; etat?: string | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/fiches/{code}": { chemin: { code: string; case: string }; requete: { rev?: number | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/fiches/{code}/extraits-compares": { chemin: { code: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
@@ -948,7 +999,7 @@ export interface Routes {
   "POST /cases/{case}/modules/M24/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Distinguer___3"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M24/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_ComparerSituations_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M24/operations/5": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Verifier___2"]; reponse: Record<string, unknown> }
-  "POST /cases/{case}/modules/M25/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Registre_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/M25/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Registre___1"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M25/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Numerotations_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M25/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Parentes_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M25/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Reperes___1"]; reponse: Record<string, unknown> }
@@ -996,7 +1047,7 @@ export interface Routes {
   "POST /cases/{case}/modules/M34/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Rapport_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M34/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Distinguer___5"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M34/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Limites_"]; reponse: Record<string, unknown> }
-  "POST /cases/{case}/modules/M34/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Scenarios_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/M34/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Scenarios___1"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M34/operations/5": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Portee_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M35/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Traces_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M35/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Comparaisons_"]; reponse: Record<string, unknown> }
@@ -1020,7 +1071,7 @@ export interface Routes {
   "POST /cases/{case}/modules/M38/operations/5": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Diverger_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M39/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Choisir_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M39/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Lecture_"]; reponse: Record<string, unknown> }
-  "POST /cases/{case}/modules/M39/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Issues_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/M39/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Issues___1"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M39/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Geler_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M39/operations/5": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Rivale___1"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M40/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Lignes_"]; reponse: Record<string, unknown> }
@@ -1087,13 +1138,32 @@ export interface Routes {
   "POST /cases/{case}/modules/M52/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Controler___2"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M52/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Produire_"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/modules/M52/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Reprendre_"]; reponse: Record<string, unknown> }
-  "POST /cases/{case}/modules/M52/operations/5": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Soumettre_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/M52/operations/5": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Soumettre___1"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X01/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Demande_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X01/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Reponses_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X01/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Rapprocher___3"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X01/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Ouvrir_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X02/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Chaine_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X02/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Comparer___5"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X02/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Appuyer_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X02/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Dependre_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X03/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Fragments_"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X03/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Registre___2"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X03/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Combiner___3"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X03/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Soumettre___2"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X05/operations/1": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Scenarios___2"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X05/operations/2": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Issues___2"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X05/operations/3": { chemin: { case: string }; requete: Vide; corps: Schemas["backend__api__routes_modules__Appel_Comparer___6"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/modules/X05/operations/4": { chemin: { case: string }; requete: Vide; corps: Schemas["Appel_Recommander_"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/modules/{module}": { chemin: { module: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/objects/{code}": { chemin: { code: string; case: string }; requete: { rev?: number | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/objects/{code}/revisions": { chemin: { code: string; case: string }; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
   "POST /cases/{case}/objects/{code}/revisions": { chemin: { code: string; case: string }; requete: Vide; corps: Schemas["RevisionObjet"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/operations": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
   "POST /cases/{case}/operations/{op}/sans-objet": { chemin: { op: string; case: string }; requete: Vide; corps: Schemas["SansObjet"]; reponse: Record<string, unknown> }
+  "GET /cases/{case}/pistes": { chemin: { case: string }; requete: { acte?: string | null; periode?: string | null; source?: string | null; nouveaute?: "deja_traite" | "partiellement_traite" | "nouveau_depuis_la_decision" | "traitement_anterieur_inconnu" | null; objection?: boolean | null; accessibilite?: "dans_le_dossier" | "a_demander" | null; etat?: "a_verifier" | "a_revoir" | "retenue" | "en_attente" | "rejetee" | "close" | null }; corps: undefined; reponse: Record<string, unknown> }
+  "GET /cases/{case}/pistes/{code}": { chemin: { code: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
+  "POST /cases/{case}/pistes/{code}/decision": { chemin: { code: string; case: string }; requete: Vide; corps: Schemas["DecisionPiste"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/plans": { chemin: { case: string }; requete: Vide; corps: Schemas["Options"]; reponse: Schemas["Plan-Output"] }
   "GET /cases/{case}/proposals": { chemin: { case: string }; requete: { etat?: string | null; run?: string | null; operation?: string | null; role?: string | null; depuis?: number; limite?: number }; corps: undefined; reponse: Schemas["Propositions-Output"] }
   "GET /cases/{case}/proposals/{proposal}": { chemin: { proposal: string; case: string }; requete: Vide; corps: undefined; reponse: Schemas["PropositionVue"] }
@@ -1125,6 +1195,8 @@ export interface Routes {
   "GET /cases/{case}/sources/{source}": { chemin: { source: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "POST /cases/{case}/sources/{source}/corrections": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["backend__api__routes_documents__Correction"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/sources/{source}/droits": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["Droits"]; reponse: Record<string, unknown> }
+  "GET /cases/{case}/sources/{source}/effacement": { chemin: { source: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
+  "POST /cases/{case}/sources/{source}/effacement": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["Effacement"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/sources/{source}/ocr": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["DemandeOcr"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/sources/{source}/original": { chemin: { source: string; case: string }; requete: Vide; corps: undefined; reponse: unknown }
   "GET /cases/{case}/sources/{source}/pages/{page}/image": { chemin: { source: string; page: number; case: string }; requete: { ppp?: number }; corps: undefined; reponse: unknown }
@@ -1135,6 +1207,7 @@ export interface Routes {
   "GET /cases/{case}/sources/{source}/units": { chemin: { source: string; case: string }; requete: { rev?: number | null; depuis?: number; limite?: number; type?: string | null }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/tests": { chemin: { case: string }; requete: { depuis?: number; limite?: number; etat?: string | null }; corps: undefined; reponse: Record<string, unknown> }
   "POST /cases/{case}/tests/{test}/freeze": { chemin: { test: string; case: string }; requete: Vide; corps: Schemas["Gel"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/tests/{test}/resultat": { chemin: { test: string; case: string }; requete: Vide; corps: Schemas["backend__api__routes_dossiers__Resultat"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/timeline": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/vues/activite": { chemin: { case: string }; requete: { apres?: number }; corps: undefined; reponse: Record<string, unknown> }
   "GET /cases/{case}/vues/objets": { chemin: { case: string }; requete: { categorie?: Array<string>; module?: Array<string>; etat?: string | null; a_reexaminer?: boolean | null; depuis?: number; limite?: number }; corps: undefined; reponse: Record<string, unknown> }
@@ -1142,6 +1215,7 @@ export interface Routes {
   "GET /cases/{case}/vues/tableau": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /commandes": { chemin: Vide; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "POST /demonstration": { chemin: Vide; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
+  "GET /extensions": { chemin: Vide; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
   "GET /fournisseurs": { chemin: Vide; requete: Vide; corps: undefined; reponse: Array<Schemas["FournisseurVue"]> }
   "PUT /fournisseurs/{nom}": { chemin: { nom: string }; requete: Vide; corps: Schemas["ReglageFournisseur"]; reponse: Array<Schemas["FournisseurVue"]> }
   "POST /fournisseurs/{nom}/verification": { chemin: { nom: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
@@ -1158,7 +1232,7 @@ export interface Routes {
   "DELETE /session": { chemin: Vide; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "GET /utilisateurs": { chemin: Vide; requete: Vide; corps: undefined; reponse: Array<Record<string, unknown>> }
   "POST /utilisateurs": { chemin: Vide; requete: Vide; corps: Schemas["NouveauCompte"]; reponse: Record<string, unknown> }
-  "PATCH /utilisateurs/{uid}": { chemin: { uid: string }; requete: Vide; corps: Schemas["Activation"]; reponse: Record<string, unknown> }
+  "PATCH /utilisateurs/{uid}": { chemin: { uid: string }; requete: Vide; corps: Schemas["backend__api__routes_comptes__Activation"]; reponse: Record<string, unknown> }
 }
 
 export type Vide = Record<never, never>

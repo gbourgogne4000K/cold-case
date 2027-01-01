@@ -78,7 +78,7 @@ function Arbitrage({ p }: { p: Proposition }) {
       {(p.hypotheses ?? []).length > 0 && <section><h3>Ce qu'elle suppose</h3><ul>{p.hypotheses!.map((h) => <li key={h}><Texte t={h} /></li>)}</ul></section>}
       {p.prochaine_verification && <section><h3>Prochaine vérification</h3><p><Texte t={p.prochaine_verification} /></p></section>}
       {p.details_calculs && Object.keys(p.details_calculs).length > 0 && <section><h3>Calculs joints</h3><Donnees d={p.details_calculs} /></section>}
-      {p.entree && mode !== 'corriger' && <section><h3>Ce qui serait enregistré</h3><Donnees d={p.entree} /></section>}
+      {p.entree && mode !== 'corriger' && <section><h3>Ce qui serait enregistré</h3>{Object.keys(p.entree).length ? <Donnees d={p.entree} /> : <p className="absent">Aucune saisie : le serveur calcule à partir des pièces du lot.</p>}</section>}
       {p.resultat && <p>Fiche produite : <Ref r={p.resultat.fiche} /></p>}
       {p.revue && <p className="secondaire">Décidée le {afficherDate(String(p.revue.le))}. {String(p.revue.motif ?? '')}</p>}
       {mode === 'corriger' && racine && v !== null && <section className="corps-operation"><h3>Corriger avant d'enregistrer</h3><Formulaire racine={racine} valeur={v} changer={(f) => { signaler({}); poser(f) }} erreurs={{ ...serveur, ...locales }} /></section>}

@@ -6,17 +6,17 @@ import { libelle, libelleMin, ton } from '../lib/libelles'
 import { BoutonsZoom, Figure, surTouche, useFenetre, useLargeur } from './Figure'
 
 type Mode = 'corrige' | 'brut' | 'deux'
-interface Barre { e: ElementFrise; a: number | null; b: number | null; brut: boolean; rang: number }
+interface Barre { e: ElementFrise; a: number | null; b: number | null; brut: boolean }
+type Cote = 'droite' | 'gauche' | 'dedans'
 
-/** Place chaque barre sur la première ligne libre de sa piste. `largeur` = place prise par le libellé, en unités de l'axe. */
-export function ranger(barres: Omit<Barre, 'rang'>[], min: number, max: number, largeur: (b: Omit<Barre, 'rang'>) => number): Barre[] {
-  const fins: number[] = []
-  return [...barres].sort((x, y) => (x.a ?? min) - (y.a ?? min)).map((b) => {
-    const d = b.a ?? min, f = Math.max(b.b ?? max, d + largeur(b))
-    let r = fins.findIndex((x) => x <= d)
-    if (r < 0) r = fins.length
-    fins[r] = f
-    return { ...b, rang: r }
+/** Première ligne libre pour chaque boîte [debut, fin], libellé compris : rien ne se superpose. */
+export function ranger(boites: [number, number][]): number[] {
+  const lignes: [number, number][][] = []
+  return boites.map(([d, f]) => {
+    let r = lignes.findIndex((l) => l.every(([x, y]) => f <= x || d >= y))
+    if (r < 0) r = lignes.push([]) - 1
+    lignes[r].push([d, f])
+    return r
   })
 }
 
@@ -42,18 +42,24 @@ export function Frise({ b, hauteurLigne = 30 }: { b: BlocFrise; hauteurLigne?: n
   const f = useFenetre(bas - marge, haut + marge)
   const g = largeur < 620 ? 96 : 168, w = Math.max(120, largeur - g - 12)
   const X = (v: number) => g + ((v - f.a) / (f.b - f.a)) * w
-  const parPx = (f.b - f.a) / w
   const duree = b.unite === 's'
 
   let y = 30
   const pistes = b.pistes.map((p) => {
     const barres = p.elements.flatMap((e) => {
-      const r: Omit<Barre, 'rang'>[] = []
+      const r: Barre[] = []
       if (mode !== 'brut' || !e.brut) r.push({ e, a: versFlottant(e.min), b: versFlottant(e.max), brut: false })
       if (e.brut && mode !== 'corrige' && (mode === 'brut' || e.brut.min !== e.min || e.brut.max !== e.max)) r.push({ e, a: versFlottant(e.brut.min), b: versFlottant(e.brut.max), brut: true })
       return r
     })
-    const rangees = ranger(barres, f.a, f.b, (x) => (Math.min(x.e.libelle.length * 6.3, 230) + 22) * parPx + ((x.b ?? 0) - (x.a ?? 0) > 0 ? (x.b ?? 0) - (x.a ?? 0) : 0))
+    const places = barres.map((x) => {
+      const xa = x.a === null ? g : X(x.a), xb = x.b === null ? g + w + 12 : X(x.b), texte = `${x.e.libelle.length > 38 ? `${x.e.libelle.slice(0, 37)}…` : x.e.libelle}${x.brut ? ' (brut)' : ''}`
+      const l = texte.length * 6.4 + 16, fin = Math.max(xb, xa + 4) + (x.a !== null && x.a === x.b ? 7 : 0)
+      const cote: Cote = fin + l <= g + w + 12 ? 'droite' : fin - xa >= l ? 'dedans' : xa - l >= g ? 'gauche' : 'dedans'
+      const boite: [number, number] = [cote === 'gauche' ? xa - l : xa - 4, cote === 'droite' ? fin + l : fin + 4]
+      return { ...x, xa, xb, texte: cote === 'dedans' && fin - xa < l ? (fin - xa > 60 ? `${texte.slice(0, Math.floor((fin - xa - 16) / 6.4) - 1)}…` : '') : texte, cote, boite }
+    })
+    const rangs = ranger(places.map((x) => x.boite)), rangees = places.map((x, k) => ({ ...x, rang: rangs[k] }))
     const h = Math.max(1, ...rangees.map((r) => r.rang + 1)) * hauteurLigne + 10
     const haut_ = y
     y += h
@@ -88,21 +94,19 @@ export function Frise({ b, hauteurLigne = 30 }: { b: BlocFrise; hauteurLigne?: n
               <foreignObject x="0" y={p.y + 4} width={g - 10} height={p.h - 6}><div className="nom-piste" title={p.nom}>{p.nom}</div></foreignObject>
               <g clipPath={`url(#${uid}c)`}>
                 {p.barres.map((x, k) => {
-                  const xa = x.a === null ? g : X(x.a), xb = x.b === null ? g + w + 12 : X(x.b)
+                  const { xa, xb } = x
                   const yy = p.y + 7 + x.rang * hauteurLigne, ponctuel = x.a !== null && x.a === x.b, ww = Math.max(xb - xa, 3)
                   const ouvrir = x.e.ref ? () => preuve.ouvrir(x.e.ref!) : undefined
                   const dit = `${x.e.libelle}${x.brut ? ', heure brute' : ''}${x.e.suppose ? ', supposé' : ''} : ${ponctuel ? instant(x.brut ? x.e.brut!.min : x.e.min, b) : `de ${instant(x.brut ? x.e.brut!.min : x.e.min, b)} à ${instant(x.brut ? x.e.brut!.max : x.e.max, b)}`}${x.e.etat ? `, ${libelle(x.e.etat)}` : ''}`
                   if (xb < g - 2 || xa > g + w + 12) return null
                   const classe = `barre ${x.brut ? 'brut' : ''} ${x.e.suppose ? 'suppose' : ''} ${x.e.etat ? `etat-${x.e.etat} barre-${ton(x.e.etat)}` : ''} ${x.e.etat === 'calcule' ? 'calcule' : ''}`
-                  const place = xb + 8 + Math.min(x.e.libelle.length * 6.3, 230) < g + w + 12
-                  const dedans = !place && ww > 70
                   return (
                     <g key={k} className={ouvrir ? 'element actif' : 'element'} {...(ouvrir ? { tabIndex: 0, role: 'button', onClick: ouvrir, onKeyDown: surTouche(ouvrir) } : {})} aria-label={dit}>
                       <title>{dit}</title>
                       {ponctuel ? <path d={`M${xa} ${yy} l7 9 l-7 9 l-7 -9z`} className={classe} /> : <rect x={xa} y={yy + (x.brut ? 4 : 1)} width={ww} height={x.brut ? 9 : 16} rx="2" className={classe} />}
                       {x.a === null && <><rect x={g} y={yy} width={Math.min(28, ww)} height="18" fill={`url(#${uid}g)`} /><text x={g + 3} y={yy + 13} className="borne">‹ ?</text></>}
                       {x.b === null && <><rect x={xb - 28} y={yy} width="28" height="18" fill={`url(#${uid}d)`} /><text x={xb - 4} y={yy + 13} className="borne" textAnchor="end">? ›</text></>}
-                      {(place || dedans || ponctuel) && <text x={dedans ? Math.max(xa, g) + 6 : ponctuel && !place ? xa - 12 : xb + (ponctuel ? 12 : 7)} y={yy + 13} textAnchor={ponctuel && !place ? 'end' : undefined} className={dedans ? 'texte-barre dedans' : 'texte-barre'}>{x.e.libelle.length > 38 ? `${x.e.libelle.slice(0, 37)}…` : x.e.libelle}{x.brut ? ' (brut)' : ''}</text>}
+                      {x.texte && <text x={x.cote === 'dedans' ? Math.max(xa, g) + 7 : x.cote === 'gauche' ? xa - (ponctuel ? 12 : 7) : xb + (ponctuel ? 12 : 7)} y={yy + 13} textAnchor={x.cote === 'gauche' ? 'end' : undefined} className={x.cote === 'dedans' ? 'texte-barre dedans' : 'texte-barre'}>{x.texte}</text>}
                     </g>
                   )
                 })}

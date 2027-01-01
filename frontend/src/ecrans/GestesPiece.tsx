@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { appeler } from '../api/client'
 import type { Piece } from '../api/modeles'
 import { useEcrire, useLire } from '../api/requetes'
-import { Bouton, Champ, Confirmation, VueErreur } from '../composants/base'
+import { Bouton, Champ, Confirmation, Lecture, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier } from '../composants/contextes'
+import { Donnees } from '../composants/Donnees'
 import { Modale } from '../composants/Modale'
 import { libelle } from '../lib/libelles'
 import { pluriel } from '../lib/texte'
@@ -51,5 +52,28 @@ export function DroitsPiece({ s, fermer }: { s: Piece; fermer: () => void }) {
         <footer className="actions"><button type="button" onClick={fermer}>Annuler</button><Bouton type="submit" className="principal" disabled={motif.trim().length < 3} enCours={e.isPending}>Changer les droits</Bouton></footer>
       </form>
     </Modale>
+  )
+}
+
+/** Effacement définitif d'une pièce déjà retirée : bilan chiffré, code recopié, motif. */
+export function Effacement({ code }: { code: string }) {
+  const { case_ } = useDossier()
+  const annoncer = useAnnoncer()
+  const [ouvert, ouvrir] = useState(false)
+  const [saisi, saisir] = useState('')
+  const [motif, poserMotif] = useState('')
+  const chemin = { case: case_, source: code }
+  const q = useLire('GET /cases/{case}/sources/{source}/effacement', { chemin }, { enabled: ouvert, staleTime: 0 })
+  const e = useEcrire(case_, (_: null) => appeler('POST /cases/{case}/sources/{source}/effacement', { chemin, corps: { confirmation: saisi.trim(), motif: motif.trim() } }), () => { ouvrir(false); annoncer(`${code} effacée définitivement.`, 'ecart') })
+  return (
+    <><button type="button" className="danger" onClick={() => ouvrir(true)}>Effacer définitivement</button>
+      {ouvert && <Modale titre={`Effacer définitivement ${code}`} fermer={() => ouvrir(false)}><form onSubmit={(x) => { x.preventDefault(); e.mutate(null) }}>
+        <p>Ce geste ne se défait pas. Les sauvegardes et les exports déjà faits ne sont pas touchés : traitez-les à part.</p>
+        <Lecture q={q} quoi="Décompte de ce qui serait supprimé">{(b) => <Donnees d={b} />}</Lecture>
+        <Champ titre={`Recopiez ${code} pour confirmer`} requis>{(p) => <input {...p} autoComplete="off" value={saisi} onChange={(x) => saisir(x.target.value)} />}</Champ>
+        <Champ titre="Motif" requis aide="Cinq caractères au moins.">{(p) => <textarea {...p} rows={2} value={motif} onChange={(x) => poserMotif(x.target.value)} />}</Champ>
+        {e.error && <VueErreur erreur={e.error} />}
+        <footer className="actions"><button type="button" onClick={() => ouvrir(false)}>Ne rien effacer</button><Bouton type="submit" className="principal danger" disabled={saisi.trim() !== code || motif.trim().length < 5 || !q.data} enCours={e.isPending}>Effacer définitivement</Bouton></footer>
+      </form></Modale>}</>
   )
 }

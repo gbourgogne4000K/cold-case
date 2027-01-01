@@ -18,10 +18,10 @@ export function Ref({ r, texte }: { r: string; texte?: string }) {
   const preuve = usePreuve()
   const { lien } = useDossier()
   const aller = useNavigate()
-  const op = /^(M\d\d)\.([1-5])$/.exec(r)
+  const op = /^([MX]\d\d)\.([1-5])$/.exec(r)
   if (!op && !genreRef(r)) return <span className="code">{texte ?? r}</span>
   return (
-    <button type="button" className="ref" title={op ? `Ouvrir le module ${op[1]}` : `Ouvrir ${r} dans le volet de preuve`}
+    <button type="button" className={r.length > 16 ? 'ref long' : 'ref'} title={op ? `Ouvrir le module ${op[1]}` : `Ouvrir ${r} dans le volet de preuve`}
       onClick={(e) => { e.stopPropagation(); if (op) aller(lien(`/methode/${op[1]}?op=${op[2]}`)); else preuve.ouvrir(r) }}>{texte ?? r}</button>
   )
 }

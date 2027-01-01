@@ -6,6 +6,7 @@ import { genreRef } from '../lib/texte'
 import { Ref, Texte } from './base'
 
 const TECHNIQUES = new Set(['empreinte', 'origine_ms', 'fiche'])
+const ENUMEREES = new Set(['nature', 'polarite', 'certitude', 'categorie', 'statut', 'etat', 'qualification', 'type', 'role', 'droit', 'relation', 'verdict', 'issue'])
 const simple = (v: unknown) => v === null || typeof v !== 'object'
 
 export function Valeur({ v }: { v: unknown }): ReactNode {
@@ -33,7 +34,7 @@ export function Donnees({ d, sauf = [] }: { d: Record<string, unknown>; sauf?: s
     <>
       <dl className="fiche-dl">{cles.map((k) => (
         <div key={k}><dt>{origine && (k === 'min_s' || k === 'max_s') ? (k === 'min_s' ? 'Au plus tôt' : 'Au plus tard') : libelleCle(k)}</dt>
-          <dd>{origine && (k === 'min_s' || k === 'max_s') ? afficherInstant(d[k] as string, origine, true) : <Valeur v={d[k]} />}</dd></div>))}</dl>
+          <dd>{origine && (k === 'min_s' || k === 'max_s') ? afficherInstant(d[k] as string, origine, true) : ENUMEREES.has(k) && typeof d[k] === 'string' ? libelle(d[k]) : <Valeur v={d[k]} />}</dd></div>))}</dl>
       {vides.length > 0 && <p className="secondaire">Non renseigné : {vides.map(libelleCle).join(', ')}.</p>}
     </>
   )
