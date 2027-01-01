@@ -171,14 +171,17 @@ def verifier(a) -> int:
         os.environ.update(CC_DATABASE_URL=cible, CC_DATA_DIR=str(t / "donnees"))
         from sqlalchemy import select
         from backend.domain.contexte import Ctx
-        from backend.reports.sauvegarde import verifier_citations
+        from backend.reports.sauvegarde import verifier_citations, verifier_stockage
         from backend.storage.base import moteur, transaction
         from backend.storage.models import Case
         with transaction() as db:
             for c in db.scalars(select(Case).order_by(Case.code)):
-                r = verifier_citations(Ctx(db, c, None, "responsable"))
+                r = verifier_citations(Ctx(db, c, None, "responsable"), tout=True)
                 print(f"  {c.code} : {r['citations_conformes']} citations conformes")
-                pbs += [f"{c.code}, citation infidèle : {x}" for x in r["citations_infideles"]] + [f"{c.code}, original absent ou altéré : {x}" for x in r["originaux_absents_ou_alteres"]]
+                pbs += [f"{c.code}, citation infidèle : {x}" for x in r["citations_infideles"]]
+            n, anomalies = verifier_stockage(db)
+            print(f"  {n} fichier(s) désigné(s) par la base, dont {n - len(anomalies)} présents et intacts")
+            pbs += anomalies
         moteur(cible).dispose()
     finally:
         shutil.rmtree(t, ignore_errors=True)
