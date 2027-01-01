@@ -51,6 +51,10 @@ class PropositionAgent(_Strict):
         return v
 
 
+class Reconnaissance(_Strict):
+    passages: list[str] = Field(max_length=30, description="Repères qui font penser à une affaire réelle. Aucun nom")
+
+
 class SortieAgent(_Strict):
     schema_version: Literal["1.0"]
     task_id: str
@@ -60,6 +64,7 @@ class SortieAgent(_Strict):
     completed_operations: list[str] = Field([], max_length=30)
     pending_operations: list[str] = Field([], max_length=30)
     simulation: bool = False
+    reconnaissance: Reconnaissance | None = None
 
 
 class SortieInvalide(Exception):
@@ -93,7 +98,8 @@ def schema_sortie() -> dict:
          "entree": nul, "artefact": nul, "suite_de": {"type": ["integer", "null"]}, "remplace": {"type": ["integer", "null"]}}
     s = {"schema_version": {"type": "string", "enum": [VERSION]}, "task_id": texte, "outcome": {"type": "string", "enum": ["completed", "partial", "blocked"]},
          "proposals": _liste({"type": "object", "properties": p, "required": list(p), "additionalProperties": False}), "unresolved": _liste(texte),
-         "completed_operations": _liste(texte), "pending_operations": _liste(texte)}
+         "completed_operations": _liste(texte), "pending_operations": _liste(texte),
+         "reconnaissance": {"anyOf": [{"type": "object", "properties": {"passages": _liste(texte)}, "required": ["passages"], "additionalProperties": False}, {"type": "null"}]}}
     return {"type": "object", "properties": s, "required": list(s), "additionalProperties": False}
 
 
@@ -162,7 +168,7 @@ def fusionner(avant: SortieAgent, validees: list[Validee], neuve: SortieAgent) -
             continue   # une proposition valide ne se réécrit pas, et une correction n'en ajoute pas
         libres.remove(i)
         ps[i] = p.model_copy(update={"remplace": None})
-    return avant.model_copy(update={"proposals": ps, "unresolved": list(dict.fromkeys([*avant.unresolved, *neuve.unresolved]))[:100]})
+    return avant.model_copy(update={"proposals": ps, "reconnaissance": avant.reconnaissance or neuve.reconnaissance, "unresolved": list(dict.fromkeys([*avant.unresolved, *neuve.unresolved]))[:100]})
 
 
 def demande_de_correction(validees: list[Validee]) -> str:

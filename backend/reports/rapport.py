@@ -45,6 +45,8 @@ def exhaustif(ctx: Ctx) -> bytes:
         if li.objet_id in codes and cible in codes and (li.objet_id, li.objet_rev) not in masquees:
             d["liens"].append({"de": codes[li.objet_id], "rev": li.objet_rev, "vers": codes[cible], "vers_rev": li.cible_rev, "nature": li.nature})
     d["operations"] = [{k: e[k] for k in ("operation", "etat", "motif", "sorties", "ia")} for e in [*cadre.etats(ctx).values(), *cadre.etats(ctx, annexe=True).values()] if e["etat"] != "a_traiter"]
+    from backend.agents import reconnaissance
+    d["reconnaissance"] = reconnaissance.marques(ctx)
     return json.dumps(d, ensure_ascii=False, indent=1).encode()
 
 
@@ -55,6 +57,9 @@ def _ia(v: depot.Vue) -> str:
 def composer(ctx: Ctx) -> list[tuple[str, str]]:
     """Chaque conclusion avec son état, ses repères, ses réserves, sa meilleure objection, la prochaine vérification et sa date."""
     p: list[tuple[str, str]] = [("titre", f"Rapport interne {ctx.case.code}"), ("texte", f"Révision {ctx.case.revision}, établi le {dt.date.today():%d/%m/%Y}. Accès restreint. Question : {ctx.case.question or 'non renseignée'}")]
+    from backend.agents import reconnaissance
+    if (signal := reconnaissance.marques(ctx))["signal"]:
+        p.append(("texte", f"ATTENTION. {signal['phrase']} Passages : {', '.join(signal['passages']) or 'non précisés'}. Éléments touchés : {', '.join(signal['elements']) or 'aucun n’est encore validé'}."))
     for art in cadre.artefacts(ctx, "M51"):
         o = art.vue.objet
         p.append(("titre", f"{art.code}, révision {o.rev}, {art.vue.revision.cree_le:%d/%m/%Y}" + (" : À RÉEXAMINER" if o.a_reexaminer else "") + _ia(art.vue)))

@@ -25,7 +25,7 @@ from backend.storage.models import (
     Unite,
 )
 
-from . import besoins, contexte, envoi, partage, provisoire
+from . import besoins, contexte, couverture_lignes, envoi, partage, provisoire
 from .fournisseurs import lister, reglage
 from .roles import VERSION, proposable, registre, role_du_module
 
@@ -83,6 +83,7 @@ class Options(BaseModel):
     budget_jetons: int | None = Field(None, ge=0)
     sortie_max: int = Field(4000, ge=200, le=64000, title="Jetons de sortie par appel")
     delai_s: int = Field(120, ge=1, le=3600)
+    jamais_citees: bool = Field(False, title="Relire seulement les lignes jamais citées", description="Lignes remises à un agent, ou jamais lues, dont aucun relevé ne parle")
     enchainer: bool = Field(False, title="Enchaîner les étapes", description="Chaque étape part des résultats de la précédente, encore non relus et signalés comme tels")
     simulation: dict | None = Field(None, description="Injections d'essai du fournisseur simulé, dossiers fictifs seulement")
 
@@ -185,6 +186,11 @@ def planifier(ctx: Ctx, o: Options) -> dict:
             Injection.model_validate(o.simulation)
         except ValueError:
             raise Invalide("Injection d'essai invalide.") from None
+    if o.jamais_citees:
+        reste = {x["source"]: x["jamais_citees"] for x in couverture_lignes.relever(ctx, o.sources or None) if x["jamais_citees"]}
+        if not reste:
+            raise Invalide("Toutes les lignes ont déjà été citées au moins une fois.")
+        o = o.model_copy(update={"sources": list(reste), "reperes": {**reste, **{k: [r for r in v if r in reste.get(k, [])] for k, v in o.reperes.items() if k in reste}}, "refaire": True, "nouvelle_lecture": True})
     lot, sources = _lot_sources(ctx, o)
     modules = [m for m in modules if cadre.extension_active(ctx, m)]
     etats, operations, ecartees = {**cadre.etats(ctx), **cadre.etats(ctx, annexe=True)}, {}, {"indisponibles": [], "deja_faites": [], "decisions_humaines": []}
@@ -277,7 +283,7 @@ def poursuivre(ctx: Ctx, run: Execution, rang: int) -> dict:
     """Écrit les tâches de l'étape `rang`. Une étape vide laisse la place à la suivante. Le registre n'est pas modifié."""
     o = _ajuster(Options.model_validate(run.plan["options"]))
     etats = {**cadre.etats(ctx), **cadre.etats(ctx, annexe=True)}
-    lot = [{"source": x, "rev": depot.source(ctx, x).transcription_rev, "reperes": o.reperes.get(x)} for x in run.plan["perimetre"]["sources"]]
+    lot = [{"source": x, "rev": depot.source(ctx, x).transcription_rev, "reperes": run.plan["perimetre"]["reperes"].get(x)} for x in run.plan["perimetre"]["sources"]]
     sources = [depot.source(ctx, x["source"]) for x in lot]
     vagues = run.plan["vagues"]
     while rang < len(vagues):

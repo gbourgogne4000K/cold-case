@@ -96,7 +96,9 @@ FORMAT = (
     "Chaque proposition vise une opération demandée et porte dans « entree » l'entrée de cette opération, selon le schéma donné dans le contrat "
     "(un objet, ou ce même objet écrit en chaîne JSON). « source_spans » cite des repères reçus, sous la forme donnée ; une plage de lignes est admise, par exemple :l5-l9 à la place de :l5. Un champ qui attend un code le dit dans sa description. « suite_de » vaut le rang, à partir "
     "de 1, de la proposition de ta réponse dont celle-ci continue la fiche ; « artefact » désigne une fiche déjà existante. Une opération que les "
-    "données ne permettent pas de remplir va dans « pending_operations », avec son motif dans « unresolved ».")
+    "données ne permettent pas de remplir va dans « pending_operations », avec son motif dans « unresolved ». "
+    "Si ces passages te font penser à une affaire réelle que tu connais, remplis « reconnaissance » avec les repères qui t'y font penser, sans écrire aucun nom ni titre, "
+    "et n'emploie rien de ce que tu saurais d'elle. Sinon, « reconnaissance » vaut null.")
 
 
 def empreinte(v) -> str:

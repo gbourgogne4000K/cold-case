@@ -80,6 +80,9 @@ def composer(ctx: Ctx, fiche: str, *, motifs_retires: list[str] = ()) -> dict:
     ps += [("puce", f"{a['acte']} : " + ("identité indéterminée" if a["statut"] == "indeterminee" else "proposition soumise à contrôle, identité non publiée")) for a in s[3]["attributions"]]
     if s[4]:
         ps += [("titre", "Incertitudes"), *(("puce", i) for i in s[4]["incertitudes"])]
+    from backend.agents import reconnaissance
+    if reconnaissance.marques(ctx)["signal"]:
+        ps.insert(1, ("texte", f"Attention. {reconnaissance.PHRASE}"))
     noms = dict(sorted({**noms_a_coder(ctx), **identites(ctx)}.items(), key=lambda x: -len(x[0])))
     res = []
     for g, t in ps:

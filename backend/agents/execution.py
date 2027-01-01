@@ -1,6 +1,7 @@
 """Vie d'une tentative d'agent : départ vérifié, appels hors transaction, réception contrôlée, promotion revérifiée."""
 from __future__ import annotations
 
+import re
 import threading
 from dataclasses import dataclass
 
@@ -24,7 +25,7 @@ from backend.storage.models import (
     Tentative,
 )
 
-from . import contexte, contrat, envoi, outils, provisoire
+from . import contexte, contrat, envoi, outils, provisoire, reconnaissance
 from .fournisseurs import (
     Definitive,
     IssueInconnue,
@@ -265,7 +266,8 @@ def promouvoir(p: Possession, d: _Depart, sortie: contrat.SortieAgent, validees:
         fin.usage = usage
         partielle = sortie.outcome != "completed" or len(bonnes) != len(validees)
         fin.resultat = {"outcome": "partial" if partielle else "completed", "unresolved": sortie.unresolved, "completed_operations": sortie.completed_operations,
-                        "pending_operations": sortie.pending_operations, "calculs": d.atelier.calculs, "outils": d.atelier.journal, "simulation": d.fournisseur.simulation}
+                        "pending_operations": sortie.pending_operations, "calculs": d.atelier.calculs, "outils": d.atelier.journal, "simulation": d.fournisseur.simulation,
+                        "reconnaissance": sortie.reconnaissance is not None}
 
         def ecrire(run: Execution, t: Tache) -> None:
             deposees = []
@@ -273,6 +275,10 @@ def promouvoir(p: Possession, d: _Depart, sortie: contrat.SortieAgent, validees:
             for rang, v in enumerate(validees, 1):
                 x = v.proposition.model_dump(exclude={"entree", "remplace"})
                 code = depot.prochain_code(db, case.id, "P", Proposition, Proposition.code)
+                if sortie.reconnaissance is not None:   # le repère seul : l'agent n'a pas à dire de quelle affaire il s'agit
+                    x["reconnaissance"] = {"passages": [r for r in sortie.reconnaissance.passages if re.fullmatch(r"S\d+(@\d+)?:\S+", r)], "directe": True}
+                elif ps := reconnaissance.herite(db, case.id, provisoire.codes_dans([v.proposition.entree or {}, v.proposition.artefact or ""])):
+                    x["reconnaissance"] = {"passages": ps, "directe": False}
                 etat = "invalide" if v.erreurs else "perimee" if perime else "a_examiner"
                 db.add(Proposition(case_id=case.id, code=code, tache_id=t.id, rang=rang, role=t.role, operation=v.proposition.operation_id, branche=t.branche,
                                    case_revision=t.case_revision, etat=etat, simulation=d.fournisseur.simulation, entree=v.proposition.entree,
