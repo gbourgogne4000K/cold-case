@@ -262,8 +262,13 @@ def apercu(ctx: Ctx, nom: str, octets: bytes, correspondance: dict | None = None
     _references(ctx, lignes)
     n = {k: sum(x["etat"] == k for x in lignes) for k in ("valide", "invalide", "doublon", "conflit", "deja_present", "reference_absente")}
     v = depot.creer(ctx, "LOT", {"fichier": nom, "lignes": lignes, "nombres": n, "ignores": lu["ignores"], "colonnes_absentes": {o: d["colonnes_absentes"] for o, d in lu["onglets"].items() if d["colonnes_absentes"]}},
-                    titre="Registre importé", etat="a_confirmer", motif="aperçu d'un registre")
+                    titre="Registre importé", etat="a_confirmer", motif="aperçu d'un registre", deps=_pieces_citees(ctx, lignes))
     return {"lot": v.code, "nombres": n, "ignores": lu["ignores"], "colonnes_absentes": v.donnees["colonnes_absentes"], "lignes": lignes}
+
+
+def _pieces_citees(ctx: Ctx, lignes: list[dict]) -> list[str]:
+    """Le lot recopie des extraits dès l'aperçu : il suit les droits, le retrait et l'effacement des pièces qu'il nomme."""
+    return sorted(ctx.db.scalars(select(Source.code).where(Source.id.in_(depot.sources_visibles(ctx)), Source.code.in_(depot.codes_dans(lignes)))))
 
 
 # Même phrase que l'élément soit visible ou non : elle ne dit pas ce qui occupe le numéro.
@@ -397,7 +402,7 @@ def integrer(ctx: Ctx, lot: str) -> dict:
     bilan = {"lot": lot, "integres": len(crees), "codes": crees, "ecartes": [{"onglet": x["onglet"], "ligne": x["ligne"], "etat": x["etat"], "motifs": x["motifs"]} for x in v.donnees["lignes"] if x["etat"] != "valide"]}
     # Le lot garde les lignes reçues, extraits compris : il suit désormais les droits des pièces qu'il a créées ou citées.
     sources = sorted({c["source"] for c in par["Assertions"]} | {c["code"] for c in par["Sources"]})
-    depot.reviser(ctx, lot, {**v.donnees, "bilan": bilan}, etat="integre", motif=f"{len(crees)} éléments intégrés", propager_impacts=False, deps=sources)
+    depot.reviser(ctx, lot, {**v.donnees, "bilan": bilan}, etat="integre", motif=f"{len(crees)} éléments intégrés", propager_impacts=False, deps=sorted({*sources, *_pieces_citees(ctx, v.donnees["lignes"])}))
     return bilan
 
 

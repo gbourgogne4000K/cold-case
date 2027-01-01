@@ -16,6 +16,7 @@ from backend.storage.models import (
     CaseMember,
     Contenu,
     Couverture,
+    Execution,
     Extrait,
     Idempotence,
     Lien,
@@ -153,7 +154,9 @@ def hors_circuit(ctx: Ctx) -> list[dict]:
 
 # --- Effacement autorisé ---------------------------------------------------------------------------
 
-PORTEE = ("Les octets, les unités de texte, l'index, les extraits et ce qui en dérivait sont supprimés de la base et du stockage de cette installation. "
+PORTEE = ("Les octets, les unités de texte, l'index, les extraits, ce qui en dérivait, les registres importés qui citent la pièce et les questions des lectures automatiques qui l'employaient "
+          "sont supprimés de la base et du stockage de cette installation. "
+          "Ce qu'une personne a recopié à la main ailleurs n'est pas détecté : motifs de révision et de décision, motifs « sans objet », journal, énoncés et notes sans citation. Relisez-les. "
           "Les sauvegardes, les archives et les exports déjà produits ou téléchargés ne sont pas touchés : détruisez-les à part.")
 
 
@@ -181,6 +184,11 @@ def _derives(ctx: Ctx, s: Source) -> tuple[list[Objet], list[Objet], list[tuple]
             supprimer.append(o)
         else:
             revisions += [(o.id, r) for i, r in touchees if i == o.id]
+    # Un registre importé recopie les extraits reçus, même sans dépendance déclarée, et toutes ses révisions avec eux.
+    pris = {o.id for o in supprimer}
+    for o in ctx.db.scalars(select(Objet).where(Objet.case_id == ctx.case.id, Objet.categorie == "LOT").order_by(Objet.code)):
+        if o.id not in pris and s.code in depot.codes_dans(list(ctx.db.scalars(select(Revision.donnees).where(Revision.objet_id == o.id)))):
+            supprimer.append(o)
     return supprimer, vider, revisions
 
 
@@ -289,12 +297,14 @@ def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
     for m in db.scalars(select(OperationMethode).where(OperationMethode.case_id == ctx.case.id)):
         restent = [x for x in m.sorties if x.split("#")[0] not in codes and x not in sections_perdues]
         if len(restent) < len(m.sorties) or codes & depot.codes_dans(m.motif) or code in depot.codes_dans(m.motif):
-            m.etat, m.motif, m.sorties = (m.etat if restent and m.etat != "en_attente" else "a_traiter"), "", restent
+            etat = m.etat if restent and m.etat not in ("en_attente", "sans_objet") else "a_traiter"   # « sans objet » n'existe pas sans motif
+            m.etat, m.motif, m.sorties = etat, "", restent
     db.flush()
     db.execute(delete(Objet).where(Objet.id.in_([o.id for o in supprimer])))
     for t in (Unite, Couverture, Acquisition):   # les extraits suivent les unités
         db.execute(delete(t).where(t.source_id == s.id))
     db.execute(delete(Extrait).where(Extrait.source_id == s.id))
+    db.execute(update(Reserve).where(Reserve.source_id == s.id).values(motif=""))
     c = db.get(Contenu, s.contenu_id) if s.contenu_id else None
     s.contenu_id, s.titre, s.etat = None, "Pièce effacée", "efface"
     s.cote = s.producteur = s.date_document = s.langue = s.parent_id = s.precedente_id = None
@@ -332,6 +342,13 @@ def _effacer_lectures(ctx: Ctx, codes: set[str]) -> None:
     for p in db.scalars(select(Proposition).where(Proposition.case_id == ctx.case.id)):
         if codes & depot.codes_dans([p.contenu, p.entree]):
             db.delete(p)
+    for x in db.scalars(select(Execution).where(Execution.case_id == ctx.case.id)):
+        if codes & depot.codes_dans(x.plan):
+            # Une question posée sur un lot peut reprendre le texte de chacune de ses pièces.
+            options = {k: v for k, v in (x.plan.get("options") or {}).items() if k not in ("question", "question_lecture", "reperes")}
+            faites = [{**d, "motif": "Motif effacé avec une pièce."} if codes & depot.codes_dans(d["motif"]) else d for d in x.plan.get("deja_faites") or []]
+            suivant = x.plan.get("suivant")
+            x.plan = {**x.plan, "options": options, "deja_faites": faites, "suivant": None if codes & depot.codes_dans(suivant) else suivant}
     db.flush()
 
 
