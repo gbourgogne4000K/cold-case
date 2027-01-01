@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import re
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
@@ -10,7 +11,7 @@ from sqlalchemy import select
 
 from backend.api.commun import Db, Utilisateur
 from backend.domain.erreurs import EnAttente, Invalide
-from backend.evaluation import campagnes, jugements, lots, mesures, passages, scelle
+from backend.evaluation import campagnes, corpus, jugements, lots, mesures, passages, scelle
 from backend.evaluation.modeles import Campagne, Cas, ExpositionConnue, Participant, Passage
 from backend.storage.models import User
 
@@ -279,7 +280,17 @@ def travaux(campagne: str, db: Db, user: Utilisateur) -> list[dict]:
 
 @router.get("/travaux/{code}")
 def travail(code: str, db: Db, user: Utilisateur) -> dict:
-    return jugements.presenter(*jugements.du_code(db, code, user, "evaluateur", "responsable"))
+    r = jugements.presenter(*jugements.du_code(db, code, user, "evaluateur", "responsable"))
+    return {**r, "pistes": [{**p, "sources": _lignes_entieres(p["sources"], r["pieces"])} for p in r["pistes"]]}
+
+
+def _lignes_entieres(sources: list[dict], pieces: list[dict]) -> list[dict]:
+    """Des mots choisis dans une ligne, ou une plage, ne se citent que depuis l'application : leur forme trahirait la condition à l'évaluateur."""
+    refs = {}
+    for s in sources:
+        m = re.match(r"(S\d+)@1:L(\d+)(?:-L(\d+))?", s["ref"])
+        refs |= {f"{m[1]}@1:L{n:02d}": None for n in range(int(m[2]), int(m[3] or m[2]) + 1)}
+    return [corpus.citer(r, pieces) for r in refs]
 
 
 @router.post("/travaux/{code}/avis", status_code=201)

@@ -2,7 +2,7 @@ import pytest
 
 from backend.api.app import creer_app
 
-from .outils import Campagne, appel, petit_cas
+from .outils import Campagne, appel, petit_cas, piste
 
 
 @pytest.fixture
@@ -97,3 +97,17 @@ def test_acces_refuse_sans_session_ni_jeton(camp):
     assert h.get(f"/api/v1/evaluations/campagnes/{camp.id}").status_code == 401
     camp.resp.http.headers["x-csrf-token"] = "faux"
     assert camp.resp.http.post(f"/api/v1/evaluations/campagnes/{camp.id}/figer").status_code == 403
+
+
+@pytest.mark.recette("X06")
+def test_la_forme_d_une_citation_ne_trahit_pas_la_condition(camp):
+    """Une sélection de mots ou une plage de lignes ne se fait que dans l'application : l'évaluateur reçoit partout des lignes entières, une par une."""
+    def selon(d):
+        refs = ["S001@1:L01", "S001@1:L02"] if d["condition"] == "recherche_seule" else ["S001@1:L01[0:6]", "S001@1:L01-L02"]
+        return [piste(sources=refs)]
+    camp.tout_rendre(selon)
+    ev = camp.evaluateurs[0]
+    vus = [appel(ev, "GET", f"/travaux/{t['code']}") for t in camp.r("GET", "/travaux", qui=ev)]
+    assert len(vus) == 9
+    for v in vus:
+        assert [(s["ref"], s["texte"]) for s in v["pistes"][0]["sources"]] == [(f"S001@1:L0{n}", t) for n, t in enumerate(v["pieces"][0]["lignes"], 1)]
