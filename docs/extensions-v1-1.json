@@ -1,0 +1,263 @@
+{
+ "version": "1.1",
+ "code": "ea499cfda9ea9dd4",
+ "extensions": [
+  {
+   "id": "X01",
+   "titre": "Vérifier la réponse exacte à chaque demande",
+   "rattachement": [
+    "M03",
+    "M05",
+    "M07",
+    "M28",
+    "M33",
+    "M45",
+    "M49"
+   ],
+   "roles": [
+    "R02",
+    "R10",
+    "R13"
+   ],
+   "statut": "verifie",
+   "recette": [
+    "tests/extensions/test_x01.py::test_cinquieme_objet_puis_annexe"
+   ],
+   "operations": [
+    {
+     "id": "X01.1",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X01.2",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X01.3",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X01.4",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    }
+   ]
+  },
+  {
+   "id": "X02",
+   "titre": "Repérer les affirmations devenues plus précises que leur source",
+   "rattachement": [
+    "M08",
+    "M09",
+    "M11",
+    "M14",
+    "M17",
+    "M27",
+    "M34",
+    "M49"
+   ],
+   "roles": [
+    "R03",
+    "R04",
+    "R13"
+   ],
+   "statut": "verifie",
+   "recette": [
+    "tests/extensions/test_x02.py::test_badge_presence_et_duree"
+   ],
+   "operations": [
+    {
+     "id": "X02.1",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X02.2",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X02.3",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X02.4",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    }
+   ]
+  },
+  {
+   "id": "X03",
+   "titre": "Rapprocher des fragments de documents différents",
+   "rattachement": [
+    "M05",
+    "M08",
+    "M10",
+    "M25",
+    "M27",
+    "M31",
+    "M33"
+   ],
+   "roles": [
+    "R02",
+    "R08",
+    "R09"
+   ],
+   "statut": "verifie",
+   "recette": [
+    "tests/extensions/test_x03_x05.py::test_intersection_puis_caractere_illisible"
+   ],
+   "operations": [
+    {
+     "id": "X03.1",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X03.2",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X03.3",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X03.4",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    }
+   ]
+  },
+  {
+   "id": "X04",
+   "titre": "Résoudre une reconstitution à l'envers",
+   "rattachement": [
+    "M19",
+    "M21",
+    "M22",
+    "M23",
+    "M38"
+   ],
+   "roles": [
+    "R06",
+    "R07",
+    "R13"
+   ],
+   "statut": "verifie",
+   "recette": [
+    "tests/extensions/test_x04.py::test_trois_positions_et_ecran"
+   ],
+   "operations": [
+    {
+     "id": "X04.1",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X04.2",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X04.3",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X04.4",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    }
+   ]
+  },
+  {
+   "id": "X05",
+   "titre": "Choisir la prochaine pièce selon les scénarios qu'elle distingue",
+   "rattachement": [
+    "M37",
+    "M38",
+    "M39",
+    "M40",
+    "M41",
+    "M42",
+    "M45"
+   ],
+   "roles": [
+    "R11",
+    "R12",
+    "R13"
+   ],
+   "statut": "verifie",
+   "recette": [
+    "tests/extensions/test_x03_x05.py::test_pire_cas_et_urgence_separee"
+   ],
+   "operations": [
+    {
+     "id": "X05.1",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X05.2",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X05.3",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    },
+    {
+     "id": "X05.4",
+     "implementee": true,
+     "positif": true,
+     "limite": true
+    }
+   ]
+  },
+  {
+   "id": "X06",
+   "titre": "Évaluer l'utilité à l'aveugle",
+   "rattachement": [
+    "M04",
+    "M39",
+    "M43",
+    "M52"
+   ],
+   "roles": [],
+   "statut": "a_faire",
+   "recette": [],
+   "operations": []
+  }
+ ],
+ "non_verifie": [
+  "efficacité sur des enquêtes réelles",
+  "qualité d'un modèle d'IA réel"
+ ]
+}

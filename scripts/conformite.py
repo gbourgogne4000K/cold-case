@@ -124,9 +124,35 @@ def bilan() -> tuple[dict, list[str]]:
     return {"version": "1.0", "code": code, "operations": lignes, "transversaux": transv}, problemes
 
 
+def annexe() -> dict:
+    """Couverture des extensions X01 à X06, comptée à part des 260 opérations historiques."""
+    from backend.modules import cadre
+    f = RACINE / "var" / "preuves" / "tests.json"
+    preuves = json.loads(f.read_text()) if f.exists() else {}
+    presents, code, par = _definitions_tests(), empreinte_code(), defaultdict(list)
+    for nid, r in preuves.items():
+        if nid.split("[")[0] in presents:
+            for m, vs in r["marques"].items():
+                for v in vs:
+                    par[m, v].append((nid, r))
+    bon = lambda m, v: bool(par[m, v]) and all(r["issue"] == "passed" and r["code"] == code for _, r in par[m, v])  # noqa: E731
+    res = []
+    for x in cadre.extensions().values():
+        ops = [{"id": o["id"], "implementee": o["id"] in cadre.OPERATIONS, "positif": bon("couvre", o["id"]), "limite": bon("limite", o["id"])} for o in x["operations"]]
+        rec = bon("recette", x["id"])
+        faite = bool(ops) and all(o["implementee"] for o in ops) or bool(x.get("hors_dossier")) and bool(par["recette", x["id"]])
+        res.append({"id": x["id"], "titre": x["titre"], "rattachement": x["rattachement"], "roles": x["roles"], "statut": "verifie" if faite and rec and all(o["positif"] and o["limite"] for o in ops) else "implemente" if faite else "a_faire",
+                    "recette": sorted(n for n, _ in par["recette", x["id"]]), "operations": ops})
+    return {"version": "1.1", "code": code, "extensions": res, "non_verifie": ["efficacité sur des enquêtes réelles", "qualité d'un modèle d'IA réel"]}
+
+
 def main() -> int:
     d, problemes = bilan()
     (RACINE / "docs" / "couverture.json").write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    x = annexe()
+    (RACINE / "docs" / "extensions-v1-1.json").write_text(json.dumps(x, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("Extensions V1.1 :", ", ".join(f"{e['id']} {e['statut']}" for e in x["extensions"]))
+    problemes += [f"{e['id']} : extension {e['statut']}" for e in x["extensions"] if e["statut"] != "verifie"]
     n = defaultdict(int)
     for x in d["operations"]:
         n[x["statut"]] += 1
