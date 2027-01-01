@@ -31,7 +31,7 @@ Ta mission : réunir les documents publics sur le sujet demandé, dans un dossie
 - NON-OBTENUS.md : chaque document repéré mais absent, où il se trouverait, pourquoi il manque, comment l'obtenir.
 
 ## Étapes
-1. Écris `CADRAGE.md` : une question neutre qui ne suppose ni acte ni coupable, la période, les lieux, les limites, les types de documents attendus.
+1. Écris `CADRAGE.md` : une question neutre qui ne suppose ni acte ni coupable, la période, les lieux, les limites, les types de documents attendus. Ajoute la ligne « Confidentiel : non » : tout ce que tu réunis est public. Si le dossier existe déjà avec des documents fournis par la personne, n'ajoute pas cette ligne, ne change pas celle qui s'y trouve et n'ouvre pas ces documents.
 2. Cherche dans plusieurs fonds numérisés. Si l'un refuse, passe au suivant ; pour un fait ancien, Internet Archive rend souvent service. Ordre de préférence : documents d'époque et officiels, presse contemporaine, témoignages publiés, travaux de spécialistes, synthèses. Une encyclopédie sert à trouver des sources, elle ne les remplace pas.
 3. Remonte à l'origine : si un article cite un rapport, cherche le rapport.
 4. Retiens d'abord ce qui est proche des faits, puis ce qui se contredit, puis ce qui comble un trou. Une simple reprise ne compte pas.
