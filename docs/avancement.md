@@ -7,7 +7,7 @@ Reprise : `scripts/pg.sh start && .venv/bin/python -m pytest -n 4 && .venv/bin/p
 - **Dossiers du propriétaire : réels, dans `var/donnees` et la base `coldcase`.** Ne pas y créer de dossier, ne pas les lire sans sa demande, ne jamais les mettre dans Git. Les essais vont dans les bases jetables des tests.
 - Claude est le fournisseur `claude_code` : `backend/agents/fournisseurs/claude_code.py`, notice dans `backend/agents/LISEZ-MOI.md`.
 - Regarder `git status` et `git log` avant de modifier : plusieurs chantiers peuvent être ouverts en même temps.
-- Aucun dépôt GitHub sans l'accord du propriétaire.
+- Dépôt public, créé avec l'accord du propriétaire le 01/01/2027 : https://github.com/gbourgogne4000K/cold-case. Avant chaque envoi : ni secret, ni nom, ni pièce réelle dans ce qui part.
 
 ## État au 01/01/2027, 18 h
 - **Serveur** : 52 modules, 260 opérations, 16 rôles, file durable, exports, sauvegarde, effacement.
@@ -18,8 +18,8 @@ Reprise : `scripts/pg.sh start && .venv/bin/python -m pytest -n 4 && .venv/bin/p
 ## Reste
 1. Finir les constats du second audit, puis redémarrer l'application.
 2. Toute la suite, matrice stricte, tous les essais de navigateur, mesures au calme.
-3. Écran de X06. `fixtures/evaluation/corriges` contient les solutions : à exclure d'un dépôt public.
-4. Accord du propriétaire avant tout dépôt GitHub public.
+3. Écran de X06. `fixtures/evaluation/corriges` contient les solutions et se trouve dans le dépôt public : pour une vraie évaluation à l'aveugle, faire écrire d'autres cas.
+4. Licence du dépôt, à choisir par le propriétaire.
 
 ## Non vérifié
 Docker (absent du poste), API Anthropic directe et modèle local réels, efficacité sur des enquêtes réelles.
