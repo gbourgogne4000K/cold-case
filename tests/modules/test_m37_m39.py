@@ -104,4 +104,8 @@ def test_prevision_rivale(hyp):
     f, _ = _prediction(hyp)
     hyp.op("M39.5", {"lecteur": hyp.login, "prevision_rivale": "un retard nul", "difference": "distincte"}, f, statut=409)
     assert hyp.op("M39.5", {"lecteur": "R13", "prevision_rivale": PREV["attentes"][0]["attendu"], "difference": "distincte"}, f)["etat_operation"] == "partielle"
-    assert hyp.op("M39.5", {"lecteur": "R13", "prevision_rivale": "un retard nul", "difference": "distincte"}, f)["etat_operation"] == "realisee"
+    hyp.op("M39.5", {"lecteur": f" {hyp.login.upper()} ", "prevision_rivale": "un retard nul", "difference": "distincte"}, f, statut=409)
+    r = hyp.op("M39.5", {"lecteur": "R13", "prevision_rivale": "un retard nul", "difference": "distincte"}, f)
+    assert r["etat_operation"] == "realisee" and r["sections"]["5"]["sortie"]["lecteur_reconnu"] == "role" and "déclaré, pas vérifié" not in str(r["sections"]["5"])
+    r = hyp.op("M39.5", {"lecteur": "un ami", "prevision_rivale": "un retard nul", "difference": "distincte"}, f)
+    assert r["sections"]["5"]["sortie"]["lecteur_reconnu"] is None and "déclaré, pas vérifié" in str(r["sections"]["5"])

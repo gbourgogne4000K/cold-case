@@ -1,4 +1,5 @@
 import datetime as dt
+import uuid
 
 import pytest
 from sqlalchemy import select, text, update
@@ -6,6 +7,7 @@ from sqlalchemy import select, text, update
 from backend.evaluation import version
 from backend.evaluation.modeles import Passage
 from backend.storage.base import transaction
+from backend.storage.models import Case
 
 from .outils import SCELLE, TARDIF, Campagne, appel, avis, issue, petit_cas, piste
 
@@ -124,6 +126,19 @@ def test_duree_egale_pour_tous(camp):
         db.execute(update(Passage).where(Passage.code == d["code"]).values(limite_le=Passage.debut_le))
     appel(lec, "POST", f"/passages/{d['code']}/gel", {"dossier_reconnu": False})
     assert camp.suivi()[d["code"]]["etat"] == "non_rendu"
+
+
+@pytest.mark.recette("X06")
+def test_la_copie_se_ferme_a_l_echeance(camp):
+    """Le lecteur qui laisse passer l'heure sans geler ne lit plus, n'écrit plus et ne lance plus rien, par aucune route."""
+    lec = next(x for x in camp.lecteurs if camp.demarrer(x, "application_augmentee")["dossier"])
+    assert lec.http.get(lec.url("/sources")).status_code == 200
+    with transaction() as db:
+        c = db.get(Case, uuid.UUID(lec.case))
+        assert dt.datetime.fromisoformat(c.politiques["ferme_le"]) > dt.datetime.now(dt.UTC)
+        c.politiques = {**c.politiques, "ferme_le": (dt.datetime.now(dt.UTC) - dt.timedelta(seconds=1)).isoformat()}
+    assert lec.http.get(lec.url("/sources")).status_code == 404
+    assert lec.http.post(lec.url("/runs"), json={"commande": "/LOT", "fournisseur": "simule"}).status_code == 404
 
 
 @pytest.mark.recette("X06")

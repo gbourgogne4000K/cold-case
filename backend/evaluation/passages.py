@@ -119,6 +119,7 @@ def demarrer(db: Session, code: str, user: User, d: Declaration) -> Passage:
     pr = campagnes.protocole(db, c).contenu
     p.copie_id, p.version, p.etat, p.debut_le = n.id, v, "en_cours", maintenant(db)
     p.limite_le = p.debut_le + dt.timedelta(minutes=pr["duree_min"])
+    n.politiques = {**n.politiques, "ferme_le": p.limite_le.astimezone(dt.UTC).isoformat()}   # la copie se ferme à l'échéance, même si le lecteur ne gèle rien
     db.flush()
     campagnes.auditer(campagnes.Acces(db, c, user, "lecteur"), "depart", p.code)
     return p

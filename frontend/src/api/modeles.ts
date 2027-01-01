@@ -45,7 +45,7 @@ export interface Module {
 export interface Section { entree: Record<string, unknown>; sortie: Record<string, unknown>; etat: string; motif: string; alertes: string[]; calculs: string[]; crees: string[]; deps: [string, string][] }
 export interface Fiche {
   code: string; module: string; titre: string; etat: string; rev: number; rev_courante: number; a_reexaminer: boolean; motif_reexamen: string | null
-  modifie_le: string; sections: Record<string, Section>; vues: Bloc[]
+  modifie_le: string; sections: Record<string, Section>; perimees?: Record<string, string>; vues: Bloc[]
 }
 export interface ResultatOperation extends Fiche { operation: string; etat_operation: string; alertes: string[]; crees: string[]; calculs: string[] }
 export interface VueModule { module: Module; operations: Operation[]; fiches: Fiche[] }

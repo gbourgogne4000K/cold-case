@@ -102,8 +102,9 @@ function LigneOperation({ m, k, op, fiche, modele, ouverte, basculer, apres }: {
   const annoncer = useAnnoncer()
   const so = useEcrire(case_, (motif: string) => appeler('POST /cases/{case}/operations/{op}/sans-objet', { chemin: { case: case_, op: def.id }, corps: { motif } }), () => { ecarter(false); annoncer(`${def.id} déclarée sans objet.`, 'info') })
   // Sans fiche, seul l'état global de l'opération dans le dossier a un sens.
-  const etat = section ? (fiche!.a_reexaminer && op.etat === 'a_reexaminer' ? 'a_reexaminer' : section.etat) : fiche ? (op.etat === 'en_attente' || op.etat === 'sans_objet' ? op.etat : 'a_traiter') : op.etat
-  const motif = section?.motif || (etat === op.etat ? op.motif : '')
+  const perimee = section ? fiche!.perimees?.[k] : undefined
+  const etat = section ? (perimee || (fiche!.a_reexaminer && op.etat === 'a_reexaminer') ? 'a_reexaminer' : section.etat) : fiche ? (op.etat === 'en_attente' || op.etat === 'sans_objet' ? op.etat : 'a_traiter') : op.etat
+  const motif = perimee ? `${perimee} a changé depuis ce résultat : refaites cette opération.` : section?.motif || (etat === op.etat ? op.motif : '')
   useEffect(() => { if (ouverte && !section) ref.current?.scrollIntoView({ block: 'nearest' }) }, [ouverte, section])
   return (
     <li ref={ref} className={`operation ${ouverte ? 'ouverte' : ''}`} id={`op-${k}`}>

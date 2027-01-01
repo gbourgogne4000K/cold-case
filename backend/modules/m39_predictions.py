@@ -6,11 +6,12 @@ from typing import Literal
 from pydantic import Field
 from sqlalchemy import select
 
+from backend.agents.roles import registre
 from backend.domain import droits, tests_geles
 from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 from backend.storage import depot
-from backend.storage.models import Exposition, Reserve
+from backend.storage.models import CaseMember, Exposition, Reserve, User
 
 
 class Attente(Entree):
@@ -122,12 +123,16 @@ class Rivale(Entree):
 @operation("M39.5", Rivale, rejouable=False)
 def rivale(op: Op, e: Rivale) -> Sortie:
     s1 = op.section(1)
-    if op.ctx.user and e.lecteur in (op.ctx.user.login, op.ctx.user.nom):
+    nom = e.lecteur.strip().casefold()
+    if op.ctx.user and nom in (op.ctx.user.login.casefold(), op.ctx.user.nom.casefold()):
         raise EnAttente("La prévision rivale doit venir d'un autre lecteur que vous.")
     meme = e.prevision_rivale.casefold() in {a["attendu"].casefold() for a in s1["attentes"][:1]}
     confondue = e.difference == "confondue" or meme
-    return Sortie({**e.model_dump(), "difference": "confondue" if confondue else "distincte"}, "partielle" if confondue else "realisee",
-                  "Les prédictions se confondent : changez de test ou précisez la question." if confondue else "")
+    membres = {x.casefold() for u in op.ctx.db.scalars(select(User).join(CaseMember, CaseMember.user_id == User.id).where(CaseMember.case_id == op.ctx.case.id)) for x in (u.login, u.nom)}
+    reconnu = "membre" if nom in membres else "role" if e.lecteur.strip().upper() in registre() else None
+    return Sortie({**e.model_dump(), "lecteur_reconnu": reconnu, "difference": "confondue" if confondue else "distincte"}, "partielle" if confondue else "realisee",
+                  "Les prédictions se confondent : changez de test ou précisez la question." if confondue else "",
+                  alertes=[] if reconnu else [f"« {e.lecteur} » n'est ni un membre du dossier, ni un rôle d'agent : que cette prévision vienne d'un autre lecteur est déclaré, pas vérifié."])
 
 
 @vues("M39")

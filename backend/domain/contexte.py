@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from backend.storage.models import Case, CaseMember, User
 
-from . import droits
+from . import droits, politiques
 from .erreurs import Introuvable
 
 
@@ -46,7 +46,7 @@ def ouvrir(db: Session, case_id, user: User | None, action: str = droits.LIRE, *
     role = None
     if case and user and user.actif:
         role = db.scalar(select(CaseMember.role).where(CaseMember.case_id == cid, CaseMember.user_id == user.id))
-    if case is None or role is None:
+    if case is None or role is None or (role != "responsable" and politiques.ferme(case.politiques)):
         raise Introuvable("Dossier introuvable.")
     ctx = Ctx(db=db, case=case, user=user, role=role, **kw)
     ctx.exiger(action)

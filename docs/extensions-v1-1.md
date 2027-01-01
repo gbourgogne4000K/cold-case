@@ -1,6 +1,6 @@
 # Complément V1.1 : analyse des écarts et planning
 
-Source : `spec/complement-v1-1.md`. Les 52 modules, les 260 opérations et les 16 rôles ne changent pas. Les extensions X01 à X06 sont suivies à part dans `docs/extensions-v1-1.json`.
+Source : `spec/complement-v1-1.md`. Les 52 modules, les 260 opérations et les 16 rôles ne changent pas. Les extensions X01 à X06 sont suivies à part dans `docs/extensions-v1-1.json`. Les rôles cités pour chaque extension disent qui est concerné par son sujet : X01 à X05 se remplissent à la main, aucun agent ne les propose encore.
 
 | Besoin | Déjà couvert par | Écart à combler |
 |---|---|---|
