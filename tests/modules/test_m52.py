@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-from tests.modules.outils import assertion, hypothese, objet
+from tests.modules.outils import assertion, hypothese, objet, oublier
 from tests.modules.test_m51 import REC
 
 MARQUE = "Zéphirine Marque"
@@ -84,6 +84,7 @@ def test_restauration_equivalente_puis_piece_manquante(d):
                 n.writestr(nom, z.read(nom))
     y = _restaurer(d, b.getvalue())
     assert y["complete"] is False and y["pieces_manquantes"] == ["S002"] and "incomplète" in y["message"] and y["controles"]["originaux_absents_ou_alteres"] == ["S002"]
+    oublier(y["dossier"])
 
 
 @pytest.mark.couvre("M52.5")
@@ -151,3 +152,4 @@ def test_transmission_refusee(d):
     d.op("M52.3", {}, f)
     d.op("M52.5", {"decision": "valider_la_diffusion", "relue": True, "motif": "abcdef"}, f, statut=422)
     d.op("M52.5", {"decision": "refuser", "relue": True, "motif": "abcdef", "note_service": "Un fait daté est à examiner."}, f, statut=422)
+    oublier(d.case)

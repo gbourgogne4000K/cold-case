@@ -37,7 +37,7 @@ from backend.storage.base import Base
 from backend.storage.models import MENTIONS, Case, CaseMember, Contenu, Source, User
 
 FORMAT = "coldcase-dossier/1"
-ANCIENS_SCHEMAS = {"0001"}   # lisibles : 0002 n'ajoute que des colonnes facultatives et des liens recalculables
+ANCIENS_SCHEMAS = {"0001", "0002"}   # lisibles : 0002 ajoute des colonnes facultatives et des liens recalculables, 0003 ne touche pas aux dossiers
 EXCLUES = {"users", "sessions", "parametres", "idempotences", "audit", "correspondances_identites", "case_members"}
 # Tables sans case_id : rattachées par leur parent.
 PARENTS = {"revisions": ("objet_id", "objets"), "taches_dependances": ("tache_id", "taches"), "tentatives": ("tache_id", "taches")}
@@ -46,7 +46,8 @@ MAX_DONNEES = 256 * 1024**2
 
 
 def _tables():
-    return [t for t in Base.metadata.sorted_tables if t.name not in EXCLUES]
+    """Tables d'un dossier. L'évaluation à l'aveugle est tenue à part : ses scellés n'entrent dans aucune archive."""
+    return [t for t in Base.metadata.sorted_tables if t.name not in EXCLUES and not t.name.startswith("evaluation_")]
 
 
 def _valeur(v):

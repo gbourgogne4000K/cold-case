@@ -2,7 +2,7 @@
 import pytest
 
 from tests.conftest import MDP
-from tests.modules.outils import assertion, hypothese, objet
+from tests.modules.outils import assertion, hypothese, objet, oublier
 from tests.modules.outils import test_t as test_vise
 
 ATTENTES = [{"hypothese": "H01", "attendu": "grand"}, {"hypothese": "H02", "attendu": "petit"}]
@@ -256,6 +256,7 @@ def test_extrait_falsifie_detecte_au_controle(client):
     f = c.op("M52.1", {"limites": ["x"]})["code"]
     s = c.op("M52.2", {"unites_et_signes_relus": True, "conclusions_negatives_relues": True}, f)["sections"]["2"]["sortie"]
     assert s["conforme"] is False and s["citations_infideles"] == ["A001 (S001@1:L01)"]
+    oublier(c.case)
 
 
 def test_dependances_suivent_une_revision_directe(client):

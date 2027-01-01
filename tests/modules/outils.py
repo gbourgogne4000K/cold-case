@@ -21,6 +21,15 @@ def objet(c, categorie: str, donnees: dict, **kw) -> str:
         return depot.creer(Ctx(db, db.get(Case, uuid.UUID(c.case)), None, "responsable"), categorie, donnees, **kw).code
 
 
+def oublier(case: str) -> None:
+    """Retire de la base d'essai un dossier volontairement altéré : le contrôle global de sauvegarde porte sur tous les dossiers."""
+    from sqlalchemy import text
+
+    from backend.storage.base import transaction
+    with transaction() as db:
+        db.execute(text("delete from cases where id = :c"), {"c": case})
+
+
 def hypothese(c, proposition: str) -> str:
     return objet(c, "H", {"question": "Question d'essai ?", "proposition": proposition}, etat="ouverte")
 

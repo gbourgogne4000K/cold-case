@@ -163,7 +163,9 @@ def test_auteurs_d_origine_conserves_sans_attribution(client, compte):
     assert y.get(f"/objects/{code}/revisions")[0]["auteur_origine"] == nom
 
 
-def test_ancienne_archive_restaurable(client):
+@pytest.mark.parametrize("schema", ["0001", "0002"])
+def test_ancienne_archive_restaurable(client, schema):
+    import backend.evaluation.modeles  # noqa: F401 - ses tables ne sont pas celles d'un dossier
     c = client
     c.importer("a.txt", "L01 — un")
     c.op("M07.2", {"plages": [{"source": "S001", "unite": "ligne", "etat": "examine", "debut": 1, "fin": 1}]}, c.op("M07.1", {})["code"])
@@ -173,7 +175,7 @@ def test_ancienne_archive_restaurable(client):
         d["liens"] = [x for x in d["liens"] if x["nature"] != "mention"]
         for r in d["revisions"]:
             r.pop("auteur_origine")
-    x = restaurer(c, forger(z, vieillir, lambda m: {k: v for k, v in m.items() if k not in ("auteurs", "exclusions")} | {"schema": "0001"}))
+    x = restaurer(c, forger(z, vieillir, lambda m: {k: v for k, v in m.items() if k not in ("auteurs", "exclusions")} | {"schema": schema}))
     c.case = x["dossier"]
     assert "mention" in {d["nature"] for d in c.get("/fiches/M52-01")["dependances"]}
 
