@@ -7,6 +7,7 @@ import { useEcrire, useLire } from '../api/requetes'
 import { Propositions } from '../agents/Propositions'
 import { EtatTache, nomEtat } from '../agents/EtatTache'
 import { Tache } from '../agents/Tache'
+import { BlocageEnvoi, NomsAProteger } from '../agents/Termes'
 import { Bouton, Champ, Confirmation, Etat, Lecture, Onglets, Ref, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier } from '../composants/contextes'
 import { Icone } from '../composants/Icone'
@@ -63,7 +64,7 @@ export function Agents() {
   return (
     <div className="page agents">
       <PageTitre titre="Centre des agents" actions={<span className={`liaison l-${flux.liaison}`} role="status"><Icone nom={flux.liaison === 'ouverte' ? 'controle' : 'revoir'} taille={12} />{{ ouverture: 'Connexion au suivi', ouverte: 'Suivi en direct', reprise: 'Suivi interrompu, reprise en cours', retiree: 'Accès retiré' }[flux.liaison]}</span>}>Un agent lit un lot autorisé et propose. Rien n'entre au dossier sans une décision humaine.</PageTitre>
-      <Onglets nom="Centre des agents" actif={vue} choisir={(v) => changer(v === 'executions' ? {} : { vue: v }, { replace: true })} onglets={[{ cle: 'executions', titre: 'Exécutions', compte: runs.data?.length }, { cle: 'propositions', titre: 'Propositions à arbitrer', compte: aRevoir.data?.total }, { cle: 'roles', titre: 'Les seize rôles' }]} />
+      <Onglets nom="Centre des agents" actif={vue} choisir={(v) => changer(v === 'executions' ? {} : { vue: v }, { replace: true })} onglets={[{ cle: 'executions', titre: 'Exécutions', compte: runs.data?.length }, { cle: 'propositions', titre: 'Propositions à arbitrer', compte: aRevoir.data?.total }, ...(peut('decider') ? [{ cle: 'termes', titre: 'Noms à protéger' }] : []), { cle: 'roles', titre: 'Les seize rôles' }]} />
       {vue === 'executions' && (
         <>
           {peut('lancer') ? <Lancement key={commande ?? ''} commande={commande} lance={(d) => changer({ run: d.code }, { replace: true })} /> : <p className="absent">Votre rôle permet de suivre les tâches, pas d'en lancer.</p>}
@@ -75,6 +76,7 @@ export function Agents() {
           {flux.recents.length > 0 && <details className="fil" open><summary>Derniers événements reçus</summary><ol>{flux.recents.slice(0, 15).map((e) => <li key={e.id}><span className="secondaire">{new Date(e.le).toLocaleTimeString('fr-FR')}</span> {phrase(e)}</li>)}</ol></details>}
         </>)}
       {vue === 'propositions' && <Propositions />}
+      {vue === 'termes' && peut('decider') && <NomsAProteger />}
       {vue === 'roles' && <Roles />}
     </div>
   )
@@ -168,6 +170,7 @@ function Apercu({ p, change, erreur, enCours, lancer, fermer }: { p: PlanAgents;
 
 // --- Suivi d'une exécution --------------------------------------------------------------------------
 const VIVES = ['planifie', 'pret', 'actif', 'attente_entree', 'nouvelle_tentative', 'pause', 'rapprochement']
+const ENVOI_REFUSE = /^(Envoi refusé|Une réponse d'outil n'est pas partie|Le contenu à envoyer diffère)/
 function Execution({ code }: { code: string }) {
   const { case_, peut } = useDossier()
   const q = useLire('GET /cases/{case}/runs/{run}', { chemin: { case: case_, run: code } })
@@ -177,12 +180,14 @@ function Execution({ code }: { code: string }) {
   return (
     <Lecture q={q} quoi={`Ouverture de ${code}`}>{(r) => {
       const vives = r.liste.filter((t) => VIVES.includes(t.etat)).length, sansTravailleur = r.liste.some((t) => t.etat === 'pret') && !r.travailleurs_actifs.length
+      const refuse = r.mode === 'distant' && !r.accord_requis && r.liste.some((t) => t.etat === 'attente_entree' && ENVOI_REFUSE.test(t.motif))
       return (
         <article className="execution">
           <header><h2>{r.code} · {r.commande}</h2><EtatTache e={r.etat} />{r.simulation && <Etat etat="simulation" ton="revoir" texte="Simulation" />}<span className="secondaire">{r.lance_par}, {afficherDate(r.cree_le)}, dossier en révision {r.case_revision}</span></header>
           <p className="suite">{Object.entries(r.taches).map(([e, n]) => <EtatTache key={e} e={e} n={n} />)}</p>
           {sansTravailleur && r.etat === 'actif' && <p className="bandeau ton-revoir"><Icone nom="revoir" />Des tâches sont prêtes, aucune ne tourne en ce moment. Si cela dure, le processus de travail de l'application n'est pas démarré.</p>}
           {r.accord_requis && <div className="bandeau ton-revoir"><Icone nom="revoir" /><span>Rien n'est parti. Cette exécution attend la lecture du contenu exact, puis un accord.</span><button type="button" onClick={() => montrer('envoi')}>Lire ce qui partirait</button></div>}
+          {refuse && <div className="bandeau ton-revoir"><Icone nom="revoir" /><span>Un envoi a été refusé parce que le contenu a changé ou porte encore des noms. Relisez-le, puis donnez un nouvel accord.</span><button type="button" onClick={() => montrer('envoi')}>Lire ce qui partirait</button></div>}
           <dl className="mesures"><div><dt>Appels engagés</dt><dd>{afficherNombre(r.budget.appels_engages)}{r.budget.appels !== null && ` sur ${afficherNombre(r.budget.appels)}`}</dd></div><div><dt>Jetons engagés</dt><dd>{afficherNombre(r.budget.jetons_engages)}{r.budget.jetons !== null && ` sur ${afficherNombre(r.budget.jetons)}`}</dd></div><div><dt>Propositions</dt><dd>{Object.entries(r.propositions).map(([e, n]) => `${n} ${libelle(e).toLowerCase()}`).join(', ') || 'aucune'}</dd></div><div><dt>Travailleurs</dt><dd>{r.travailleurs_actifs.length || 'aucun actif'}</dd></div></dl>
           {peut('lancer') && <div className="actions gauche">
             {r.etat === 'planifie' && !r.accord_requis && <button type="button" onClick={() => geste.mutate('start')}>Démarrer</button>}
@@ -197,7 +202,7 @@ function Execution({ code }: { code: string }) {
           {tache && <Tache run={code} code={tache} fermer={() => ouvrir(null)} />}
           {modale === 'annuler' && <Confirmation titre={`Annuler ${r.code}`} action="Annuler les tâches restantes" danger fermer={() => montrer(null)} confirmer={() => geste.mutate('cancel')} enCours={geste.isPending} erreur={geste.error}><p>{pluriel(vives, 'tâche')} s'arrêteront. Les résultats déjà déposés et les propositions restent consultables. Un résultat qui arriverait ensuite ne sera pas pris.</p></Confirmation>}
           {modale === 'budget' && <Budget r={r} fermer={() => montrer(null)} />}
-          {modale === 'envoi' && <Envoi run={code} fermer={() => montrer(null)} />}
+          {modale === 'envoi' && <Envoi run={code} reprise={refuse} fermer={() => montrer(null)} />}
         </article>)
     }}</Lecture>
   )
@@ -210,15 +215,19 @@ function Budget({ r, fermer }: { r: DetailExecution; fermer: () => void }) {
   return <Modale titre={`Budget de ${r.code}`} fermer={fermer}><form onSubmit={(x) => { x.preventDefault(); e.mutate(null) }}><p className="secondaire">Les tâches arrêtées faute de budget repartiront.</p><div className="grille-champs"><Champ titre="Plafond d'appels">{(p) => <input {...p} inputMode="numeric" value={a} onChange={(x) => poserA(x.target.value.replace(/\D/g, ''))} />}</Champ><Champ titre="Plafond de jetons">{(p) => <input {...p} inputMode="numeric" value={j} onChange={(x) => poserJ(x.target.value.replace(/\D/g, ''))} />}</Champ></div>{e.error && <VueErreur erreur={e.error} />}<footer className="actions"><button type="button" onClick={fermer}>Fermer</button><Bouton type="submit" className="principal" enCours={e.isPending}>Appliquer</Bouton></footer></form></Modale>
 }
 
-function Envoi({ run, fermer }: { run: string; fermer: () => void }) {
+function Envoi({ run, reprise, fermer }: { run: string; reprise: boolean; fermer: () => void }) {
   const { case_, peut } = useDossier()
   const annoncer = useAnnoncer()
   const [lu, cocher] = useState(false)
   const q = useLire('GET /cases/{case}/runs/{run}/envoi', { chemin: { case: case_, run } }, { staleTime: 0 })
-  const e = useEcrire(case_, (empreinte: string) => appeler('POST /cases/{case}/runs/{run}/accord', { chemin: { case: case_, run }, corps: { empreinte } }), () => { annoncer('Accord enregistré, envoi en cours.', 'info'); fermer() })
+  const e = useEcrire(case_, async (empreinte: string) => {
+    const r = await appeler('POST /cases/{case}/runs/{run}/accord', { chemin: { case: case_, run }, corps: { empreinte } })
+    return reprise ? appeler('POST /cases/{case}/runs/{run}/resume', { chemin: { case: case_, run }, corps: { branche: null } }) : r
+  }, () => { annoncer('Accord enregistré, envoi en cours.', 'info'); fermer() })
   return (
     <Modale titre={`Ce qui partirait pour ${run}`} fermer={fermer} large><Lecture q={q} quoi="Préparation des requêtes exactes">{(a) => (
       <>
+        <BlocageEnvoi a={a.a_traiter} />
         {a.envois.map((x) => <section key={x.tache} className="envoi"><h3>{x.tache}, {x.role}, vers {x.destination}{x.modele ? ` (${x.modele})` : ''}</h3>
           {x.refus.map((f, i) => <p key={i} className="bandeau ton-ecart"><Icone nom="ecart" />{f.source ? `${f.source} : ` : ''}{f.motif}</p>)}
           {x.fragments.length > 0 && <><p className="secondaire">{pluriel(x.fragments.length, 'passage')}, {pluriel(x.substitutions, 'substitution')} d'identité.</p><Tableau titre={`Passages de ${x.tache}`} colonnes={['Passage', 'Montré comme', 'Texte envoyé']} lignes={x.fragments.map((f) => [{ ref: f.ref }, f.montre, f.texte])} /></>}

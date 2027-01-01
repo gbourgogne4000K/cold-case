@@ -173,6 +173,7 @@ export interface Reponses {
   'POST /cases/{case}/proposals/{proposal}/review': { proposition: Proposition; fiche: Fiche | null }
   'GET /cases/{case}/exports': Objet[]; 'POST /cases/{case}/exports': Objet; 'POST /cases/{case}/registre/apercu': LotRegistre; 'POST /restaurations/controle': ControleArchive
   'POST /restaurations': { dossier: string; complete: boolean } & Libre
+  'GET /cases/{case}/termes': Schemas['Termes']
   'GET /cases/{case}/correspondances': { code: string; valeur: string }[]
 }
 export type Reponse<K> = K extends keyof Reponses ? Reponses[K] : Libre
@@ -189,7 +190,9 @@ export interface Proposition extends Omit<Schemas['PropositionVue'], 'etat'> {
   etat: string; hypotheses?: string[]; calculs?: string[]; contrepoint?: string | null; prochaine_verification?: string | null; entree?: Record<string, unknown> | null
   erreurs?: unknown[]; artefact?: string | null; changements?: string[]; desaccord_avec?: string | null; remplace?: string | null; resultat?: { fiche: string; rev: number } | null; details_calculs?: Record<string, unknown>
 }
+export type TermeATraiter = Schemas['TermeATraiter']
 export interface EnvoiApercu {
+  a_traiter: { nombre: number; termes: TermeATraiter[] }
   run: string; envoyable: boolean; empreinte: string; accord: { nom: string; le: string } | null
   envois: { tache: string; role: string; destination: string; modele: string | null; refus: { source: string | null; motif: string }[]; substitutions: number; fragments: { ref: string; montre: string; texte: string }[]; requete: unknown }[]
 }

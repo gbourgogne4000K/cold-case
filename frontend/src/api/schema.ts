@@ -242,6 +242,7 @@ export interface Schemas {
   Classements: { classements: Array<Schemas["Classement"]> }
   Cloture: { motif: string }
   Codage: { rang: number; nature: "observation" | "declaration" | "question" | "propos_rapporte" | "mesure" | "expertise" | "calcul" | "deduction" | "interpretation" | "hypothese" | "speculation" | "autre" }
+  CodageTermes: { groupes: Array<Schemas["EcrituresTerme"]> }
   Coder: { codages: Array<Schemas["Codage"]> }
   Commune: { source_commune?: string | null; usage_banal?: string | null; contre_exemples?: Array<string>; recherches?: Array<string>; attributions_sans_source?: Array<string> }
   Comparabilite: { paires: Array<Schemas["Comparable"]> }
@@ -316,6 +317,7 @@ export interface Schemas {
   Echeance: { expression: string; redactions: Array<string> }
   Echelle: { citation?: string | null; hypothese?: boolean; a: [string, string]; b: [string, string]; distance_m: string }
   Eclairer: { conditions: Array<Schemas["Condition"]> }
+  EcrituresTerme: { termes: Array<string>; code?: string | null }
   Edition: { rapprochement: string; edition: string; publiee_le: string; heure?: string | null; lieu: string; canal: string; citation: string; exposition: "diffusion_possible" | "acces_documente" | "exposition_attestee"; appui_exposition?: string | null }
   Effacement: { confirmation: string; motif: string }
   Enchainer: { vitesse_max?: string | null; explication_ordinaire?: string; document_cotes?: string | null; hypotheses?: Array<string> }
@@ -378,6 +380,7 @@ export interface Schemas {
   Lignes: { hypotheses: Array<string>; observations: Array<string> }
   Limite: { genre: "melange" | "qualite" | "controle" | "comparaison" | "quantite"; citation: string }
   Limites: { support: "rapport_complet" | "extrait" | "resume"; limites?: Array<Schemas["Limite"]> }
+  ListeTermes: { termes: Array<string> }
   Localiser: { sans_objet?: boolean; zone?: string | null; incertitude?: string | null; citation?: string | null; personne_placee_en_un_point?: boolean }
   Luminaire: { citation?: string | null; hypothese?: boolean; nom: string; x: string; y: string; z: string; motif: string }
   Manques: { manques?: Array<Schemas["NonFait"]>; rien_d_autre?: boolean }
@@ -428,6 +431,7 @@ export interface Schemas {
   Partager: { paires?: Array<Schemas["backend__modules__m18_horloges__Paire"]>; evenements?: Array<Schemas["ACorriger"]> }
   Participant: { code: string; role: "entendu" | "enqueteur" | "interprete" | "avocat" | "accompagnant" | "autre" }
   Passage: { citation?: string | null; hypothese?: boolean; nom: string; de: string; vers: string; sens_unique?: boolean; duree?: string | null; distance?: string | null; vitesse?: string | null; toujours_ouvert?: boolean; acces?: Array<Schemas["PeriodeAcces"]> }
+  PassageVu: { ref: string; extrait: string }
   Periode: { nom: string; type: "avant_alerte" | "premier_constat" | "apres_interventions" | "photographies" | "autre"; debut: string; fin: string; zones_couvertes?: Array<string> }
   PeriodeAcces: { citation?: string | null; hypothese?: boolean; debut: string; fin: string; etat: "ouvert" | "ferme" | "inconnu" }
   Persister: { delai: string; conservation: "documentee" | "insuffisante" | "inconnue"; citation?: string | null; manipulations?: Array<string> }
@@ -525,6 +529,10 @@ export interface Schemas {
   Tarif: { entree: string; sortie: string; devise?: string }
   Temoigner: { complements?: Array<Schemas["backend__modules__m20_trajets__Complement"]> }
   Temps: { etape: "generation" | "envoi" | "reception" | "synchronisation" | "consultation" | "sauvegarde" | "inconnue"; brut: string; instant?: string | null; autres_etapes?: Record<string, string>; version_export: string; horloge: string }
+  TermeATraiter: { terme: string; genre: "nom" | "telephone" | "courriel" | "adresse" | "compte" | "identifiant"; nombre: number; passages: Array<Schemas["PassageVu"]>; code_propose: string }
+  TermeCode: { terme: string; code: string }
+  TermeDeclare: { terme: string; par: string | null; le: string }
+  Termes: { fictif: boolean; avertissement: string; a_traiter: Array<Schemas["TermeATraiter"]>; codes: Array<Schemas["TermeCode"]>; pas_personnels: Array<Schemas["TermeDeclare"]> }
   TestIssues: { test: string; issues: Array<Schemas["Issue"]>; si_inexploitable: string; risque_inexploitable: string; autorise: boolean; document: string; depositaire?: string | null; delai?: string | null; cout?: string | null; risques?: string | null; urgence_conservation?: string | null }
   TestNouveau: { question: string; critere_lecture: string; si_favorable: string; si_defavorable: string; si_inexploitable: string }
   Texte: { source: string; groupe: "reference" | "temoin_exterieur"; origine: "verifiee" | "texte_revise" | "attribution_incertaine"; date?: string | null; genre: string; langue: string }
@@ -1255,6 +1263,10 @@ export interface Routes {
   "POST /cases/{case}/sources/{source}/retrait": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["backend__api__routes_documents__Motif"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/sources/{source}/spans": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["Selection"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/sources/{source}/units": { chemin: { source: string; case: string }; requete: { rev?: number | null; depuis?: number; limite?: number; type?: string | null }; corps: undefined; reponse: Record<string, unknown> }
+  "GET /cases/{case}/termes": { chemin: { case: string }; requete: Vide; corps: undefined; reponse: Schemas["Termes"] }
+  "POST /cases/{case}/termes/codes": { chemin: { case: string }; requete: Vide; corps: Schemas["CodageTermes"]; reponse: Record<string, Array<string>> }
+  "POST /cases/{case}/termes/declarations": { chemin: { case: string }; requete: Vide; corps: Schemas["ListeTermes"]; reponse: Record<string, number> }
+  "POST /cases/{case}/termes/retour": { chemin: { case: string }; requete: Vide; corps: Schemas["ListeTermes"]; reponse: Record<string, number> }
   "GET /cases/{case}/tests": { chemin: { case: string }; requete: { depuis?: number; limite?: number; etat?: string | null }; corps: undefined; reponse: Record<string, unknown> }
   "POST /cases/{case}/tests/{test}/freeze": { chemin: { test: string; case: string }; requete: Vide; corps: Schemas["backend__api__routes_dossiers__Gel"]; reponse: Record<string, unknown> }
   "POST /cases/{case}/tests/{test}/resultat": { chemin: { test: string; case: string }; requete: Vide; corps: Schemas["backend__api__routes_dossiers__Resultat"]; reponse: Record<string, unknown> }
