@@ -129,7 +129,15 @@ def garder(case_id, masques: masquage.Masques):
 
 
 def _taches(ctx: Ctx, run: Execution) -> list[Tache]:
-    return [t for t in ctx.db.scalars(select(Tache).where(Tache.run_id == run.id, Tache.genre == "agent").order_by(Tache.code)) if t.parametres.get("distant")]
+    ts = [t for t in ctx.db.scalars(select(Tache).where(Tache.run_id == run.id, Tache.genre == "agent").order_by(Tache.code)) if t.parametres.get("distant")]
+    # Une fois l'exécution lancée, seul ce qui attend encore un accord se relit : ce qui est déjà parti ne repart pas.
+    return ts if run.etat == "planifie" else [t for t in ts if t.etat == "attente_entree"] or ts
+
+
+def accord_etude(run: Execution, lot: list[dict]) -> bool:
+    """L'accord couvre toute l'étude : mêmes pièces, aux mêmes versions, et ce que les agents en ont tiré."""
+    e = (run.plan.get("accord") or {}).get("etude")
+    return bool(e) and {f"{x['source']}@{x['rev']}" for x in lot if "source" in x} <= set(e["pieces"])
 
 
 def _lisible(ctx: Ctx, t: Tache) -> bool:
@@ -165,7 +173,7 @@ def apercu(ctx: Ctx, run: Execution) -> dict:
             "empreinte": contexte.empreinte([[x["tache"], x["empreinte"]] for x in lignes]), "accord": run.plan.get("accord")}
 
 
-def accorder(ctx: Ctx, run: Execution, empreinte: str) -> dict:
+def accorder(ctx: Ctx, run: Execution, empreinte: str, *, etude: bool = False) -> dict:
     """L'accord porte sur l'empreinte de ce qui a été montré. Un contenu différent en demandera un autre."""
     ctx.exiger(droits.EXPORTER)
     a = apercu(ctx, run)
@@ -176,7 +184,9 @@ def accorder(ctx: Ctx, run: Execution, empreinte: str) -> dict:
     if empreinte != a["empreinte"]:
         raise Conflit("Le contenu a changé depuis l'aperçu. Relisez-le avant d'accorder l'envoi.", empreinte=a["empreinte"])
     run.plan = {**run.plan, "accord": {"par": str(ctx.user.id), "nom": ctx.user.nom, "le": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
-                                       "empreintes": {x["tache"]: x["empreinte"] for x in a["envois"]}}}
+                                       "empreintes": {**(run.plan.get("accord") or {}).get("empreintes", {}), **{x["tache"]: x["empreinte"] for x in a["envois"]}},
+                                       **({"etude": {"pieces": sorted({f"{y['source']}@{y['rev']}" for t in _taches(ctx, run) for y in t.lot if "source" in y})}} if etude
+                                          else {k: v for k, v in (run.plan.get("accord") or {}).items() if k == "etude"})}}
     depot.auditer(ctx.db, "envoi_accorde", user=ctx.user, case=ctx.case, objet=run.code, politique="distant-v1", correlation=ctx.correlation)
     ctx.db.flush()
     return a | {"accord": run.plan["accord"]}
@@ -197,5 +207,7 @@ def controler_depart(ctx: Ctx, run: Execution, t: Tache, c: contexte.Contexte) -
     role = ctx.db.scalar(select(CaseMember.role).where(CaseMember.case_id == ctx.case.id, CaseMember.user_id == u.id)) if u and u.actif else None
     if droits.EXPORTER not in droits.PERMISSIONS.get(role, ()):
         raise Interdit("La personne qui a accordé l'envoi n'a plus ce droit.")
+    if t.parametres.get("etude") and accord_etude(run, t.lot):
+        return   # accord donné pour toute l'étude, sur ces pièces
     if accord["empreintes"].get(t.code) != c.empreinte():
         raise Interdit("Le contenu à envoyer diffère de celui qui a été accordé.")

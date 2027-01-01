@@ -25,7 +25,7 @@ from backend.storage.models import (
     Unite,
 )
 
-from . import besoins, contexte, envoi, partage
+from . import besoins, contexte, envoi, partage, provisoire
 from .fournisseurs import lister, reglage
 from .roles import VERSION, proposable, registre, role_du_module
 
@@ -80,6 +80,7 @@ class Options(BaseModel):
     budget_jetons: int | None = Field(None, ge=0)
     sortie_max: int = Field(4000, ge=200, le=64000, title="Jetons de sortie par appel")
     delai_s: int = Field(120, ge=1, le=3600)
+    enchainer: bool = Field(False, title="Enchaîner les étapes", description="Chaque étape part des résultats de la précédente, encore non relus et signalés comme tels")
     simulation: dict | None = Field(None, description="Injections d'essai du fournisseur simulé, dossiers fictifs seulement")
 
 
@@ -142,6 +143,10 @@ def _estimer(ctx: Ctx, t: TachePrevue, o: Options) -> None:
     t.jetons_max = t.appels_max * (n // 3 + o.sortie_max)
 
 
+def _laisses(agents: list[TachePrevue]) -> list[dict]:
+    return [{"tache": t.code, "role": t.role, "categorie": c, "nombre": len(x), "codes": partage.plages(x)} for t in agents for c, x in t.parametres.get("absents", {}).get("omis", {}).items()]
+
+
 def _ajuster(o: Options) -> Options:
     """Claude Code rend sa réponse d'un bloc, réflexion comprise : il lui faut plus de temps et de place qu'un appel suivi au fil de l'eau."""
     if o.fournisseur != "claude_code":
@@ -188,7 +193,10 @@ def planifier(ctx: Ctx, o: Options) -> dict:
             else:
                 operations.setdefault(m, []).append(op)
     sans_objet: list[str] = []
-    ts = _graphe(ctx, o, commande, operations, lot, sources, sans_objet)
+    etapes = _vagues(operations) if o.enchainer else []
+    ts = _graphe(ctx, o, commande, etapes[0][1] if etapes else operations, lot, sources, sans_objet, vague=0 if etapes else None)
+    if len(etapes) > 1:
+        ts.append(_relais(ts, 1, etapes[1][0]))
     fournisseur = _fournisseur(ctx, o, ts)
     for t in ts:
         t.cle = _cle(ctx, t, o)
@@ -209,7 +217,7 @@ def planifier(ctx: Ctx, o: Options) -> dict:
         avert.append(f"{', '.join(sans_objet)} : ces rapprochements portent sur des éléments du registre, encore vide. Ils seront proposés quand des lectures auront été approuvées.")
     if any(t.appels_max > budget["appels"] or t.jetons_max > budget["jetons"] for t in agents):
         avert.append("Le budget ne couvre pas toutes les tâches : certaines attendront, sans appel.")
-    laisses = [{"tache": t.code, "role": t.role, "categorie": c, "nombre": len(x), "codes": partage.plages(x)} for t in agents for c, x in t.parametres.get("absents", {}).get("omis", {}).items()]
+    laisses = _laisses(agents)
     if laisses:
         avert.append("Trop d'éléments pour tout transmettre. Laissé de côté : " + " ; ".join(f"{x['tache']} ({x['role']}), {x['nombre']} {x['categorie']} ({', '.join(x['codes'][:3])}{'…' if len(x['codes']) > 3 else ''})" for x in laisses[:8])
                      + (f" ; et {len(laisses) - 8} autre(s) cas." if len(laisses) > 8 else ".") + " La liste complète est dans le plan.")
@@ -221,19 +229,87 @@ def planifier(ctx: Ctx, o: Options) -> dict:
                         "deja_faite": t.deja} for t in ts],
             "nombre_taches": len(ts), "operations": sorted({x for t in ts for x in t.operations}), **ecartees,
             "droits": {"lancer": True, "approuver_envoi": droits.EXPORTER in droits.PERMISSIONS[ctx.role], "revoir": droits.REVOIR in droits.PERMISSIONS[ctx.role]},
-            "refus_envoi": refus, "cout": _cout(fournisseur, agents), "budget": budget, "concurrence": o.concurrence, "avertissements": avert, "laisses_de_cote": laisses, "attendent_le_registre": sans_objet}
+            "refus_envoi": refus, "cout": _cout(fournisseur, agents), "budget": budget, "concurrence": o.concurrence, "avertissements": avert, "laisses_de_cote": laisses, "attendent_le_registre": sans_objet,
+            "vagues": [{"nom": n, "operations": sorted(x for ops in os_.values() for x in ops)} for n, os_ in etapes]}
     plan["empreinte"] = contexte.empreinte([plan, [t.cle for t in ts]])
     plan["_taches"] = ts
     return plan
 
 
-def _servies(ctx: Ctx, operations: list[str], sans_objet: list[str]) -> tuple[list[str], list[str]]:
+# Étapes d'une étude enchaînée. Chacune lit ce que les précédentes ont déposé. Une opération va dans la première où ses entrées peuvent exister.
+VAGUES: list[tuple[str, tuple[str, ...]]] = [
+    ("Lectures", (*_m(1, 9), "M12", "M43")), ("Registre", (*_m(10, 11), *_m(13, 19), *_m(25, 27), *_m(29, 36))), ("Scènes et trajets", tuple(_m(20, 24))),
+    ("Scénarios", ("M37",)), ("Séquences", ("M28", "M38")), ("Épreuves", (*_m(39, 42), *_m(44, 49))), ("Synthèse", tuple(_m(50, 52)))]
+_CROISEMENTS = {"M08": 1, "M09": 1, "M12": 2}   # rapprochements : dès que les familles, puis les événements, existent
+
+
+def _vagues(operations: dict[str, list[str]]) -> list[tuple[str, dict[str, list[str]]]]:
+    res: list[dict[str, list[str]]] = [{} for _ in VAGUES]
+    for i, (_, modules) in enumerate(VAGUES):
+        for m in modules:
+            if ops := operations.get(m):
+                r = role_du_module(m)
+                apres = set(besoins.croisements(r, ops)) if r.cloisonne and not r.aveugle else set()
+                if lus := [o for o in ops if o not in apres]:
+                    res[i][m] = lus
+                if apres:
+                    res[_CROISEMENTS.get(m, i)][m] = [o for o in ops if o in apres]
+    return [(VAGUES[i][0], x) for i, x in enumerate(res) if x]
+
+
+def _relais(ts: list[TachePrevue], rang: int, nom: str, decalage: int = 0) -> TachePrevue:
+    """Tâche du serveur qui prépare l'étape suivante quand la précédente est finie, avec ce qui existe réellement à ce moment-là."""
+    return TachePrevue(code=f"TA{decalage + len(ts) + 1:03d}", genre="vague", role=None, categorie="cpu", operations=[], lot=[], parametres={"vague": rang}, priorite=90,
+                       parents=[(t.code, False) for t in ts], libelle=f"Préparer l'étape suivante : {nom}")
+
+
+ACCORD = "Accord d'envoi attendu : lisez ce que cette étape ajoute."
+
+
+def poursuivre(ctx: Ctx, run: Execution, rang: int) -> dict:
+    """Écrit les tâches de l'étape `rang`. Une étape vide laisse la place à la suivante. Le registre n'est pas modifié."""
+    o = _ajuster(Options.model_validate(run.plan["options"]))
+    etats = cadre.etats(ctx)
+    lot = [{"source": x, "rev": depot.source(ctx, x).transcription_rev, "reperes": o.reperes.get(x)} for x in run.plan["perimetre"]["sources"]]
+    sources = [depot.source(ctx, x["source"]) for x in lot]
+    vagues = run.plan["vagues"]
+    while rang < len(vagues):
+        v = vagues[rang]
+        ops: dict[str, list[str]] = {}
+        for op in v["operations"]:
+            if etats[op]["disponible"] and (o.refaire or etats[op]["etat"] not in ("realisee", "sans_objet")):
+                ops.setdefault(op[:3], []).append(op)
+        decalage = max(int(c[2:]) for c in ctx.db.scalars(select(Tache.code).where(Tache.run_id == run.id)))
+        sans_objet: list[str] = []
+        ts = _graphe(ctx, o, run.commande, ops, lot, sources, sans_objet, vague=rang, run=run, decalage=decalage)
+        if ts:
+            break
+        rang += 1
+    else:
+        return {"etape": None, "taches": []}
+    _fournisseur(ctx, o, ts)
+    for t in ts:
+        t.cle = _cle(ctx, t, o)
+    if rang + 1 < len(vagues):
+        ts.append(_relais(ts, rang + 1, vagues[rang + 1]["nom"], decalage))
+    agents = [t for t in ts if t.genre == "agent"]
+    if o.budget_appels is None:
+        run.budget_appels = (run.budget_appels or 0) + 2 * sum(t.appels_max for t in agents)
+    if o.budget_jetons is None:
+        run.budget_jetons = (run.budget_jetons or 0) + 2 * sum(t.jetons_max for t in agents)
+    run.plan = {**run.plan, "etape": rang, "laisses_de_cote": [*run.plan.get("laisses_de_cote", []), *_laisses(agents)], "attendent_le_registre": sans_objet}
+    attend = (run.plan.get("fournisseur") or {}).get("distant") and not envoi.accord_etude(run, lot)
+    _ecrire(ctx, run, ts, o, attente=ACCORD if attend else None)
+    return {"etape": vagues[rang]["nom"], "taches": [t.code for t in ts]}
+
+
+def _servies(ctx: Ctx, operations: list[str], sans_objet: list[str], provisoires: list) -> tuple[list[str], list[str]]:
     """(rapprochements à faire, opérations rendues à la lecture). Quand le registre n'a rien à nommer, une opération qui peut s'en passer se fait pendant la
     lecture ; les autres ne pourraient rien rendre : elles ne partent pas, et le plan le dit."""
     gardees, lues = [], []
     for op in sorted(operations):
         cats, _ = besoins.exigences(op)
-        if any(depot.lister(ctx, c) for c in cats):
+        if any(depot.lister(ctx, c) for c in cats) or any(v.objet.categorie in cats for v in provisoires):
             gardees.append(op)
         else:
             perdue = any(x[:3] == op[:3] for x in sans_objet)   # sa fiche s'arrête à l'opération précédente
@@ -270,7 +346,7 @@ def _morceaux(ctx: Ctx, lot: list[dict], pieces: int | None, caracteres: int) ->
     return res
 
 
-def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]], lot: list[dict], sources: list[Source], sans_objet: list[str]) -> list[TachePrevue]:
+def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]], lot: list[dict], sources: list[Source], sans_objet: list[str], *, vague: int | None = None, run=None, decalage: int = 0) -> list[TachePrevue]:
     ts: list[TachePrevue] = []
     par_role: dict[str, list[str]] = {}
     for m, ops in operations.items():
@@ -279,7 +355,7 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
         par_role = {r: x for r, x in par_role.items() if r in o.roles}
 
     def ajouter(**kw) -> TachePrevue:
-        t = TachePrevue(code=f"TA{len(ts) + 1:03d}", branche=o.branche, **kw)
+        t = TachePrevue(code=f"TA{decalage + len(ts) + 1:03d}", branche=o.branche, **kw)
         ts.append(t)
         return t
     lecteurs_utiles = any(r in par_role for r in registre())
@@ -289,8 +365,12 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
     # Un rôle cloisonné lit d'abord sans rien savoir. Ce qui nomme un élément du registre vient ensuite, dans une seconde tâche au contexte neuf.
     croises = {r: x for r in par_role if registre()[r].cloisonne and not registre()[r].aveugle and (x := besoins.croisements(registre()[r], par_role[r]))}
     travaux = {r: [x for x in ops if x not in croises.get(r, ())] for r, ops in par_role.items()}
+    if vague == 0:   # le registre va se remplir : ces opérations attendent leur étape
+        croises = {}
     for r, ops in list(croises.items()):
-        gardees, lues = _servies(ctx, ops, sans_objet)
+        gardees, lues = _servies(ctx, ops, sans_objet, provisoire.vues(ctx, run.id) if run else [])
+        if run:   # dans une étude, la lecture est passée : ce qui peut se faire sans élément nommé se fait ici, avec les fiches déjà déposées
+            gardees, lues = sorted([*gardees, *lues]), []
         travaux[r] = sorted([*travaux[r], *lues])
         croises[r] = gardees
     croises = {r: x for r, x in croises.items() if x}
@@ -303,17 +383,18 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
             for morceau in morceaux:
                 c = depot_restreint(ctx, morceau)
                 categories, modules = besoins.recus(r, ops_tache)
-                parties = [partage.Partie()] if cloisonne else partage.repartir(c, categories, modules)
+                provisoires = provisoire.vues(c, run.id) if run and not cloisonne else []
+                parties = [partage.Partie()] if cloisonne else partage.repartir(c, categories, modules, provisoires=provisoires)
                 variantes = [(f" • partie {i} sur {len(parties)}" if len(parties) > 1 else "", {}, p) for i, p in enumerate(parties, 1)]
-                hs = [v for v in depot.lister(c, "H") if v.objet.etat != "ecartee_sous_condition"]
+                hs = [v for v in [*depot.lister(c, "H"), *(x for x in provisoires if x.objet.categorie == "H")] if v.objet.etat != "ecartee_sous_condition"]
                 if r.id == "R11" and "M38" in operations and "M37" not in operations and hs:   # une séquence par hypothèse, mêmes contraintes
                     variantes = [(f" • {v.code}", {"question": f"Séquence de {v.code} : {v.donnees['proposition']}", "question_de": v.code},
-                                  partage.repartir(c, categories, modules, autour=v.code)[0]) for v in hs]
+                                  partage.repartir(c, categories, modules, autour=v.code, provisoires=provisoires)[0]) for v in hs]
                 for suffixe, extra, partie in variantes:
                     absents = {k: x for k, x in (("omis", partie.omis), ("ailleurs", partie.ailleurs)) if x}
                     q = o.question_lecture if cloisonne else o.question
                     t = ajouter(genre="agent", role=r.id, categorie="inference", operations=ops_tache, lot=[*morceau, *partie.lot],
-                                parametres={"outils": list(r.outils), "sortie_max": o.sortie_max, **({"question": q} if q else {}), **extra, **({"croisement": True} if croise else {}), **({"absents": absents} if absents else {})},
+                                parametres={"outils": list(r.outils), "sortie_max": o.sortie_max, **({"question": q} if q else {}), **extra, **({"croisement": True} if croise else {}), **({"etude": True} if vague is not None else {}), **({"absents": absents} if absents else {})},
                                 parents=[*((attente[x["source"]].code, False) for x in morceau if x["source"] in attente), *parents], libelle=f"{r.nom}{', rapprochements' if croise else ''}{suffixe}")
                     faites.setdefault(r.id, []).append(t)
         if rang_etape == 0 and "R03" in faites and "R14" in faites:
@@ -401,6 +482,15 @@ def lancer(ctx: Ctx, o: Options, empreinte: str | None, *, demarrer: bool = True
                     concurrence=o.concurrence, budget_appels=plan["budget"]["appels"], budget_jetons=plan["budget"]["jetons"], lance_par=ctx.user.id)
     ctx.db.add(run)
     ctx.db.flush()
+    _ecrire(ctx, run, ts, o)
+    depot.auditer(ctx.db, "execution_creee", user=ctx.user, case=ctx.case, objet=run.code, correlation=ctx.correlation)
+    file.signaler(ctx.db, run, "execution", {"etat": "planifie", "commande": run.commande})
+    if demarrer and not (plan["fournisseur"] or {}).get("distant"):
+        file.demarrer(ctx.db, run)
+    return run
+
+
+def _ecrire(ctx: Ctx, run: Execution, ts: list[TachePrevue], o: Options, attente: str | None = None) -> None:
     par_code = {}
     for t in ts:
         etat, motif, resultat = "planifie", "", None
@@ -408,6 +498,8 @@ def lancer(ctx: Ctx, o: Options, empreinte: str | None, *, demarrer: bool = True
             etat, motif, resultat = "reussi", f"Travail identique déjà déposé par {t.deja}.", {"reprise_de": t.deja}
         elif t.genre == "agent" and not t.parametres["fournisseur"]:
             etat, motif = "attente_entree", "Aucun fournisseur : travail manuel dans les modules, puis clôture de la tâche."
+        elif t.genre == "agent" and attente:
+            etat, motif = "attente_entree", attente
         x = Tache(case_id=ctx.case.id, run_id=run.id, code=t.code, genre=t.genre, role=t.role, categorie=t.categorie, branche=t.branche, operations=t.operations,
                   parametres={**t.parametres, "libelle": t.libelle}, lot=t.lot, etat=etat, motif=motif, resultat=resultat, priorite=t.priorite, case_revision=ctx.case.revision,
                   cle_logique=t.cle, appels_max=t.appels_max, jetons_max=t.jetons_max, delai_s=o.delai_s)
@@ -418,11 +510,6 @@ def lancer(ctx: Ctx, o: Options, empreinte: str | None, *, demarrer: bool = True
         for c, oblig in t.parents:
             ctx.db.add(TacheDependance(tache_id=par_code[t.code].id, parent_id=par_code[c].id, obligatoire=oblig))
     ctx.db.flush()
-    depot.auditer(ctx.db, "execution_creee", user=ctx.user, case=ctx.case, objet=run.code, correlation=ctx.correlation)
-    file.signaler(ctx.db, run, "execution", {"etat": "planifie", "commande": run.commande})
-    if demarrer and not (plan["fournisseur"] or {}).get("distant"):
-        file.demarrer(ctx.db, run)
-    return run
 
 
 class ErreurEnvoi(ErreurMetier):

@@ -13,7 +13,7 @@ from backend.domain.erreurs import ErreurMetier, Invalide
 from backend.modules import cadre
 from backend.storage import depot
 
-from . import besoins
+from . import besoins, provisoire
 from .contexte import Contexte, citations_de, erreur_lisible, objets_de, verifier_citation
 from .roles import proposable
 
@@ -193,6 +193,8 @@ def _pieces(v, revs: dict[str, int], erreurs: list[str]):
 def valider(ctx: Ctx, c: Contexte, operations: list[str], sortie: SortieAgent, calculs: dict[str, dict]) -> list[Validee]:
     """Contrôle chaque proposition puis l'essaie à blanc, avec celles dont elle est la suite. À appeler dans une transaction qui sera annulée."""
     depot.verrouiller(ctx.db, ctx.case)
+    if codes := provisoire.codes_dans([[p.entree, p.artefact or "", p.result_refs] for p in sortie.proposals]) & set(c.fragments):
+        provisoire.monter(ctx, codes)   # présents le temps de l'essai
     res: list[Validee] = []
     revs = {x.source: int(x.ref.split("@")[1].split(":")[0]) for x in c.passages}
     for p in sortie.proposals:

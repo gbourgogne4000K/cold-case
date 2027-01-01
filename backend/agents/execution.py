@@ -24,7 +24,7 @@ from backend.storage.models import (
     Tentative,
 )
 
-from . import contexte, contrat, envoi, outils
+from . import contexte, contrat, envoi, outils, provisoire
 from .fournisseurs import (
     Definitive,
     IssueInconnue,
@@ -246,8 +246,9 @@ def promouvoir(p: Possession, d: _Depart, sortie: contrat.SortieAgent, validees:
     with transaction() as db:
         case = db.get(Case, p.case)
         depot.verrouiller(db, case)
+        ctx = None
         try:
-            _charger(db, p)
+            ctx = _charger(db, p)[2]
             perime = d.perime
         except _Arret as a:
             perime = a
@@ -267,6 +268,7 @@ def promouvoir(p: Possession, d: _Depart, sortie: contrat.SortieAgent, validees:
                         "pending_operations": sortie.pending_operations, "calculs": d.atelier.calculs, "outils": d.atelier.journal, "simulation": d.fournisseur.simulation}
 
         def ecrire(run: Execution, t: Tache) -> None:
+            deposees = []
             exploratoire = bool(c.donnees.get("propositions_non_revues"))
             for rang, v in enumerate(validees, 1):
                 x = v.proposition.model_dump(exclude={"entree", "remplace"})
@@ -276,5 +278,9 @@ def promouvoir(p: Possession, d: _Depart, sortie: contrat.SortieAgent, validees:
                                    case_revision=t.case_revision, etat=etat, simulation=d.fournisseur.simulation, entree=v.proposition.entree,
                                    erreurs=v.erreurs or ([perime.motif] if perime else []), contenu={**x, "fiche_rev": v.fiche_rev, "exploratoire": exploratoire}))
                 db.flush()
+                if etat == "a_examiner":
+                    deposees.append(code)
                 file.signaler(db, run, "proposition", {"proposition": code, "tache": t.code, "operation": v.proposition.operation_id, "etat": etat})
+            if t.parametres.get("etude") and deposees and ctx:   # lisible par la vague suivante, sans entrer au registre
+                provisoire.deposer(ctx, run.id, list(db.scalars(select(Proposition).where(Proposition.case_id == case.id, Proposition.code.in_(deposees)))))
         return file.publier(db, p, fin, ecrire)

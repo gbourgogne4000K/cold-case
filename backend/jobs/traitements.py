@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import threading
 
-from backend.agents import contexte, execution, rapprochement
+from backend.agents import contexte, execution, planificateur, rapprochement
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import ErreurMetier, Invalide
 from backend.modules import cadre
@@ -101,7 +101,18 @@ def _clore_extraction(db, p: Possession, source: str, rev: int, lues: list[str],
                               f"{len(echecs)} unité(s) non lue(s)." if echecs else ""))
 
 
-TRAITEMENTS = {"agent": execution.traiter, "jonction": jonction, "calcul": calcul, "extraction": extraction}
+def vague(p: Possession, annule: threading.Event) -> None:
+    """Prépare l'étape suivante d'une étude. Les tâches et la clôture sont une seule transaction : une double livraison n'en crée pas deux fois."""
+    with transaction() as db:
+        depot.verrouiller(db, db.get(Case, p.case))
+        run, t, ctx = _ouvrir(db, p)
+        ctx = contexte.ouvrir(db, t, run)
+        ctx.lot = None
+        r = planificateur.poursuivre(ctx, run, t.parametres["vague"])
+        _publier(db, p, Depot("reussi", r, "" if r["etape"] else "Aucune autre étape n'avait de travail."))
+
+
+TRAITEMENTS = {"agent": execution.traiter, "vague": vague, "jonction": jonction, "calcul": calcul, "extraction": extraction}
 
 
 def traiter(p: Possession, annule: threading.Event) -> None:

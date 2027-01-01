@@ -144,7 +144,22 @@ class UniteRecue(_Recu):
     geometrie: dict
 
 
-FORMES = {"taches": TacheRecue, "propositions": PropositionRecue, "unites": UniteRecue}
+class DescriptionProvisoire(_Recu):
+    donnees: dict
+    etat: str
+    titre: str
+    rev: int = Field(ge=1)
+    appuis: list[str]
+    sources: list[str]
+
+
+class ProvisoireRecu(_Recu):
+    code: str = Field(pattern=r"^(M\d\d-|[A-Z]+)\d+$")
+    categorie: str
+    contenu: DescriptionProvisoire
+
+
+FORMES = {"provisoires": ProvisoireRecu, "taches": TacheRecue, "propositions": PropositionRecue, "unites": UniteRecue}
 
 
 # --- Textes relus sur les originaux ----------------------------------------------------------------

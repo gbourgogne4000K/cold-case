@@ -19,7 +19,7 @@ from backend.modules import cadre
 from backend.storage import depot
 from backend.storage.models import Execution, Proposition, Tache
 
-from . import contexte
+from . import contexte, provisoire
 from .roles import proposable
 
 
@@ -95,6 +95,8 @@ def _fiche(ctx: Ctx, p: Proposition) -> tuple[str | None, int | None]:
             raise Conflit(f"Approuvez d'abord {q.code}, dont celle-ci est la suite.", ref=q.code, etat=q.etat)
         return q.contenu["resultat"]["fiche"], None
     fiche, rev = p.contenu.get("artefact"), p.contenu.get("fiche_rev")
+    if fiche and provisoire.est_provisoire(fiche):
+        return provisoire.traduire(ctx, p, {"fiche": fiche})["fiche"], None
     # Les approbations du même dépôt font avancer la fiche sans la rendre étrangère à cette lecture.
     for q in ctx.db.scalars(select(Proposition).where(Proposition.tache_id == p.tache_id, Proposition.etat == "approuvee")):
         if fiche and q.contenu["resultat"]["fiche"] == fiche:
@@ -140,8 +142,10 @@ def _approuver(ctx: Ctx, p: Proposition, motif: str) -> dict:
     fiche, rev = _fiche(ctx, p)
     # Approuver une entrée déjà validée vaut écriture pour cette seule exécution.
     acte = replace(ctx, origine="agent", role=ctx.role if droits.ECRIRE in droits.PERMISSIONS[ctx.role] else "analyste", lot=None, _visibles=None)
-    r = cadre.executer(acte, p.operation, p.entree, artefact=fiche, rev_base=rev, motif=f"{p.code} approuvée : {motif or p.operation}"[:500])
+    entree = provisoire.traduire(ctx, p, p.entree)
+    r = cadre.executer(acte, p.operation, entree, artefact=fiche, rev_base=rev, motif=f"{p.code} approuvée : {motif or p.operation}"[:500])
     p.contenu = {**p.contenu, "resultat": {"fiche": r["code"], "rev": r["rev"], "etat": r["etat_operation"], "crees": r["crees"], "alertes": r["alertes"]}}
+    provisoire.lier(ctx, p, r)
     _marquer(ctx, p, "approuvee", motif)
     return r
 
@@ -160,7 +164,7 @@ def _corriger(ctx: Ctx, p: Proposition, entree: dict, motif: str) -> Proposition
     ctx.exiger(droits.ECRIRE)
     _exiger_ouverte(p)
     fiche, _ = _fiche(ctx, p)
-    essai = cadre.verifier_entree(replace(ctx, lot=None, _visibles=None), p.operation, entree, artefact=fiche)
+    essai = cadre.verifier_entree(replace(ctx, lot=None, _visibles=None), p.operation, provisoire.traduire(ctx, p, entree), artefact=fiche)
     if not essai["valide"]:
         raise Invalide(f"Correction refusée : {essai['message']}", **essai["details"])
     rang = (ctx.db.scalar(select(func.max(Proposition.rang)).where(Proposition.tache_id == p.tache_id)) or 0) + 1

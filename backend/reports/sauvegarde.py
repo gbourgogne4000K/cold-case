@@ -40,7 +40,7 @@ from backend.storage.base import Base
 from backend.storage.models import MENTIONS, Case, CaseMember, Contenu, Objet, Revision, Source, User
 
 FORMAT = "coldcase-dossier/1"
-ANCIENS_SCHEMAS = {"0001", "0002", "0003"}   # lisibles : 0002 ajoute des colonnes facultatives et des liens recalculables, 0003 ne touche pas aux dossiers, 0004 n'ajoute qu'une origine et une table jamais exportée
+ANCIENS_SCHEMAS = {"0001", "0002", "0003", "0004"}   # lisibles : 0002 ajoute des colonnes facultatives et des liens recalculables, 0003 ne touche pas aux dossiers, 0004 n'ajoute qu'une origine et une table jamais exportée, 0005 l'espace provisoire, absent des anciennes
 EXCLUES = {"users", "sessions", "parametres", "idempotences", "audit", "correspondances_identites", "termes_examines", "case_members"}
 # Tables sans case_id : rattachées par leur parent.
 PARENTS = {"revisions": ("objet_id", "objets"), "taches_dependances": ("tache_id", "taches"), "tentatives": ("tache_id", "taches")}
@@ -124,6 +124,7 @@ def _restreindre(ctx: Ctx, tables: dict[str, list[dict]]) -> dict[str, int]:
     garder("tentatives", lambda x: x["tache_id"] in ts)
     garder("manifestes", lambda x: x["tache_id"] in ts and not nomme([x["fragments"], x["requete"]]))
     ps = garder("propositions", lambda p: p["code"] not in caches and (p["tache_id"] is None or p["tache_id"] in ts) and not nomme([p["contenu"], p["entree"], p["erreurs"], p["motif_revue"]]))
+    garder("provisoires", lambda x: x["proposition_id"] in ps and not nomme(x["contenu"]))
     for p in tables["propositions"]:
         if p["etat"] == "brouillon" and p["contenu"].get("releves"):   # lecture scellée (M43) : personne ne la voit avant l'autre dépôt
             p["contenu"]["releves"] = []

@@ -15,6 +15,7 @@ from sqlalchemy import func, select, text
 from backend.agents import comparaison, concordance, envoi, partage, revue
 from backend.agents import fournisseurs as fourn
 from backend.agents.planificateur import (
+    ACCORD,
     COMMANDES,
     DIRECTES,
     Options,
@@ -135,6 +136,7 @@ class Plan(BaseModel):
     avertissements: list[str]
     laisses_de_cote: list[dict[str, Any]] = []
     attendent_le_registre: list[str] = []
+    vagues: list[dict[str, Any]] = []
     empreinte: str
 
 
@@ -161,6 +163,7 @@ class Resume(BaseModel):
     budget: Budget
     propositions: dict[str, int] = Field(description="Nombre de propositions visibles par état")
     accord_requis: bool
+    etape: str | None = Field(None, description="Étape en cours d'une étude enchaînée")
 
 
 class TacheVue(BaseModel):
@@ -365,9 +368,12 @@ def _resume(ctx: Ctx, r: Execution, props_cachees: set[str]) -> dict:
             props[etat] = props.get(etat, 0) + 1
     u = ctx.db.get(User, r.lance_par) if r.lance_par else None
     f = r.plan.get("fournisseur") or {}
+    attend = ctx.db.scalar(select(func.count()).select_from(Tache).where(Tache.run_id == r.id, Tache.etat == "attente_entree", Tache.motif == ACCORD))
+    vagues = r.plan.get("vagues") or []
+    etape = f"{r.plan.get('etape', 0) + 1} sur {len(vagues)}, {vagues[r.plan.get('etape', 0)]['nom']}" if vagues else None
     return {"code": r.code, "commande": r.commande, "etat": r.etat, "branche": r.branche, "mode": r.plan.get("mode", "manuel"), "simulation": bool(f.get("simulation")),
             "motif": r.motif, "lance_par": u.nom if u else None, "cree_le": r.cree_le.isoformat(), "termine_le": r.termine_le.isoformat() if r.termine_le else None, "case_revision": r.case_revision,
-            "taches": etats, "propositions": props, "accord_requis": bool(f.get("distant")) and r.etat == "planifie" and not r.plan.get("accord"),
+            "taches": etats, "propositions": props, "accord_requis": bool(f.get("distant")) and (r.etat == "planifie" and not r.plan.get("accord") or bool(attend)), "etape": etape,
             "budget": {"appels": r.budget_appels, "appels_engages": r.appels_reserves, "jetons": r.budget_jetons, "jetons_engages": r.jetons_reserves}}
 
 
@@ -498,15 +504,20 @@ def apercu_envoi(run: str, ctx: Lancement) -> dict:
 
 class Accord(Corps):
     empreinte: str
+    etude: bool = Field(False, title="Pour toute l'étude", description="Couvre les étapes suivantes, sur les mêmes pièces et ce que les agents en tirent")
 
 
 @router.post("/cases/{case}/runs/{run}/accord")
 def accorder(run: str, a: Accord, ctx: Export) -> Detail:
     """Accord explicite sur l'aperçu lu, puis départ. Réservé à qui peut exporter."""
     r = file.verrouiller_run(ctx.db, _run(ctx, run).id)
-    envoi.accorder(ctx, r, a.empreinte)
+    attendent = [t.code for t in file.taches(ctx.db, r.id) if t.etat == "attente_entree" and t.parametres.get("distant")]
+    envoi.accorder(ctx, r, a.empreinte, etude=a.etude)
     if r.etat == "planifie":
         file.demarrer(ctx.db, r)
+    elif r.etat != "pause":
+        for code in attendent:
+            file.reprendre(ctx.db, r, tache=code)
     return _detail(ctx, r)
 
 

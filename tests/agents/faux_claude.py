@@ -29,4 +29,6 @@ if "proposer" in r:
         "schema_version": "1.0", "task_id": entree[0]["contrat"]["task_id"], "outcome": "partial", "unresolved": ["Reste à faire."], "completed_operations": ["M09.1"], "pending_operations": [],
         "proposals": [{"kind": "double", "operation_id": "M09.1", "status": "observation", "statement": "Relevé du double de test.", "source_spans": [ref], "assumptions": [], "result_refs": [],
                        "counterpoint": None, "next_test": None, "entree": json.dumps({"citation": ref}), "artefact": None, "suite_de": None}]}}}
+if ((r.get("structured_output") or {}).get("sortie") or {}).get("task_id") == "AUTO":   # un scénario écrit pour plusieurs tâches
+    r["structured_output"]["sortie"]["task_id"] = entree[0]["contrat"]["task_id"]
 print(json.dumps({"is_error": False, "stop_reason": "tool_use", "usage": {"input_tokens": 100, "output_tokens": 50}, **r}))

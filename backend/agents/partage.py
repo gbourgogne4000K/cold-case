@@ -14,6 +14,8 @@ from backend.domain.contexte import Ctx
 from backend.storage import depot
 from backend.storage.models import Lien, Objet
 
+from . import provisoire
+
 OBJETS_MAX, FICHES_MAX, PARTIES_MAX = 150, 40, 4      # éléments par tâche, fiches par tâche, tâches par rôle
 STRUCTURANTES = ("H", "T", "D", "CONCL", "J")
 NOMBREUSES = ("E", "A")                               # servies en dernier
@@ -78,9 +80,9 @@ def _morceaux(x: list, n: int) -> list[list]:
     return [x[i:i + n] for i in range(0, len(x), n)] or [[]]
 
 
-def repartir(ctx: Ctx, categories, modules, *, autour: str | None = None) -> list[Partie]:
+def repartir(ctx: Ctx, categories, modules, *, autour: str | None = None, provisoires: list = ()) -> list[Partie]:
     """Une partie au moins. `autour` : une seule partie, choisie pour cet élément (une séquence ne se déroule qu'une fois)."""
-    listes = {c: depot.lister(ctx, c) for c in categories}
+    listes = {c: [*depot.lister(ctx, c), *(v for v in provisoires if v.objet.categorie == c)] for c in categories}
     tete = [v for c in STRUCTURANTES if c in listes for v in listes[c]]
     if "J" in listes:   # le journal peut être long : ses entrées récentes d'abord, après tous les autres
         tete = [v for v in tete if v.objet.categorie != "J"] + sorted(listes["J"], key=lambda v: v.code, reverse=True)[:30]
@@ -89,11 +91,15 @@ def repartir(ctx: Ctx, categories, modules, *, autour: str | None = None) -> lis
     gardes = {v.code for v in tete}
     suite = trop + [v for v in listes.get("J", []) if v.code not in gardes]
     corps = [v for c in (*(x for x in categories if x not in STRUCTURANTES + NOMBREUSES), *(x for x in NOMBREUSES if x in listes)) for v in listes[c]]
-    rangs = _rangs(ctx, [v.objet.id for v in base if autour is None or v.code == autour])
-    large = {} if autour is None else _rangs(ctx, [v.objet.id for v in base])
+    def distances(vues):
+        reels = _rangs(ctx, [v.objet.id for v in vues if not hasattr(v, "proposition")])
+        appuis = {c for v in vues if hasattr(v, "proposition") for c in v.appuis}   # un élément provisoire n'a pas de lien en base : il porte les siens
+        return lambda v: 1 if v.code in appuis else reels.get(v.objet.id, 3)
+    rang = distances([v for v in base if autour is None or v.code == autour])
+    large = (lambda v: 3) if autour is None else distances(base)
     nombreuses = set(NOMBREUSES)
-    corps.sort(key=lambda v: (v.objet.categorie in nombreuses, rangs.get(v.objet.id, 3), large.get(v.objet.id, 3)))   # tri stable : l'ordre des codes départage
-    fiches = sorted((v for m in modules for v in depot.lister(ctx, "MOD", module=m)), key=lambda v: v.revision.cree_le, reverse=True)   # les plus récentes d'abord
+    corps.sort(key=lambda v: (v.objet.categorie in nombreuses, rang(v), large(v)))   # tri stable : l'ordre des codes départage
+    fiches = sorted((v for m in modules for v in [*depot.lister(ctx, "MOD", module=m), *(x for x in provisoires if x.objet.module == m and x.objet.categorie == "MOD")]), key=lambda v: v.revision.cree_le, reverse=True)   # les plus récentes d'abord
     blocs, lots_fiches = _morceaux(trop + corps, OBJETS_MAX - len(base)), _morceaux(fiches, FICHES_MAX)
     reste_j = suite[len(trop):]
     n = 1 if autour else min(PARTIES_MAX, max(len(blocs), len(lots_fiches)))
@@ -103,7 +109,7 @@ def repartir(ctx: Ctx, categories, modules, *, autour: str | None = None) -> lis
         servis |= {v.code for v in vues}
         parties.append((vues, {v.code for v in vues}))
     toutes = [*tete, *reste_j, *corps, *fiches]
-    return [Partie([{"objet": v.code, "rev": v.objet.rev} for v in vues], _par_categorie(v for v in toutes if v.code not in servis),
+    return [Partie([{"objet": v.code, "rev": v.objet.rev, **({"provisoire": v.proposition} if hasattr(v, "proposition") else {})} for v in vues], _par_categorie(v for v in toutes if v.code not in servis),
                    _par_categorie(v for v in toutes if v.code in servis and v.code not in codes)) for vues, codes in parties]
 
 
@@ -112,4 +118,4 @@ def visibles(ctx: Ctx, absents: dict[str, list[str]]) -> dict[str, list[str]]:
     if not absents:
         return {}
     permis = {v.code for c in absents for v in depot.lister(ctx, "MOD" if c == "fiches" else c)}
-    return {c: x for c, codes in absents.items() if (x := [k for k in codes if k in permis])}
+    return {c: x for c, codes in absents.items() if (x := [k for k in codes if k in permis or provisoire.est_provisoire(k)])}

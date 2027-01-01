@@ -24,6 +24,7 @@ from backend.storage.models import (
     Objet,
     OperationMethode,
     Proposition,
+    Provisoire,
     Reserve,
     Revision,
     Source,
@@ -361,6 +362,10 @@ def _effacer_lectures(ctx: Ctx, codes: set[str]) -> None:
     for p in db.scalars(select(Proposition).where(Proposition.case_id == ctx.case.id)):
         if codes & depot.codes_dans([p.contenu, p.entree]):
             db.delete(p)
+    db.flush()
+    for x in db.scalars(select(Provisoire).where(Provisoire.case_id == ctx.case.id)):   # un élément provisoire peut en reprendre le texte sans que sa proposition la nomme
+        if codes & depot.codes_dans(x.contenu):
+            db.execute(delete(Proposition).where(Proposition.id == x.proposition_id))
     for x in db.scalars(select(Execution).where(Execution.case_id == ctx.case.id)):
         if codes & depot.codes_dans(x.plan):
             # Une question posée sur un lot peut reprendre le texte de chacune de ses pièces.

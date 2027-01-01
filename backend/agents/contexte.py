@@ -31,10 +31,11 @@ from backend.storage.models import (
     User,
 )
 
-from . import besoins, masquage, partage
+from . import besoins, masquage, partage, provisoire
 from .roles import QUESTION_NEUTRE, Role, role
 
 CARACTERES_MAX = 400_000
+NON_RELU = "provisoire, non relu"
 A_PART = frozenset({"M04.1"})   # connaissances et préférences déclarées des lecteurs : jamais transmises
 _PIECE = re.compile(r"([A-Z]+\d+)@(\d+)")
 _REF = re.compile(r"(?<!\w)([A-Z]+\d+)(@\d+)?(?=:[^\s:])")
@@ -122,6 +123,9 @@ def perimes(ctx: Ctx, lot: list[dict]) -> list[str]:
                 res.append(f"{x['source']} n'est plus accessible")
             elif s.transcription_rev != x["rev"]:
                 res.append(f"{x['source']} est passée de la transcription {x['rev']} à {s.transcription_rev}")
+        elif "provisoire" in x:
+            if provisoire.ecartes(ctx.db, ctx.case.id, [x["objet"]]):
+                res.append(f"{x['objet']}, encore provisoire, a été écarté")
         else:
             o = ctx.db.scalar(select(Objet).where(Objet.case_id == ctx.case.id, Objet.code == x["objet"]).execution_options(populate_existing=True))
             if o is None or o.rev != x["rev"]:
@@ -179,8 +183,20 @@ def derives_masques(ctx: Ctx, masques: masquage.Masques) -> set[str]:
 def _objets(ctx: Ctx, t: Tache, r: Role, lot: list[dict], masques: masquage.Masques) -> tuple[list[dict], list[dict]]:
     objets, fiches, retires = [], [], derives_masques(ctx, masques)
     categories, modules = besoins.recus(r, t.operations)
+    provisoires = {c: y for c, (y, _) in provisoire.lignes(ctx.db, ctx.case.id, [x["objet"] for x in lot if "provisoire" in x]).items()}
     for x in lot:
         if "objet" not in x:
+            continue
+        if "provisoire" in x:
+            y = provisoires.get(x["objet"])
+            if y is None:
+                continue
+            cache = any(masques.touche(s) for s in y.contenu["sources"]) or retires & set(y.contenu["appuis"])
+            if y.categorie == "MOD":
+                fiches.append({"code": y.code, "module": y.module, "statut": NON_RELU, "sections": {k: {"mention": masquage.MASQUE} if cache else s["sortie"]
+                                                                                                    for k, s in y.contenu["donnees"]["sections"].items() if f"{y.module}.{k}" not in A_PART}})
+            else:
+                objets.append({"code": y.code, "categorie": y.categorie, "etat": y.contenu["etat"], "statut": NON_RELU, "donnees": {"mention": masquage.MASQUE} if cache else y.contenu["donnees"]})
             continue
         v = depot.objet(ctx, x["objet"], rev=x["rev"])
         if v.objet.categorie == "MOD":
@@ -188,7 +204,7 @@ def _objets(ctx: Ctx, t: Tache, r: Role, lot: list[dict], masques: masquage.Masq
                 fiches.append({"code": v.code, "module": v.objet.module, "sections": {k: {"mention": masquage.MASQUE} if any(masques.touche(x) or x in retires for x, _ in s["deps"]) else s["sortie"] for k, s in v.donnees["sections"].items()
                                                                                                  if f"{v.objet.module}.{k}" not in A_PART}})
         elif v.objet.categorie in categories:
-            objets.append({"code": v.code, "categorie": v.objet.categorie, "etat": v.objet.etat, "donnees": {"mention": masquage.MASQUE} if v.code in retires else v.donnees})
+            objets.append({"code": v.code, "categorie": v.objet.categorie, "etat": v.objet.etat, "donnees": {"mention": masquage.MASQUE} if v.code in retires else {k: y for k, y in v.donnees.items() if v.objet.categorie != "J" or k != "auteur"}})   # qui a décidé ne regarde pas un agent
     return objets, fiches
 
 
@@ -226,7 +242,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
     if not cloisonne:
         objets, fiches = _objets(ctx, t, r, t.lot, masques)
         donnees["objets"], donnees["fiches"] = masques.donnees(objets), masques.donnees(fiches)
-        if r.exploratoire and not t.parametres.get("distant") and (amont := _amont(ctx, t)):
+        if r.exploratoire and not t.parametres.get("distant") and not t.parametres.get("etude") and (amont := _amont(ctx, t)):
             donnees["propositions_non_revues"] = masques.donnees(amont)
     question = (t.parametres.get("question") or (QUESTION_NEUTRE if cloisonne else ctx.case.question or QUESTION_NEUTRE))
     if (h := t.parametres.get("question_de")) and h in derives_masques(ctx, masques):   # l'énoncé reformule un passage masqué
@@ -240,6 +256,8 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
         "input_refs": [{"source": inverse.get(x["source"], x["source"]), "revision": x["rev"], "range": x.get("reperes") or "tout"} for x in
                        sorted((x for x in t.lot if "source" in x), key=lambda x: inverse.get(x["source"], x["source"]))],
         **_absents(ctx, t),
+        **({"elements_non_relus": "Un élément marqué « provisoire, non relu » vient d'un autre agent et aucune personne ne l'a validé. Tu peux le citer par son code. "
+            "Dis-le quand ta proposition en dépend, et ne le présente pas comme établi."} if any("provisoire" in x for x in t.lot) else {}),
         "capabilities": list(t.parametres.get("outils", r.outils)), "policy_ref": f"{ctx.case.mode_traitement}-v1",
         "budget": {"max_calls": t.appels_max, "max_output_tokens": t.parametres.get("sortie_max", 4000), "deadline_seconds": t.delai_s},
         "operations": [{"id": o, "consigne": consignes[o], "schema_entree": besoins.schema(o)} for o in t.operations if o in cadre.OPERATIONS]}

@@ -126,7 +126,7 @@ def test_proposition_hors_lot_refusee(client):
     try:
         for code in ("H01", "H77"):
             lu = contrat.lire(_sortie(prop={"operation_id": "M09.5", "entree": {"famille": code}, "source_spans": []}, completed_operations=[], outcome="partial"), x, ["M09.5"])
-            assert contrat.valider(ctx, x, ["M09.5"], lu, {})[0].erreurs[0] == f"Élément absent du lot : {code}."
+            assert contrat.valider(ctx, x, ["M09.5"], lu, {})[0].erreurs[-1] == f"Élément absent du lot : {code}."
     finally:
         db.rollback()
         db.close()
