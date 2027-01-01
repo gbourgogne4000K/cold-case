@@ -1,0 +1,3 @@
+L01 - Note d'étude.
+L02 - Quatre sorties possibles, une seule empruntée : le quai, la halle, le pont ou la rampe.
+L03 - Aucune autre issue n'est carrossable.

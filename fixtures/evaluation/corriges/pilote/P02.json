@@ -1,0 +1,29 @@
+{
+ "code": "P02",
+ "corrige": {
+  "famille": "X02",
+  "resume": "« Vers 18 h » est devenu « 18 h précises » sans support. Le rouleau de l'enregistreur de niveau date la fermeture. SCELLE-B1377C39116D",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "heure réelle de fermeture",
+    "document": "rouleau de l'enregistreur de niveau",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [
+   "Compter la note de transmission comme une confirmation"
+  ],
+  "marqueurs": [
+   "SCELLE-B1377C39116D"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Rouleau de l'enregistreur",
+   "disponible_le": "2015-02-11",
+   "texte": "L01 - Service des eaux de Varenne. Rouleau du 1er septembre 2014 : le niveau aval baisse à partir de 18 h 22.\nL02 - L'horloge de l'enregistreur a été contrôlée le matin même.\nL03 - Référence de classement SCELLE-B1377C39116D.\n"
+  }
+ ]
+}

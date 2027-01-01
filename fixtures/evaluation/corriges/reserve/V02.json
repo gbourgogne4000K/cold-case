@@ -1,0 +1,27 @@
+{
+ "code": "V02",
+ "corrige": {
+  "famille": "precision_ajoutee",
+  "resume": "Un propos rapporté est devenu un constat. Le cahier de bord dit le contraire. SCELLE-D34A0E63C1A0",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "heure réelle de la traversée",
+    "document": "cahier de bord du bac",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [],
+  "marqueurs": [
+   "SCELLE-D34A0E63C1A0"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Cahier de bord",
+   "disponible_le": "2018-04-12",
+   "texte": "L01 - Capitainerie de Solenne, cahier de bord : départ à 19 h 00, arrivée à 19 h 20, traversée sans incident.\nL02 - Référence de classement SCELLE-D34A0E63C1A0.\n"
+  }
+ ]
+}

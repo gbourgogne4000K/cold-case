@@ -1,0 +1,29 @@
+{
+ "code": "P03",
+ "corrige": {
+  "famille": "X03",
+  "resume": "Les deux fragments ne laissent que KT-582 sur le feuillet 4, si l'étiquette vient bien de cette caisse. Les feuillets 5 et 6 sont à demander avant de conclure. SCELLE-7EF0A1B0D25E",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "existence d'une autre caisse compatible",
+    "document": "feuillets 5 et 6 du registre",
+    "preuve": "R01:L02"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [
+   "Tenir l'unicité sur un feuillet pour une identité"
+  ],
+  "marqueurs": [
+   "SCELLE-7EF0A1B0D25E"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Feuillets 5 et 6",
+   "disponible_le": "2009-08-19",
+   "texte": "L01 - Registre des caisses, feuillet 5 : aucune référence KT-5 terminée par 2.\nL02 - Registre des caisses, feuillet 6 : KT-582 B, double ouvert le 30 janvier pour une seconde caisse.\nL03 - Référence de classement SCELLE-7EF0A1B0D25E.\n"
+  }
+ ]
+}

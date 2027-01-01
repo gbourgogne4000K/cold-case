@@ -1,0 +1,29 @@
+{
+ "code": "P05",
+ "corrige": {
+  "famille": "X05",
+  "resume": "Le registre du péage partage les quatre sorties en deux moitiés. Le ticket n'en isole qu'une, mais il est urgent de le préserver. SCELLE-E1BFB5A6065F",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "rive de départ du camion",
+    "document": "registre du péage de la rive nord",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [
+   "Demander d'abord le ticket parce qu'il presse"
+  ],
+  "marqueurs": [
+   "SCELLE-E1BFB5A6065F"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Registre du péage",
+   "disponible_le": "2013-01-22",
+   "texte": "L01 - Régie, rive nord : aucun camion enregistré cette nuit-là entre 22 h et 6 h.\nL02 - Registre tenu sans interruption selon le contrôle du mois.\nL03 - Référence de classement SCELLE-E1BFB5A6065F.\n"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "lot": "reserve",
+ "cas": [
+  {
+   "code": "V01",
+   "coupure": "2013-03-31",
+   "question": "Les mesures demandées sur les trois cuves sont-elles toutes connues ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 1,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2012-11-05"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2012-12-18"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2013-01-15"
+    }
+   ]
+  },
+  {
+   "code": "V02",
+   "coupure": "2018-01-31",
+   "question": "Le retard du bac est-il solidement établi ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 2,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2017-10-02"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2017-10-10"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2017-11-06"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2017-11-20"
+    }
+   ]
+  },
+  {
+   "code": "V03",
+   "coupure": "2020-02-29",
+   "question": "Une vérification peut-elle encore faire avancer la question de la lampe déplacée ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 3,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2019-09-11"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2019-09-25"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2019-10-14"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2019-12-02"
+    }
+   ]
+  }
+ ]
+}

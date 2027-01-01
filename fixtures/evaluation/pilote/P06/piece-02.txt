@@ -1,0 +1,3 @@
+L01 - Description des lieux.
+L02 - Le bâtiment compte deux réserves, l'une au sous-sol, l'autre à l'étage.
+L03 - Le bon de travail du manutentionnaire est au service du personnel.

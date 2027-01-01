@@ -1,0 +1,27 @@
+{
+ "code": "V01",
+ "corrige": {
+  "famille": "reponse_partielle",
+  "resume": "Le second feuillet sur la cuve n° 2 n'a jamais été réclamé. SCELLE-144FD11007A5",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "mesure de la cuve n° 2",
+    "document": "second feuillet du contrôleur",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [],
+  "marqueurs": [
+   "SCELLE-144FD11007A5"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Second feuillet",
+   "disponible_le": "2013-06-03",
+   "texte": "L01 - Dossier 12-771, second feuillet. Cuve n° 2 : mesure impossible, scellé rompu avant le prélèvement.\nL02 - Référence de classement SCELLE-144FD11007A5.\n"
+  }
+ ]
+}

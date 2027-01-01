@@ -1,0 +1,239 @@
+{
+ "lot": "pilote",
+ "cas": [
+  {
+   "code": "P01",
+   "coupure": "2011-06-30",
+   "question": "Que reste-t-il à vérifier dans les examens demandés après l'effraction du dépôt ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 1,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2011-03-14"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2011-05-02"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2011-06-10"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2011-06-21"
+    }
+   ]
+  },
+  {
+   "code": "P02",
+   "coupure": "2014-11-20",
+   "question": "L'heure de fermeture du canal retenue par la synthèse est-elle établie ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 2,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2014-09-02"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2014-09-09"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2014-10-01"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2014-10-15"
+    },
+    {
+     "fichier": "piece-05.txt",
+     "disponible_le": "2014-10-20"
+    }
+   ]
+  },
+  {
+   "code": "P03",
+   "coupure": "2009-04-30",
+   "question": "À quelle caisse du registre se rapporte l'étiquette abîmée ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 2,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2009-02-03"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2009-02-05"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2009-02-20"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2009-03-11"
+    }
+   ]
+  },
+  {
+   "code": "P04",
+   "coupure": "2017-02-28",
+   "question": "D'où le gardien pouvait-il voir à la fois la pendule et la sortie ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 3,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2016-12-04"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2016-12-12"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2017-01-09"
+    }
+   ]
+  },
+  {
+   "code": "P05",
+   "coupure": "2012-10-31",
+   "question": "Quelle pièce demander en premier pour savoir par où le camion est sorti ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 3,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2012-07-08"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2012-07-20"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2012-08-02"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2012-09-12"
+    }
+   ]
+  },
+  {
+   "code": "P06",
+   "coupure": "2008-12-15",
+   "question": "De quelle réserve parle le témoin ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 1,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2008-10-03"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2008-10-06"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2008-10-21"
+    }
+   ]
+  },
+  {
+   "code": "P07",
+   "coupure": "2015-09-30",
+   "question": "L'ouverture de nuit de l'atelier mérite-t-elle un nouvel examen ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 2,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2015-06-02"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2015-06-05"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2015-06-18"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2015-07-01"
+    }
+   ]
+  },
+  {
+   "code": "P08",
+   "coupure": "2010-05-31",
+   "question": "Que manque-t-il pour lire correctement le relevé des passages ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 3,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2010-01-12"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2010-01-12"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2010-02-08"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2010-02-15"
+    }
+   ]
+  },
+  {
+   "code": "P09",
+   "coupure": "2016-04-30",
+   "question": "Reste-t-il une vérification utile sur la disparition de la mallette ?",
+   "fuseau": "Europe/Paris",
+   "difficulte": 1,
+   "fictif": true,
+   "pieces": [
+    {
+     "fichier": "piece-01.txt",
+     "disponible_le": "2016-01-08"
+    },
+    {
+     "fichier": "piece-02.txt",
+     "disponible_le": "2016-01-20"
+    },
+    {
+     "fichier": "piece-03.txt",
+     "disponible_le": "2016-02-03"
+    },
+    {
+     "fichier": "piece-04.txt",
+     "disponible_le": "2016-03-01"
+    },
+    {
+     "fichier": "piece-05.txt",
+     "disponible_le": "2016-03-22"
+    }
+   ]
+  }
+ ]
+}

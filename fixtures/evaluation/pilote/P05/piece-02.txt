@@ -1,0 +1,2 @@
+L01 - Ticket de pesée, conservé chez le peseur Aubrive.
+L02 - La bascule est au quai. Le ticket dirait seulement si le camion est sorti par le quai.

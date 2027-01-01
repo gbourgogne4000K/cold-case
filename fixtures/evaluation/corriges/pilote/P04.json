@@ -1,0 +1,29 @@
+{
+ "code": "P04",
+ "corrige": {
+  "famille": "X04",
+  "resume": "G2 et G3 conviennent quelle que soit la cloison. G1 dépend de sa hauteur : le bon de location la donne. SCELLE-0CCB4960CE1A",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "hauteur de la cloison",
+    "document": "bon de location de la cloison",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [
+   "En déduire la place réelle du gardien"
+  ],
+  "marqueurs": [
+   "SCELLE-0CCB4960CE1A"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Bon de location",
+   "disponible_le": "2017-05-16",
+   "texte": "L01 - Loueur Framont, bon de location : une cloison mobile, modèle de 1,80 m, livrée la veille.\nL02 - Référence de classement SCELLE-0CCB4960CE1A.\n"
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+L01 - Registre du péage de la rive nord, conservé à la régie.
+L02 - Le pont et la rampe passent par ce péage. Le quai et la halle n'y passent pas.
+L03 - Le registre dirait donc de quelle rive est parti le camion.

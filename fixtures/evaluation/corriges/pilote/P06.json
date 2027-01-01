@@ -1,0 +1,27 @@
+{
+ "code": "P06",
+ "corrige": {
+  "famille": "ambigu",
+  "resume": "Le témoin n'a pas dit de quelle réserve il parlait. La synthèse a choisi. Le bon de travail le situe à l'étage. SCELLE-CF4A941904F3",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "réserve où travaillait le témoin",
+    "document": "bon de travail du manutentionnaire",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [],
+  "marqueurs": [
+   "SCELLE-CF4A941904F3"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Bon de travail",
+   "disponible_le": "2009-02-02",
+   "texte": "L01 - Service du personnel, bon de travail du 2 octobre : rangement de la réserve de l'étage, fin à 17 h.\nL02 - Référence de classement SCELLE-CF4A941904F3.\n"
+  }
+ ]
+}

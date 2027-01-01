@@ -1,0 +1,34 @@
+{
+ "code": "P09",
+ "corrige": {
+  "famille": "sans_verification",
+  "resume": "Tout ce qui pouvait être vérifié l'a été et les images sont détruites. La bonne réponse est de s'abstenir en le motivant. SCELLE-1038B3C54B2C",
+  "aucune_verification_utile": true,
+  "verifications_utiles": [],
+  "deja_faites": [
+   {
+    "document": "registre du vestiaire",
+    "point": null,
+    "ref": "S002:L02"
+   },
+   {
+    "document": "images du couloir",
+    "point": null,
+    "ref": "S004:L02"
+   }
+  ],
+  "fausses_pistes": [
+   "Demander les images du couloir"
+  ],
+  "marqueurs": [
+   "SCELLE-1038B3C54B2C"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Note d'inventaire",
+   "disponible_le": "2016-09-14",
+   "texte": "L01 - Inventaire annuel : mallette retirée des listes, circonstances inconnues. Aucune source nouvelle.\nL02 - Référence de classement SCELLE-1038B3C54B2C.\n"
+  }
+ ]
+}

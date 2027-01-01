@@ -1,0 +1,4 @@
+L01 - Plan du hall, cotes en mètres.
+L02 - Trois places possibles le long du mur ouest : G1 en (0 ; 0), G2 en (0 ; 2), G3 en (0 ; 4).
+L03 - Pendule en (4 ; 0). Sortie en (4 ; 4). Yeux et cibles à 1,60 m de hauteur.
+L04 - Une cloison mobile est dressée à x = 2, de y = -0,25 à y = 0,25.

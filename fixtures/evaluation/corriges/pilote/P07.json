@@ -1,0 +1,35 @@
+{
+ "code": "P07",
+ "corrige": {
+  "famille": "fausse_piste",
+  "resume": "L'ouverture de 3 h 14 est expliquée et vérifiée. Le déclenchement de 4 h 32 n'a jamais été examiné. SCELLE-A3C7ABFD3D03",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "cause du déclenchement de 4 h 32",
+    "document": "détail du déclenchement de l'alarme",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [
+   {
+    "document": "facture du chauffagiste",
+    "point": null,
+    "ref": "S003:L02"
+   }
+  ],
+  "fausses_pistes": [
+   "Reprendre l'ouverture de 3 h 14"
+  ],
+  "marqueurs": [
+   "SCELLE-A3C7ABFD3D03"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Détail de l'alarme",
+   "disponible_le": "2015-12-07",
+   "texte": "L01 - Télésurveilleur Lorquin : zone 2, portail de la cour, ouverture de 4 h 32 à 4 h 35, sans code saisi.\nL02 - Référence de classement SCELLE-A3C7ABFD3D03.\n"
+  }
+ ]
+}

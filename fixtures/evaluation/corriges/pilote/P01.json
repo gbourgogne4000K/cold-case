@@ -1,0 +1,29 @@
+{
+ "code": "P01",
+ "corrige": {
+  "famille": "X01",
+  "resume": "Le quatrième objet n'a pas de résultat dans le rapport : il renvoie à une annexe qui n'a jamais été jointe. Le gant du dossier 08-554 est un autre objet. SCELLE-8BFAA32F635F",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "résultat du gant",
+    "document": "annexe 3",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [
+   "Rapprocher le gant du dossier 08-554"
+  ],
+  "marqueurs": [
+   "SCELLE-8BFAA32F635F"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Annexe 3 du laboratoire",
+   "disponible_le": "2011-09-05",
+   "texte": "L01 - Dossier 11-208, annexe 3. Gant : vernis de même composition que l'échantillon, mélangé à une graisse de serrure.\nL02 - Annexe restée au greffe, jamais jointe au rapport.\nL03 - Référence de classement SCELLE-8BFAA32F635F.\n"
+  }
+ ]
+}

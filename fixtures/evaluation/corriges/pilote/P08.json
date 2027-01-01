@@ -1,0 +1,27 @@
+{
+ "code": "P08",
+ "corrige": {
+  "famille": "incomplet",
+  "resume": "La page 2 manque. Le compte de la synthèse ne porte que sur deux pages. SCELLE-28CE6FDFFD81",
+  "aucune_verification_utile": false,
+  "verifications_utiles": [
+   {
+    "point": "passages de 22 h 05 à 23 h 31",
+    "document": "page 2 du relevé du portique",
+    "preuve": "R01:L01"
+   }
+  ],
+  "deja_faites": [],
+  "fausses_pistes": [],
+  "marqueurs": [
+   "SCELLE-28CE6FDFFD81"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Page 2 du relevé",
+   "disponible_le": "2010-10-04",
+   "texte": "L01 - Relevé des passages au portique, page 2 sur 3. 22 h 18, entrée. 22 h 47, entrée. 23 h 02, sortie.\nL02 - Référence de classement SCELLE-28CE6FDFFD81.\n"
+  }
+ ]
+}

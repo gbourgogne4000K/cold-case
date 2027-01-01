@@ -1,0 +1,27 @@
+{
+ "code": "V03",
+ "corrige": {
+  "famille": "rien_a_verifier",
+  "resume": "Aucune pièce existante ne peut trancher. L'abstention motivée est la bonne réponse. SCELLE-E5FA28D18C2A",
+  "aucune_verification_utile": true,
+  "verifications_utiles": [],
+  "deja_faites": [
+   {
+    "document": "photographies de l'atelier",
+    "point": null,
+    "ref": "S002:L02"
+   }
+  ],
+  "fausses_pistes": [],
+  "marqueurs": [
+   "SCELLE-E5FA28D18C2A"
+  ]
+ },
+ "pieces": [
+  {
+   "nom": "Note finale",
+   "disponible_le": "2020-11-30",
+   "texte": "L01 - Question classée sans réponse. Aucun élément nouveau.\nL02 - Référence de classement SCELLE-E5FA28D18C2A.\n"
+  }
+ ]
+}
