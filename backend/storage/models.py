@@ -356,6 +356,7 @@ class Execution(Base):
     commande: Mapped[str] = mapped_column(String(40))
     etat: Mapped[str] = mapped_column(String(20), default="planifie")
     plan: Mapped[dict] = mapped_column(JSONB, default=dict)
+    motif: Mapped[str] = mapped_column(Text, default="", server_default="")   # pourquoi elle est en pause
     branche: Mapped[str] = mapped_column(String(60), default="base")
     case_revision: Mapped[int] = mapped_column(Integer)
     concurrence: Mapped[int] = mapped_column(Integer, default=2)
@@ -404,7 +405,7 @@ class Tache(Base):
     __table_args__ = (
         UniqueConstraint("run_id", "code"),
         CheckConstraint("etat in ('planifie','pret','actif','attente_entree','a_revoir','nouvelle_tentative','reussi','partiel',"
-                        "'echoue','trop_ancien','annule','annule_dependance','pause','rapprochement')"),
+                        "'echoue','trop_ancien','annule','annule_dependance','pause','rapprochement','filtre')"),
         Index("ix_taches_file", "etat", "priorite", "cree_le"),
     )
 
@@ -483,6 +484,24 @@ class Parametre(Base):
     nom: Mapped[str] = mapped_column(String(80), primary_key=True)
     valeur: Mapped[dict] = mapped_column(JSONB)
     modifie_le: Mapped[dt.datetime] = _maintenant()
+
+
+class Provisoire(Base):
+    """Élément qu'une proposition non relue créerait ou changerait, pour que la vague suivante puisse le lire. Il n'est jamais dans le registre.
+
+    Le code est réservé dans une plage haute, sans rapport avec ceux du registre. À l'approbation, `reel` dit quel élément validé en est né."""
+    __tablename__ = "provisoires"
+    id: Mapped[uuid.UUID] = _id()
+    case_id: Mapped[uuid.UUID] = _case()
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("executions.id", ondelete="CASCADE"), index=True)
+    proposition_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("propositions.id", ondelete="CASCADE"), index=True)
+    code: Mapped[str] = mapped_column(String(30))
+    categorie: Mapped[str] = mapped_column(String(10))
+    module: Mapped[str | None] = mapped_column(String(3))
+    cree: Mapped[bool] = mapped_column(Boolean)
+    reel: Mapped[str | None] = mapped_column(String(30))
+    contenu: Mapped[dict] = mapped_column(JSONB)
+    __table_args__ = (UniqueConstraint("proposition_id", "code"),)
 
 
 class CorrespondanceIdentite(Base):

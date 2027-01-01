@@ -27,7 +27,7 @@ from backend.storage.models import (
 from .reglages import Reglages, capacites
 
 DEPOSEE = frozenset({"reussi", "partiel", "a_revoir"})            # le résultat existe, une suite peut démarrer
-PERDUE = frozenset({"echoue", "annule", "annule_dependance", "trop_ancien"})
+PERDUE = frozenset({"echoue", "annule", "annule_dependance", "trop_ancien", "filtre"})
 FINIE = DEPOSEE | PERDUE
 RESERVABLE = ("pret", "nouvelle_tentative")
 _VERROU_FILE = 734
@@ -327,6 +327,24 @@ def reculer(p: Possession, motif: str, issue: str, usage: Usage) -> None:
             propager(db, run)
 
 
+def suspendre_sur_limite(p: Possession, motif: str, usage: Usage) -> None:
+    """Quota du fournisseur épuisé : la tâche redevient prête, sans compter cet essai, et l'exécution attend une reprise."""
+    with transaction() as db:
+        run = verrouiller_run(db, p.run)
+        t = db.scalar(select(Tache).where(Tache.id == p.tache).with_for_update())
+        tent = db.scalar(select(Tentative).where(Tentative.tache_id == p.tache, Tentative.numero == p.numero))
+        if tent.fin is None:
+            _rendre_budget(run, t, usage)
+            _clore_tentative(db, tent, Depot("", issue="limite", erreur=motif, usage=usage))
+        if t.jeton == p.jeton and t.etat == "actif":
+            t.tentatives_max += 1
+            _passer(db, run, t, "pret", "Attend la reprise : limite du fournisseur atteinte.")
+        if run.etat == "actif":
+            run.etat, run.motif = "pause", motif
+            db.flush()
+            signaler(db, run, "execution", {"etat": "pause", "motif": motif})
+
+
 def rapprocher(p: Possession, motif: str, usage: Usage) -> None:
     usage.inconnu = True
     with transaction() as db:
@@ -372,7 +390,7 @@ def suspendre(db: Session, run: Execution, *, branche: str | None = None, tache:
     if branche is None and tache is None:
         if run.etat not in ("actif", "planifie"):
             raise Conflit("Seule une exécution en cours se met en pause.", etat=run.etat)
-        run.etat = "pause"
+        run.etat, run.motif = "pause", "Suspendue à la demande."
         db.flush()
         signaler(db, run, "execution", {"etat": "pause"})
         return []
@@ -390,15 +408,17 @@ def reprendre(db: Session, run: Execution, *, branche: str | None = None, tache:
     if run.etat == "annule":
         raise Conflit("Une exécution annulée ne reprend pas. Lancez-en une nouvelle.")
     relancables = {"pause", "attente_entree"} if entier else {"pause", "attente_entree", "echoue", "trop_ancien", "annule_dependance"}
+    if tache is not None:   # après un arrêt par un filtre, seule une décision qui vise cette tâche la relance
+        relancables.add("filtre")
     touchees = [t for t in _viser(db, run, branche, tache) if t.etat in relancables]
     if entier and run.etat == "pause":
-        run.etat = "actif"
+        run.etat, run.motif = "actif", ""
         db.flush()
         signaler(db, run, "execution", {"etat": "actif"})
     elif not touchees:
         raise Conflit("Rien à reprendre ici.", etat=run.etat)
     for t in touchees:
-        if t.etat in ("echoue", "trop_ancien"):
+        if t.etat in ("echoue", "trop_ancien", "filtre"):
             t.tentatives_max = t.tentative + 3
         t.pas_avant = t.termine_le = None
         _passer(db, run, t, "planifie")
@@ -430,7 +450,7 @@ def regler_rapprochement(db: Session, run: Execution, tache: str, decision: str,
 def clore_a_la_main(db: Session, run: Execution, tache: str, motif: str) -> None:
     """Le travail a été fait sans modèle, dans les modules. La suite peut partir."""
     t = _viser(db, run, None, tache)[0]
-    if t.etat not in ("attente_entree", "pause", "echoue", "planifie", "pret"):
+    if t.etat not in ("attente_entree", "pause", "echoue", "filtre", "planifie", "pret"):
         raise Conflit(f"{tache} ne peut pas être close à la main.", etat=t.etat)
     t.resultat = {"manuel": True}
     _passer(db, run, t, "reussi", motif)

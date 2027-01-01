@@ -93,7 +93,7 @@ def test_local_de_bout_en_bout(dossier, configurer):
 @pytest.mark.transversal("Q10")
 @pytest.mark.parametrize("reponse,etat,tentatives,appels,mot", [
     ((200, reponse_openai("{\"schema_version\":", "length")), "echoue", 1, 1, "tronquée"),
-    ((200, reponse_openai(None, "stop", refusal="je refuse")), "echoue", 1, 1, "refusé"),
+    ((200, reponse_openai(None, "stop", refusal="je refuse")), "filtre", 1, 1, "filtre de sécurité"),
     ((503, {"error": "occupé"}), "echoue", 3, 3, "limite atteinte"),
     ((400, {"error": "non"}), "echoue", 1, 1, "400"),
     ((200, {"autre": "protocole"}), "echoue", 1, 1, "hors protocole"),
@@ -232,7 +232,7 @@ def test_distant_exige_politique_pieces_et_accord(dossier, configurer, monkeypat
 @pytest.mark.transversal("Q10")
 @pytest.mark.parametrize("corps,etat,mot", [
     (flux_anthropic([{"type": "text", "text": "{\"schema"}], "max_tokens"), "echoue", "tronquée"),
-    (flux_anthropic([], "refusal", stop_details={"type": "refusal", "category": "cyber", "explanation": "x"}), "echoue", "cyber"),
+    (flux_anthropic([], "refusal", stop_details={"type": "refusal", "category": "cyber", "explanation": "x"}), "filtre", "cyber"),
     ((529, {"type": "error", "error": {"type": "overloaded_error", "message": "x"}}), "echoue", "529"),
     ((401, {"type": "error", "error": {"type": "authentication_error", "message": "répète la barque"}}), "echoue", "401"),
     (None, "rapprochement", "envoi"),

@@ -149,6 +149,7 @@ class Resume(BaseModel):
     code: str
     commande: str
     etat: Literal["planifie", "actif", "pause", "termine", "partiel", "echoue", "annule"]
+    motif: str = ""
     branche: str
     mode: str
     simulation: bool
@@ -365,7 +366,7 @@ def _resume(ctx: Ctx, r: Execution, props_cachees: set[str]) -> dict:
     u = ctx.db.get(User, r.lance_par) if r.lance_par else None
     f = r.plan.get("fournisseur") or {}
     return {"code": r.code, "commande": r.commande, "etat": r.etat, "branche": r.branche, "mode": r.plan.get("mode", "manuel"), "simulation": bool(f.get("simulation")),
-            "lance_par": u.nom if u else None, "cree_le": r.cree_le.isoformat(), "termine_le": r.termine_le.isoformat() if r.termine_le else None, "case_revision": r.case_revision,
+            "motif": r.motif, "lance_par": u.nom if u else None, "cree_le": r.cree_le.isoformat(), "termine_le": r.termine_le.isoformat() if r.termine_le else None, "case_revision": r.case_revision,
             "taches": etats, "propositions": props, "accord_requis": bool(f.get("distant")) and r.etat == "planifie" and not r.plan.get("accord"),
             "budget": {"appels": r.budget_appels, "appels_engages": r.appels_reserves, "jetons": r.budget_jetons, "jetons_engages": r.jetons_reserves}}
 

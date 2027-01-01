@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from .base import Definitive, OutilsDemandes, Passagere, Reponse, Requete
+from .base import Definitive, LimiteAtteinte, OutilsDemandes, Passagere, Reponse, Requete
 from .local import consigne_correction
 
 VARIABLE = "CC_CLAUDE_BIN"
@@ -120,8 +120,8 @@ class ConversationClaudeCode:
             base = {"jetons_entree": entree, "jetons_sortie": int(u.get("output_tokens") or 0), "modele": self.f.modele}
         except (ValueError, AttributeError, TypeError):
             raise Definitive("Claude Code n'a pas rendu de réponse lisible. Vérifiez qu'il est installé, à jour et connecté.") from None
-        if x.get("stop_reason") == "refusal":
-            return Reponse("refus", detail="refus du modèle", **base)
+        if x.get("stop_reason") == "refusal" or x.get("safety_stops"):   # une sortie rendue malgré un arrêt serait incomplète sans le dire
+            return Reponse("refus", detail="Claude s'est arrêté de lui-même", **base)
         if x.get("stop_reason") == "max_tokens":
             return Reponse("tronquee", **base)
         d = x.get("structured_output")
@@ -151,7 +151,7 @@ class ConversationClaudeCode:
         """Seule la nature de l'erreur est gardée : son texte pourrait répéter la demande."""
         code, texte = x.get("api_error_status"), str(x.get("result") or "").lower()
         if code == 429 or "limit reached" in texte or "hit your" in texte:
-            raise Definitive("La limite d'usage de votre abonnement Claude est atteinte. Relancez la tâche quand elle sera renouvelée.")
+            raise LimiteAtteinte("La limite d'usage de votre abonnement Claude est atteinte. Reprenez l'étude quand elle sera renouvelée : rien de ce qui est fini ne sera refait.")
         if code in (401, 403) or "/login" in texte:
             raise Definitive("Claude Code n'est pas connecté. Ouvrez-le une fois et connectez-vous.")
         if code in (408, 409) or isinstance(code, int) and code >= 500:

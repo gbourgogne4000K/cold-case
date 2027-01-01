@@ -102,6 +102,9 @@ class TachePrevue:
     deja: str | None = None
 
 
+LECTURE_MAX = 60_000   # caractères lus par une tâche de lecture cloisonnée : au-delà, la réponse risque d'être tronquée
+
+
 def _suivant(ctx: Ctx) -> dict | None:
     """Premier point ouvert : proposition à examiner, élément à réexaminer, puis opération dans l'ordre de la méthode."""
     from .revue import caches
@@ -238,6 +241,35 @@ def _servies(ctx: Ctx, operations: list[str], sans_objet: list[str]) -> tuple[li
     return gardees, lues
 
 
+def _morceaux(ctx: Ctx, lot: list[dict], pieces: int | None, caracteres: int) -> list[list[dict]]:
+    """Découpe avant l'envoi ce qui ferait déborder une réponse. Une pièce trop longue se partage entre plusieurs tâches, par unités entières."""
+    res: list[list[dict]] = [[]]
+    taille = 0
+    for x in lot:
+        us = ctx.db.execute(select(Unite.repere, func.length(Unite.texte)).join(Source, Source.id == Unite.source_id).where(
+            Source.case_id == ctx.case.id, Source.code == x["source"], Unite.transcription_rev == x["rev"]).order_by(Unite.type, Unite.numero)).all()
+        us = [u for u in us if x.get("reperes") is None or u[0] in x["reperes"]]
+        n = sum(u[1] for u in us)
+        if res[-1] and (taille + n > caracteres or (pieces and len(res[-1]) >= pieces)):
+            res.append([])
+            taille = 0
+        if n <= caracteres:
+            res[-1].append(x)
+            taille += n
+            continue
+        part, t = [], 0
+        for repere, k in us:
+            if part and t + k > caracteres:
+                res[-1].append({**x, "reperes": part})
+                res.append([])
+                part, t = [], 0
+            part.append(repere)
+            t += k
+        res[-1].append({**x, "reperes": part})
+        taille = t
+    return res
+
+
 def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]], lot: list[dict], sources: list[Source], sans_objet: list[str]) -> list[TachePrevue]:
     ts: list[TachePrevue] = []
     par_role: dict[str, list[str]] = {}
@@ -266,9 +298,7 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
     for rang_etape, etape in enumerate(etapes):
         for r, croise in ((registre()[x], c) for x, c in etape):
             cloisonne, ops_tache = r.cloisonne and not croise, croises[r.id] if croise else travaux[r.id]
-            morceaux = [lot]
-            if cloisonne and len(lot) > o.pieces_par_tache:
-                morceaux = [lot[i:i + o.pieces_par_tache] for i in range(0, len(lot), o.pieces_par_tache)]
+            morceaux = _morceaux(ctx, lot, o.pieces_par_tache, LECTURE_MAX) if cloisonne else _morceaux(ctx, lot, None, contexte.CARACTERES_MAX * 9 // 10)
             parents = [(t.code, False) for cle in ((r.id,) if croise else APRES.get(r.id, ())) for t in faites.get(cle, [])]
             for morceau in morceaux:
                 c = depot_restreint(ctx, morceau)

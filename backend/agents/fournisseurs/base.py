@@ -19,6 +19,10 @@ class Definitive(Exception):
     """Refus net : configuration, droits ou requête. Une reprise donnerait le même refus."""
 
 
+class LimiteAtteinte(Exception):
+    """Quota épuisé chez le fournisseur : rien n'a été traité, et insister ne sert à rien. L'exécution entière se met en pause."""
+
+
 class IssueInconnue(Exception):
     """La requête est partie et la réponse n'est pas revenue : elle a pu être traitée et facturée."""
 

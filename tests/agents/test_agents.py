@@ -201,7 +201,7 @@ def test_sorties_inutilisables(dossier, brut, code):
 
 
 @pytest.mark.transversal("Q10")
-@pytest.mark.parametrize("erreur,etat,appels", [("tronquee", "echoue", 1), ("refus", "echoue", 1), ("hors_schema", "echoue", 2), ("temporaire", "echoue", 3), ("definitive", "echoue", 1)])
+@pytest.mark.parametrize("erreur,etat,appels", [("tronquee", "echoue", 1), ("refus", "filtre", 1), ("hors_schema", "echoue", 2), ("temporaire", "echoue", 3), ("definitive", "echoue", 1)])
 def test_injections_du_simule(dossier, erreur, etat, appels):
     c = dossier
     with Observateur() as vu:

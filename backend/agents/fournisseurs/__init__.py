@@ -4,6 +4,7 @@ from .base import (
     Definitive,
     Fournisseur,
     IssueInconnue,
+    LimiteAtteinte,
     OutilsDemandes,
     Passagere,
     Reponse,
@@ -14,4 +15,4 @@ from .base import (
     regler,
 )
 
-__all__ = ["DISTANTS", "Definitive", "Fournisseur", "IssueInconnue", "OutilsDemandes", "Passagere", "Reponse", "Requete", "creer", "lister", "reglage", "regler"]
+__all__ = ["DISTANTS", "Definitive", "Fournisseur", "IssueInconnue", "LimiteAtteinte", "OutilsDemandes", "Passagere", "Reponse", "Requete", "creer", "lister", "reglage", "regler"]

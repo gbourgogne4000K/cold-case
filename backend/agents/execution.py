@@ -28,6 +28,7 @@ from . import contexte, contrat, envoi, outils
 from .fournisseurs import (
     Definitive,
     IssueInconnue,
+    LimiteAtteinte,
     Passagere,
     Requete,
     creer,
@@ -63,6 +64,8 @@ def traiter(p: Possession, annule: threading.Event) -> None:
         sortie, validees = _dialoguer(p, d, annule, usage)
     except _Arret as a:
         _deposer(p, Depot(a.etat, motif=a.motif, issue=a.issue, erreur=a.motif, usage=usage))
+    except LimiteAtteinte as e:
+        file.suspendre_sur_limite(p, str(e), usage)
     except Passagere as e:
         file.reculer(p, str(e), "erreur_passagere", usage)
     except Definitive as e:
@@ -134,16 +137,21 @@ def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage)
         while True:
             _avant_appel(p, d)
             usage.appels += 1
-            r = conv.generer(annule)
+            try:
+                r = conv.generer(annule)
+            except (Passagere, LimiteAtteinte, Definitive):
+                if acquis:
+                    return acquis
+                raise
             usage.jetons_entree += r.jetons_entree
             usage.jetons_sortie += r.jetons_sortie
             reste = d.appels_max - usage.appels > 0 and usage.jetons + r.jetons_entree + d.requete.sortie_max <= d.jetons_max
-            if r.arret == "refus":
-                raise _Arret("echoue", f"Le modèle a refusé la tâche ({r.detail}).", "refus")
             if acquis and r.arret in ("refus", "tronquee"):
                 return acquis   # la correction échoue, ce qui était valide reste
             if r.arret == "tronquee":
-                raise _Arret("echoue", "Réponse tronquée : elle n'est pas exploitée.", "tronquee")
+                raise _Arret("echoue", "Réponse tronquée : elle n'est pas exploitée. Relancez avec moins de pièces par tâche.", "tronquee")
+            if r.arret == "refus":
+                raise _Arret("filtre", f"Arrêtée par un filtre de sécurité du modèle ({r.detail}). Elle n'est ni relancée ni reformulée d'office : lisez la tâche, puis décidez.", "filtre")
             if r.arret == "outils":
                 if not reste:
                     raise _Arret("echoue", "Budget de la tâche épuisé pendant l'usage des outils.", "budget")
@@ -162,12 +170,12 @@ def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage)
                     acquis = sortie, validees
                 motif = contrat.demande_de_correction(validees)
             except contrat.SortieInvalide as e:
-                if corrigee or not reste:
-                    raise _Arret("echoue", e.message, e.code) from None
                 if acquis:
                     return acquis
                 motif = f"{e.message} Rendez la sortie entière, corrigée."
             corrigee = True
+                if corrigee or not reste:
+                    raise _Arret("echoue", e.message, e.code) from None
             d.atelier.propositions.clear()
             motif = d.atelier.contexte.montrer(motif)   # le contrôle relit les vrais noms : son message ne doit pas les renvoyer au modèle
             _consigner_correction(p, motif)
