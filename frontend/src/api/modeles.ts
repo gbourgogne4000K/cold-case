@@ -176,6 +176,7 @@ export interface Reponses {
   'GET /cases/{case}/exports': Objet[]; 'POST /cases/{case}/exports': Objet; 'POST /cases/{case}/registre/apercu': LotRegistre; 'POST /restaurations/controle': ControleArchive
   'POST /restaurations': { dossier: string; complete: boolean } & Libre
   'GET /cases/{case}/termes': Schemas['Termes']
+  'POST /cases/{case}/sources/{source}/image-preparee/apercu': Schemas['ImageApercue']; 'POST /cases/{case}/sources/{source}/image-preparee': Schemas['ImagePreparee']
   'GET /cases/{case}/correspondances': { code: string; valeur: string }[]
 }
 export type Reponse<K> = K extends keyof Reponses ? Reponses[K] : Libre
@@ -200,8 +201,10 @@ export type TermeATraiter = Schemas['TermeATraiter']
 export interface EnvoiApercu {
   a_traiter: { nombre: number; termes: TermeATraiter[] }
   run: string; envoyable: boolean; empreinte: string; accord: { nom: string; le: string } | null
-  envois: { tache: string; role: string; destination: string; modele: string | null; refus: { source: string | null; motif: string }[]; substitutions: number; fragments: { ref: string; montre: string; texte: string }[]; requete: unknown }[]
+  envois: { tache: string; role: string; destination: string; modele: string | null; refus: { source: string | null; motif: string }[]; substitutions: number; fragments: { ref: string; montre: string; texte: string }[]; images: ImageEnvoyee[]; requete: unknown }[]
+  mention_images: string | null
 }
+export interface ImageEnvoyee { ref: string; montre: string; source: string; empreinte: string; largeur: number; hauteur: number; verification: { par: string; le: string; rectangles: number; original: string; page: number | null } }
 export interface Plafonds { serveur: number; categorie: Record<string, number>; fournisseur: Record<string, number>; dossier: number; utilisateur: number; actives?: number }
 export interface LotRegistre { lot: string; nombres: Record<string, number>; ignores: unknown[]; colonnes_absentes: Record<string, string[]>; lignes: { onglet: string; ligne: number; etat: string; motifs: string[]; code?: string; contenu?: Record<string, unknown> | null; brut?: Record<string, unknown> }[] }
 export interface ControleArchive extends Record<string, unknown> { code: string; revision: number; cree_le: string; nombres: Record<string, number>; manquants?: string[]; alteres?: string[] }

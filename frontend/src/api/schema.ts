@@ -231,7 +231,7 @@ export interface Schemas {
   Brancher: { branches: Array<Schemas["backend__modules__m17_heures__Branche"]> }
   Branches: { branches: Array<Schemas["backend__modules__m30_histoire_ecrit__Branche"]> }
   Budget: { appels: number | null; appels_engages: number; jetons: number | null; jetons_engages: number }
-  Cadrage: { vue: string; objet: string; visibilite: "visible" | "zone_non_visible" | "masque" }
+  Cadrage: { vue: string; objet: string; visibilite: "visible" | "zone_non_visible" | "masque"; passage?: string | null }
   Calibrer: { points: Array<Schemas["PointCommun"]> }
   Canal: { nom: string; disponible_le?: string | null; citation?: string | null }
   Candidat: { code: string; citation: string; champs?: Record<string, string> }
@@ -260,6 +260,7 @@ export interface Schemas {
   Conclusion: { id: string; texte: string; suffisants: Array<Array<string>>; conditions?: Array<string>; reserves_levees?: Array<Schemas["Levee"]> }
   Conclusions: { reponses: Array<Schemas["backend__modules__m01_questions__Reponse"]>; si_mal_posee: string; si_indetermine: string }
   Condition: { citation?: string | null; hypothese?: boolean; nom: string; instant: string; eclairage: "jour" | "crepuscule" | "nuit_sans_source" | "artificiel" | "inconnu"; fermes?: Array<string>; absents?: Array<string>; contraste?: "fort" | "faible" | "inconnu"; duree_exposition_s?: string | null; eclairement_lux?: string | null }
+  Confirmee: { page?: number | null; masques: Array<Schemas["Rectangle"]>; empreinte: string; confirmation: true; droit: "public" | "autorise" | "restreint" | "extrait" | "mention" | "indetermine"; transmissible: boolean }
   Confronter: { faits?: Array<Schemas["Fait"]>; redaction_au_plus_tard?: string | null; effet: string; intention_supposee?: string | null; consequence_observee?: string | null; appui_consequence?: string | null }
   Conservation: { jours: number | null; motif: string }
   Consigner: { infructueuses?: Array<Schemas["Infructueuse"]> }
@@ -365,6 +366,8 @@ export interface Schemas {
   Historiser: { presences?: Array<Schemas["Presence"]> }
   Identifiants: { login: string; mot_de_passe: string }
   Identifier: { nature: "son" | "lumiere" | "odeur" | "vibration" | "fumee" | "autre"; affirmation: string; mots: string; temoin: string; source: Schemas["backend__modules__m24_environnement__Lieu"]; recepteur: Schemas["backend__modules__m24_environnement__Lieu"]; debut: string; fin: string; duree?: string | null; activites?: Array<Schemas["Activite"]> }
+  ImageApercue: { image: string; largeur: number; hauteur: number; empreinte: string }
+  ImagePreparee: { source: string; original: string; droit: string; transmissible: boolean; empreinte: string }
   Impact: { hypothese: string; effet: "fragilise" | "sans_effet" | "compatible" | "inconnu"; motif: string }
   Indice: { genre: "nom" | "date" | "lieu" | "role" | "identifiant" | "relation" | "declaration"; citation: string; portee: string }
   Informations: { informations: Array<Schemas["backend__modules__m30_histoire_ecrit__Information"]> }
@@ -381,7 +384,7 @@ export interface Schemas {
   Issue: { nom: string; restent: Array<string> }
   IssuePiste: { rang: number; issue: "utile_confirmee" | "utile_ecarte_branche" | "deja_traitee" | "sans_fondement" | "sans_effet_discriminant" | "impossible_a_verifier"; preuve?: string | null; motif: string }
   Lacune: { question: string; organisme?: string | null; cote?: string | null; epoque_debut?: number | null; epoque_fin?: number | null; langue_origine?: string; titres?: Array<Schemas["Titre"]>; mentionne_par?: string | null }
-  Lancer: { commande: string; sources?: Array<string>; reperes?: Record<string, Array<string>>; fournisseur?: "simule" | "local" | "anthropic" | "claude_code" | null; question?: string | null; question_lecture?: string | null; branche?: string; modules?: Array<string> | null; roles?: Array<string> | null; refaire?: boolean; nouvelle_lecture?: boolean; pieces_par_tache?: number; concurrence?: number; budget_appels?: number | null; budget_jetons?: number | null; sortie_max?: number; delai_s?: number; jamais_citees?: boolean; enchainer?: boolean; simulation?: Record<string, unknown> | null; empreinte?: string | null; demarrer?: boolean }
+  Lancer: { commande: string; sources?: Array<string>; reperes?: Record<string, Array<string>>; images?: Array<string>; fournisseur?: "simule" | "local" | "anthropic" | "claude_code" | null; question?: string | null; question_lecture?: string | null; branche?: string; modules?: Array<string> | null; roles?: Array<string> | null; refaire?: boolean; nouvelle_lecture?: boolean; pieces_par_tache?: number; concurrence?: number; budget_appels?: number | null; budget_jetons?: number | null; sortie_max?: number; delai_s?: number; jamais_citees?: boolean; enchainer?: boolean; simulation?: Record<string, unknown> | null; empreinte?: string | null; demarrer?: boolean }
   Levee: { reserve: string; motif: string; citation?: string | null }
   Lier: { famille?: string | null }
   LigneCouverte: { repere: string; etat: "jamais_remise" | "remise" | "citee" | "controlee"; texte: string }
@@ -395,6 +398,7 @@ export interface Schemas {
   Luminaire: { citation?: string | null; hypothese?: boolean; nom: string; x: string; y: string; z: string; motif: string }
   Manques: { manques?: Array<Schemas["NonFait"]>; rien_d_autre?: boolean }
   Marquer: { marques: Array<Schemas["backend__modules__m38_scenarios__Marque"]> }
+  Masquage: { page?: number | null; masques: Array<Schemas["Rectangle"]> }
   Masque: { ref: string; nature: "coordonnees" | "detail_intime" | "proche" | "autre" }
   Materiel: { genre: "support" | "instrument" | "brouillon" | "page_manquante" | "correction"; description: string; citation: string; examen?: string | null; limite?: string | null }
   Materiels: { elements: Array<Schemas["Materiel"]> }
@@ -426,7 +430,7 @@ export interface Schemas {
   Observations: { regards: Array<Schemas["Regard"]> }
   Occurrence: { cle: string; citation: string; expression: string; locuteur?: string | null; evenement: string; reprend?: string | null; attribue_a?: string | null }
   Operation_: { etape: "conception" | "redaction" | "correction" | "copie" | "transmission" | "depot" | "decouverte"; au_plus_tot?: string | null; au_plus_tard?: string | null; role?: string; citation?: string | null }
-  Options: { commande: string; sources?: Array<string>; reperes?: Record<string, Array<string>>; fournisseur?: "simule" | "local" | "anthropic" | "claude_code" | null; question?: string | null; question_lecture?: string | null; branche?: string; modules?: Array<string> | null; roles?: Array<string> | null; refaire?: boolean; nouvelle_lecture?: boolean; pieces_par_tache?: number; concurrence?: number; budget_appels?: number | null; budget_jetons?: number | null; sortie_max?: number; delai_s?: number; jamais_citees?: boolean; enchainer?: boolean; simulation?: Record<string, unknown> | null }
+  Options: { commande: string; sources?: Array<string>; reperes?: Record<string, Array<string>>; images?: Array<string>; fournisseur?: "simule" | "local" | "anthropic" | "claude_code" | null; question?: string | null; question_lecture?: string | null; branche?: string; modules?: Array<string> | null; roles?: Array<string> | null; refaire?: boolean; nouvelle_lecture?: boolean; pieces_par_tache?: number; concurrence?: number; budget_appels?: number | null; budget_jetons?: number | null; sortie_max?: number; delai_s?: number; jamais_citees?: boolean; enchainer?: boolean; simulation?: Record<string, unknown> | null }
   Ordinaire: { branche: string; genre: "explication_ordinaire" | "erreur_de_source" | "autre_cause"; motif: string }
   Ordonner: { raccords?: Array<Schemas["Raccord"]>; resoudrait: string }
   Ordre: { ordre?: Array<string> | null; justification?: string | null }
@@ -493,6 +497,7 @@ export interface Schemas {
   Reconnaissance: { signal: boolean; passages: Array<string>; propositions: Array<string>; elements: Array<string>; phrase?: string | null }
   ReconnaissanceProposition: { directe: boolean; passages: Array<string> }
   Reconstituer: { elements?: Array<Schemas["backend__modules__m24_environnement__Element"]>; releves?: Array<Schemas["backend__modules__m24_environnement__Releve"]> }
+  Rectangle: { x: number; y: number; largeur: number; hauteur: number }
   Refaire: { motif?: string }
   References: { references: Array<Schemas["backend__modules__m33_scelles__Reference"]> }
   Regard: { id: string; details: Array<Schemas["backend__modules__x04_inverse__Detail"]>; meme_regard?: "oui" | "non" | "inconnu"; demi_ouverture?: string | null; instant?: string | null }
@@ -1290,6 +1295,8 @@ export interface Routes {
   "POST /cases/{case}/sources/{source}/droits": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["Droits"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/sources/{source}/effacement": { chemin: { source: string; case: string }; requete: Vide; corps: undefined; reponse: Record<string, unknown> }
   "POST /cases/{case}/sources/{source}/effacement": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["Effacement"]; reponse: Record<string, unknown> }
+  "POST /cases/{case}/sources/{source}/image-preparee": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["Confirmee"]; reponse: Schemas["ImagePreparee"] }
+  "POST /cases/{case}/sources/{source}/image-preparee/apercu": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["Masquage"]; reponse: Schemas["ImageApercue"] }
   "POST /cases/{case}/sources/{source}/ocr": { chemin: { source: string; case: string }; requete: Vide; corps: Schemas["DemandeOcr"]; reponse: Record<string, unknown> }
   "GET /cases/{case}/sources/{source}/original": { chemin: { source: string; case: string }; requete: Vide; corps: undefined; reponse: unknown }
   "GET /cases/{case}/sources/{source}/pages/{page}/image": { chemin: { source: string; page: number; case: string }; requete: { ppp?: number }; corps: undefined; reponse: unknown }

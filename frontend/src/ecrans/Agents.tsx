@@ -10,6 +10,8 @@ import { Etapes, NonTransmis, rangEtape, resteUneEtape } from '../agents/Etapes'
 import { EtatTache, nomEtat, nomGenre } from '../agents/EtatTache'
 import { Tache } from '../agents/Tache'
 import { BlocageEnvoi, NomsAProteger } from '../agents/Termes'
+import { ChoixImages } from '../images/ChoixImages'
+import { ImagesEnvoyees } from '../images/ImagesEnvoyees'
 import { Bouton, Champ, Confirmation, Etat, Lecture, Onglets, Ref, Vide, VueErreur } from '../composants/base'
 import { useAnnoncer, useDossier } from '../composants/contextes'
 import { Icone } from '../composants/Icone'
@@ -97,12 +99,12 @@ function phrase(e: Evenement) {
 }
 
 // --- Plan et lancement ------------------------------------------------------------------------------
-const VIERGE = { sources: [] as string[], fournisseur: '', question: '', question_lecture: '', branche: 'base', concurrence: 2, budget_appels: '', budget_jetons: '', refaire: false, nouvelle_lecture: false, enchainer: null as boolean | null }
+const VIERGE = { sources: [] as string[], images: [] as string[], fournisseur: '', question: '', question_lecture: '', branche: 'base', concurrence: 2, budget_appels: '', budget_jetons: '', refaire: false, nouvelle_lecture: false, enchainer: null as boolean | null }
 // Ces deux commandes vont de la lecture à la synthèse : les étapes s'y enchaînent, sauf avis contraire.
 const ENCHAINEES = ['/AUDIT_COMPLET', '/EXPLORER']
 const enchaine = (commande: string, r: Reglages) => r.enchainer ?? ENCHAINEES.includes(commande)
 type Reglages = typeof VIERGE
-const corps = (commande: string, r: Reglages, jamais_citees: boolean) => ({ commande, jamais_citees, sources: r.sources, fournisseur: (r.fournisseur || null) as null, question: r.question.trim() || null, question_lecture: r.question_lecture.trim() || null, branche: r.branche, concurrence: r.concurrence,
+const corps = (commande: string, r: Reglages, jamais_citees: boolean) => ({ commande, jamais_citees, sources: r.sources, images: r.images ?? [], fournisseur: (r.fournisseur || null) as null, question: r.question.trim() || null, question_lecture: r.question_lecture.trim() || null, branche: r.branche, concurrence: r.concurrence,
   budget_appels: r.budget_appels === '' ? null : Number(r.budget_appels), budget_jetons: r.budget_jetons === '' ? null : Number(r.budget_jetons), refaire: r.refaire, nouvelle_lecture: r.nouvelle_lecture, enchainer: enchaine(commande, r) })
 
 function Lancement({ commande, relire, lance }: { commande: string | null; relire: boolean; lance: (d: DetailExecution) => void }) {
@@ -134,6 +136,7 @@ function Lancement({ commande, relire, lance }: { commande: string | null; relir
         {ENCHAINEES.includes(c) && enchainer}{relire && lignes}
         <details><summary>Périmètre : {r.sources.length ? r.sources.join(', ') : 'toutes les pièces accessibles'}</summary>
           <div className="coches">{(ss.data?.sources ?? []).map((s) => <label key={s.code} className="coche"><input type="checkbox" checked={r.sources.includes(s.code)} onChange={(e) => fixer({ sources: e.target.checked ? [...r.sources, s.code] : r.sources.filter((x) => x !== s.code) })} />{s.code} · {s.titre}</label>)}</div><p className="aide">Rien de coché : le lot comprend toutes les pièces que vous pouvez lire au moment du plan.</p></details>
+        <ChoixImages sources={ss.data?.sources ?? []} choisies={r.images ?? []} changer={(images) => fixer({ images })} lit={['claude_code', 'anthropic'].includes(r.fournisseur)} />
         <details><summary>Questions, budget et concurrence</summary>
           <Champ titre="Question d'analyse" aide="Jamais transmise aux deux lecteurs cloisonnés.">{(p) => <textarea {...p} rows={2} value={r.question} onChange={(e) => fixer({ question: e.target.value })} />}</Champ>
           <Champ titre="Question neutre pour les lectures" aide="Transmise telle quelle aux deux lecteurs : sans hypothèse favorite.">{(p) => <textarea {...p} rows={2} value={r.question_lecture} onChange={(e) => fixer({ question_lecture: e.target.value })} />}</Champ>
@@ -249,6 +252,7 @@ function Envoi({ run, suite, etude, enPause, fermer }: { run: string; suite: boo
         <BlocageEnvoi a={a.a_traiter} />
         {a.envois.map((x) => <section key={x.tache} className="envoi"><h3>{x.tache}, {x.role}, vers {x.destination}{x.modele ? ` (${x.modele})` : ''}</h3>
           {x.refus.map((f, i) => <p key={i} className="bandeau ton-ecart"><Icone nom="ecart" />{f.source ? `${f.source} : ` : ''}{f.motif}</p>)}
+          <ImagesEnvoyees images={x.images} mention={a.mention_images} />
           <ElementsEnvoyes requete={x.requete} />
           {x.fragments.length > 0 && <details open={!suite}><summary>{pluriel(x.fragments.length, 'passage')} des pièces, {pluriel(x.substitutions, 'substitution')} d'identité</summary><Tableau titre={`Passages de ${x.tache}`} colonnes={['Passage', 'Montré comme', 'Texte envoyé']} lignes={x.fragments.map((f) => [{ ref: f.ref }, f.montre, f.texte])} /></details>}
           {x.requete !== null && x.requete !== undefined && <details><summary>Requête complète</summary><pre>{JSON.stringify(x.requete, null, 2)}</pre></details>}</section>)}

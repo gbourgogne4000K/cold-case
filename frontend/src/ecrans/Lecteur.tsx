@@ -8,6 +8,7 @@ import { Bouton, Chargement, Champ, Etat, Lecture, Vide, VueErreur } from '../co
 import { useAnnoncer, useDossier, usePreuve } from '../composants/contextes'
 import { Icone } from '../composants/Icone'
 import { Modale } from '../composants/Modale'
+import { PreparerImage } from '../images/PreparerImage'
 import { PanneauAssertion } from '../lecteur/PanneauAssertion'
 import { Classeur, Image_, Lignes, Media } from '../lecteur/Supports'
 import { composer, lireSelection, type Selection } from '../lecteur/selection'
@@ -61,7 +62,7 @@ function Ouverte({ s }: { s: Piece }) {
   const [creer, ouvrirPanneau] = useState(params.get('creer') === '1')
   const [zone, zoner] = useState(false)
   const [q, chercher] = useMemoire(`lecteur-q:${case_}`, '')
-  const [modale, montrer] = useState<'corriger' | 'examen' | 'droits' | null>(null)
+  const [modale, montrer] = useState<'corriger' | 'examen' | 'droits' | 'preparer' | null>(null)
   const corps = useRef<HTMLDivElement>(null)
   const ancre = useRef<number | null>(null)
   const [mesure, largeur] = useLargeur<HTMLDivElement>(800)
@@ -141,6 +142,7 @@ function Ouverte({ s }: { s: Piece }) {
         <button type="button" disabled={!sel} aria-pressed={sel !== null && passage?.ref === sel.ref} onClick={() => { retenir({ ref: sel!.ref, texte: sel!.texte }); annoncer('Passage retenu : il est proposé dans les formulaires.', 'info') }}><Icone nom="epingle" taille={13} />Retenir</button>
         <button type="button" disabled={!sel} onClick={() => ouvrir(sel!.ref)}>Contexte et usages</button>
         {zonable && peut('ecrire') && <button type="button" aria-pressed={zone} onClick={() => zoner(!zone)}>Zone</button>}
+        {zonable && peut('ecrire') && <button type="button" onClick={() => montrer('preparer')}>Préparer pour les agents</button>}
         {peut('ecrire') && rev === s.transcription_rev && <button type="button" disabled={!u0} onClick={() => montrer('corriger')}>{u0 && !u0.texte ? 'Transcrire' : 'Corriger le texte'}</button>}
         {peut('ecrire') && <button type="button" disabled={!unites.length} onClick={() => montrer('examen')}>Déclarer lu…</button>}
         <span className="recherche-piece"><input type="search" value={q} onChange={(e) => chercher(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); avancer(e.shiftKey ? -1 : 1)() } }} placeholder="Chercher dans la pièce" aria-label="Chercher dans la pièce" />{q.trim() && <span className="secondaire" role="status">{trouves.length ? pluriel(trouves.length, 'unité') : 'rien'}{us.hasNextPage ? ' dans la partie chargée' : ''}</span>}
@@ -158,6 +160,7 @@ function Ouverte({ s }: { s: Piece }) {
         </div>
         {creer && <PanneauAssertion selection={sel} fermer={() => { ouvrirPanneau(false); if (params.get('creer')) { params.delete('creer'); changer(params, { replace: true }) } }} />}
       </div>
+      {modale === 'preparer' && <PreparerImage s={s} page={s.support === 'pdf' ? (u0?.numero ?? 1) : null} pages={Number((s.meta.pages_fichier as number | undefined) ?? 1)} fermer={() => montrer(null)} pret={() => montrer(null)} />}
       {modale === 'droits' && <DroitsPiece s={s} fermer={() => montrer(null)} />}
       {modale === 'corriger' && u0 && <Correction s={s} u={u0} fermer={() => montrer(null)} apres={() => { arrive.current = ''; choisir(null) }} />}
       {modale === 'examen' && <Examen s={s} unites={unites} de={sel?.reperes[0]} a={sel?.reperes.at(-1)} fermer={() => montrer(null)} />}

@@ -7,6 +7,7 @@ import { categorie, libelle, libelleMin } from '../lib/libelles'
 import { afficherDate, afficherTaille } from '../lib/nombres'
 import { OrigineProvisoire } from '../agents/OrigineProvisoire'
 import { estProvisoire, genreRef, pluriel } from '../lib/texte'
+import { ZoneSurImage } from '../images/ZoneSurImage'
 import { Citation } from '../vues/Bloc'
 import { Bouton, Confirmation, Etat, EtiquetteIA, Garde, Lecture, Ref, Texte, VueErreur } from './base'
 import { useAnnoncer, useDossier, usePreuve } from './contextes'
@@ -44,7 +45,8 @@ function Passage({ r }: { r: string }) {
     <Lecture q={q} quoi="Ouverture du passage">{(c) => (
       <>
         <p className="ref-volet"><code>{c.ref}</code><span>{c.titre}</span></p>
-        <Citation ref_={c.ref} texte={c.texte} />
+        {c.zone?.type === 'rectangle' && <section><h3>Zone sélectionnée</h3><ZoneSurImage source={c.source} repere={c.contexte.find((u) => u.cite)?.repere ?? ''} zone={c.zone} /></section>}
+        {(c.texte || c.zone?.type !== 'rectangle') && <Citation ref_={c.ref} texte={c.texte} />}
         {c.rev !== c.transcription_courante && <p className="bandeau ton-revoir"><Icone nom="revoir" />Cité dans la transcription {c.rev}. La version courante est la {c.transcription_courante} : vérifiez que le passage y est identique.</p>}
         <div className="actions-volet">
           <Link className="bouton" to={lien(adressePassage(c.ref))}><Icone nom="ouvrir" taille={13} />Ouvrir dans la pièce</Link>
@@ -53,7 +55,7 @@ function Passage({ r }: { r: string }) {
         </div>
         <section><h3>Contexte immédiat</h3><ol className="contexte">{c.contexte.map((u) => <li key={u.repere} className={u.cite ? 'cite' : ''}><span className="repere">{u.repere}</span><span className="lecture">{u.texte || <em>sans texte</em>}</span></li>)}</ol></section>
         <section><h3>Éléments qui s'en servent</h3>{c.usages.length ? <p className="suite-refs">{c.usages.map((u) => <Ref key={u} r={u} />)}</p> : <p className="absent">Ce passage n'est encore cité par aucun élément.</p>}</section>
-        {c.zone && <section><h3>Zone sélectionnée</h3><Donnees d={c.zone} /></section>}
+        {c.zone && c.zone.type !== 'rectangle' && <section><h3>Zone sélectionnée</h3><Donnees d={c.zone} /></section>}
       </>)}</Lecture>
   )
 }
