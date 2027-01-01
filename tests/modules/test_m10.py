@@ -25,7 +25,8 @@ def test_fusion_puis_annulation(d):
     assert d.get("/entities")["total"] == 3
     h = d.op("M10.2", {"mentions": [{"citation": "S001@1:L04", "graphie": "Elle"}]}, f)["sections"]["2"]["sortie"]
     assert [(p["a"], p["b"], p["decision"]) for p in h["homonymes"]] == [("ENT01", "ENT02", "distinctes sans validation")] and h["references_ambigues"][0]["graphie"] == "Elle"
-    assert d.op("M10.3", RAP, f)["etat_operation"] == "realisee"
+    r = d.op("M10.3", RAP, f)
+    assert r["etat_operation"] == "realisee" and r["sections"]["3"]["sortie"]["nom_seul"] is False and [(c["genre"], c["citation"]) for c in r["sections"]["3"]["sortie"]["concordances"]] == [("role", "S001@1:L05")]
     x = d.op("M10.4", {"sens": "reunir"}, f)["sections"]["4"]["sortie"]
     assert x["contradictions_creees"][0]["evenements"] == [d.e, d.e2]
     d.op("M10.5", {"decision": "fusionner", "justification": "même fonction au registre"}, f)

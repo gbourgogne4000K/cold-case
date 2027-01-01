@@ -51,7 +51,9 @@ BLOC = {"conclusion": "blocage_documentaire", "issue": "aucune", "resultat": "L'
 def test_suspension_puis_reexamen_propose(client):
     hypothese(client, "a"), hypothese(client, "b")
     t = test_t(client)
-    f = client.op("M50.1", {"cible": t, **BLOC})["code"]
+    r = client.op("M50.1", {"cible": t, **BLOC})
+    f, s = r["code"], r["sections"]["1"]["sortie"]
+    assert (s["cible"], s["conclusion"], s["etat_au_moment"], s["rev_cible"]) == (t, "blocage_documentaire", "brouillon", 1)
     assert client.op("M50.2", {}, f)["sections"]["2"]["sortie"]["constat"] == "Aucune branche écartée."
     client.op("M50.3", {"manques": [{"element": "annexe 4", "raison": "defaut_d_acces", "detail": "non communiquée"}]}, f)
     d = {"declencheurs": [{"genre": "piece", "description": "Annexe 4 retrouvée", "motif_titre": "annexe 4"}]}

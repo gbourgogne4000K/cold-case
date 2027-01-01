@@ -54,10 +54,13 @@ def test_observations_successives_et_deplacement(c):
     c.op("X04.2", {"regards": [{"id": "avant", "details": [A, B], "instant": "0"}, {"id": "apres", "details": [B], "instant": "101"}]}, f)
     s = c.op("X04.3", {}, f)["sections"]["3"]["sortie"]["groupes"]
     assert s[0]["toutes_variantes"] == ["P2", "P3"] and s[1]["toutes_variantes"] == []          # B caché à tous par le panneau posé à 100 s (P1 le croise à y = 1)
-    c.op("X04.2", {"regards": [{"id": "avant", "details": [A], "instant": "0"}, {"id": "apres", "details": [{**B, "y": "-4"}], "instant": "1"}]}, f)
+    c.op("X04.2", {"regards": [{"id": "avant", "details": [A], "instant": "0"}, {"id": "apres", "details": [{**B, "y": "-2"}, {**B, "nom": "C", "y": "-4"}], "instant": "1"}]}, f)
     c.op("X04.3", {}, f), c.op("X04.4", {}, f, statut=409)
-    lent, vite = (c.op("X04.4", {"vitesse_max": v}, f)["sections"]["4"]["sortie"]["deplacements"]["cotes de référence"] for v in ("0,1", "3"))
-    assert vite["statut"] == "enchainement_possible" and len(vite["temoin"]) == 2 and lent["statut"] in ("enchainement_possible", "aucun_enchainement")
+    # Avant : P2 ou P3. Une seconde après : P1 seulement, à deux mètres de P2.
+    lent, limite, vite = (c.op("X04.4", {"vitesse_max": v}, f) for v in ("1,9", "2", "3"))
+    d = [r["sections"]["4"]["sortie"]["deplacements"]["cotes de référence"] for r in (lent, limite, vite)]
+    assert d[0] == {"statut": "aucun_enchainement", "entre": ["avant", "apres"], "disponible_s": 1, "temoin": None} and "aucun enchaînement" in lent["alertes"][0]
+    assert d[1]["statut"] == d[2]["statut"] == "enchainement_possible" and d[1]["temoin"] == d[2]["temoin"] == ["P2", "P1"] and vite["alertes"] == []
 
 
 @pytest.mark.limite("X04.1", "X04.2", "X04.3", "X04.4")

@@ -49,7 +49,8 @@ def test_alternatives_et_conclusions(client, fiche):
     client.op("M01.3", {"alternatives": [{"acte": "depot", "pas_eu_lieu": "a b", "mal_date": "c d", "ordinaire": "e f"}]}, fiche, statut=409)
     _actes(client, fiche)
     un = {"acte": "depot", "pas_eu_lieu": "Aucune trace au registre", "mal_date": "Le registre décale d'un jour", "ordinaire": "Courrier remis par le service habituel"}
-    assert client.op("M01.3", {"alternatives": [un]}, fiche)["etat_operation"] == "partielle"
+    r = client.op("M01.3", {"alternatives": [un]}, fiche)
+    assert r["etat_operation"] == "partielle" and r["sections"]["3"]["motif"] == "Actes sans autre lecture : redaction" and r["sections"]["3"]["sortie"]["alternatives"] == [un]
     deux = {**un, "acte": "redaction", "ordinaire": "Brouillon ancien"}
     assert client.op("M01.3", {"alternatives": [un, deux]}, fiche)["etat_operation"] == "realisee"
     client.op("M01.3", {"alternatives": [{**un, "mal_date": un["ordinaire"]}]}, fiche, statut=422)

@@ -28,6 +28,7 @@ def test_deficit_de_deux_minutes(s):
     m = [{"hypothese": h, "etape": i, "statut": "documentee" if i == 1 else "supposee", "appuis": [s.a] if i == 1 else []} for h in ("H01", "H02") for i in (1, 2)]
     r = s.op("M38.2", {"marques": m}, f)
     assert r["etat_operation"] == "realisee" and r["sections"]["1"]["sortie"]["initial"]["lieu"] == "hall"
+    assert {(x["hypothese"], x["etape"]): (x["statut"], x["appuis"]) for x in r["sections"]["2"]["sortie"]["marques"]} == {(h, i): (("documentee", [s.a]) if i == 1 else ("supposee", [])) for h in ("H01", "H02") for i in (1, 2)}
     c = s.op("M38.3", {}, f)["sections"]["3"]["sortie"]["controles"]
     assert c["H01"]["pas"][1]["deficit"] == 120 and c["H01"]["situation"] == "impossible telle que décrite" and c["H02"]["situation"] == "indéterminée"
     x = s.op("M38.4", {"essais": [{"hypothese": "H01", "favorable": {"2": "230"}, "defavorable": {"2": "400"}, "justification": "marche rapide", "auxiliaires": ["raccourci ouvert"]}]}, f)["sections"]["4"]["sortie"]["essais"][0]

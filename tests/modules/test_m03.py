@@ -19,7 +19,8 @@ def test_vue_de_2006(d):
     assert [x["etat"] for x in d.get(f"/fiches/{f}")["sections"]["1"]["sortie"]["demarches"]] == ["demandee", "documentee"]
     p = d.op("M03.2", {"pistes": [PIS, {"id": "gardien", "libelle": "Gardien", "ouverture": "présent", "travail": ["audition"]}]}, f)["sections"]["2"]["sortie"]["pistes"]
     assert p[1]["non_faits"] == ["audition"]
-    d.op("M03.3", {"classements": [{"piste": "trace", "statut": "verifiee_sans_resultat"}, {"piste": "gardien", "statut": "jamais_effectuee", "preuve_d_absence": "S001@1:L03"}]}, f)
+    c = d.op("M03.3", {"classements": [{"piste": "trace", "statut": "verifiee_sans_resultat"}, {"piste": "gardien", "statut": "jamais_effectuee", "preuve_d_absence": "S001@1:L03"}]}, f)
+    assert c["etat_operation"] == "realisee" and {x["piste"]: (x["statut"], x["preuve_d_absence"]) for x in c["sections"]["3"]["sortie"]["classements"]} == {"trace": ("verifiee_sans_resultat", None), "gardien": ("jamais_effectuee", "S001@1:L03")}
     v = d.op("M03.4", {"date": "2006", "informations": [{"libelle": "x fait public", "publique_le": "2010", "citation": "S001@1:L01"}]}, f)["sections"]["4"]["sortie"]
     ex = next(x for x in v["etat_documentaire"] if x["id"] == "examen")
     assert ex["etat"] == "demandée, résultat encore indisponible" and ex["citation"] is None and ex["ulterieur"] and v["informations"][0]["publique"] is False

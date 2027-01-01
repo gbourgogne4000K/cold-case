@@ -27,7 +27,8 @@ def test_resultat_limite_a_la_face_interne(s):
     f = s.f
     assert s.get(f"/fiches/{f}")["sections"]["1"]["sortie"]["noeuds"][0]["cotes"] == {"police": "P-12", "labo": "L-7"}
     t = s.op("M33.2", {"transferts": [{"element": "veste", "date": "2006-03-03", "de": "greffe", "a": "laboratoire", "etat": "fermé", "lieu": "accueil", "citation": "S001@1:L05"}]}, f)
-    assert t["etat_operation"] == "realisee"
+    assert t["etat_operation"] == "realisee" and t["sections"]["2"]["sortie"]["lacunes"] == []
+    assert [(x["element"], x["date"], x["de"], x["a"], x["citation"]) for x in t["sections"]["2"]["sortie"]["transferts"]] == [("veste", "2006-03-03", "greffe", "laboratoire", "S001@1:L05")]
     assert s.op("M33.3", {"references": [R]}, f)["sections"]["3"]["sortie"]["references"][0]["porte_sur"] == "partie (prelevement)"
     s.op("M33.4", {"examens": [X]}, f)
     s.op("M33.5", {"conclusions": [{"conclusion": "face interne négative", "reference": "r1", "suppose": "f1"}]}, f)
@@ -72,9 +73,11 @@ def test_contribution_seule(b):
     b.op("M34.2", {"distinctions": [{"champ": "contribution", "conclusion": "contribution possible", "citation": "S001@1:L01"}]}, f)
     assert b.op("M34.3", {"support": "rapport_complet", "limites": [{"genre": "melange", "citation": "S001@1:L02"}]}, f)["etat_operation"] == "realisee"
     g = ("depot_pertinent", "contact_ordinaire_anterieur", "transfert_indirect", "manipulation_ulterieure")
-    assert b.op("M34.4", {"scenarios": [_sc(x, f"observation {i}") for i, x in enumerate(g)]}, f)["etat_operation"] == "realisee"
+    assert b.op("M34.4", {"scenarios": [{**_sc(x, f"observation {i}"), "appui": "S001@1:L04" if i == 1 else None} for i, x in enumerate(g)]}, f)["etat_operation"] == "realisee"
     b.op("M34.5", {"exclusions": [], "chiffre": "1200", "citation_chiffre": "S001@1:L03", "propositions_d_origine": ["P1 contribue", "un inconnu contribue"], "questions": ["Le dépôt indirect est-il évalué ?"]}, f)
     s = {k: v["sortie"] for k, v in b.get(f"/fiches/{f}")["sections"].items()}
+    assert s["3"] == {"support": "rapport_complet", "limites": [{"genre": "melange", "ref": "S001@1:L02", "texte": "Le mélange est partiel."}]}
+    assert [(x["genre"], x["observation"], x["etat"], x["appui"]) for x in s["4"]["scenarios"]] == [(x, f"observation {i}", "documenté en partie" if i == 1 else "à documenter", "S001@1:L04" if i == 1 else None) for i, x in enumerate(g)]
     assert s["1"]["reserves"][0]["texte"] == "Le mélange est partiel." and s["2"]["niveau"] == "échantillon E4"
     ch = s["2"]["champs"]
     assert ch["contribution"]["etat"] == "traité par le rapport" and {ch[c]["etat"] for c in ("mode_de_depot", "periode_de_depot", "activite")} == {"indéterminé"}
