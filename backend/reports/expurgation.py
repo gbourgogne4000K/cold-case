@@ -78,13 +78,13 @@ def markdown(c: dict) -> bytes:
     return ("\n\n".join(f[g].format(t) for g, t in c["paragraphes"]) + "\n").encode()
 
 
-def pdf(c: dict) -> bytes:
+def pdf(c: dict, titre: str = "Synthèse expurgée") -> bytes:
     from xml.sax.saxutils import escape
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
     st, b = getSampleStyleSheet(), io.BytesIO()
-    doc = SimpleDocTemplate(b, pagesize=A4, title="Synthèse expurgée", author="", subject="", creator="", leftMargin=60, rightMargin=60, topMargin=60, bottomMargin=60)
+    doc = SimpleDocTemplate(b, pagesize=A4, title=titre, author="", subject="", creator="", leftMargin=60, rightMargin=60, topMargin=60, bottomMargin=60)
     el = []
     for g, t in c["paragraphes"]:
         el += [Paragraph(("• " if g == "puce" else "") + escape(t), st["Heading2"] if g == "titre" else st["BodyText"]), Spacer(1, 4)]

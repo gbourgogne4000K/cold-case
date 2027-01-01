@@ -1,16 +1,19 @@
 """Exports conservés, téléchargement contrôlé, restauration dans un dossier neuf, état de reprise."""
 from __future__ import annotations
 
-from typing import Annotated
+import json
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import Response
+from pydantic import BaseModel
 
-from backend.api.commun import Db, Export, Lecture, Utilisateur
+from backend.api.commun import Cle, Db, Ecriture, Export, Lecture, Utilisateur, idempotent
 from backend.api.routes_dossiers import presenter_objet
 from backend.domain.contexte import Ctx
 from backend.modules import cadre
-from backend.reports import exports, sauvegarde
+from backend.domain.erreurs import Invalide
+from backend.reports import exports, rapport, registre, sauvegarde
 from backend.storage import depot
 
 router = APIRouter(tags=["exports"])
@@ -61,3 +64,47 @@ def reprise(ctx: Lecture) -> dict:
             "ouverts": len(ouverts), "realisees": sum(x["etat"] == "realisee" for x in e.values())}
 
 
+
+
+class Demande(BaseModel):
+    genre: Literal["registre", "tables", "json", "rapport"]
+    format: Literal["pdf", "md"] = "pdf"
+
+
+@router.post("/cases/{case}/exports", status_code=201)
+def exporter(d: Demande, ctx: Export, cle: Cle) -> dict:
+    """Registre Excel, tables CSV, JSON exhaustif ou rapport interne. La synthèse expurgée passe par M52.3."""
+    def faire() -> dict:
+        perdus: list[str] = []
+        if d.genre == "registre":
+            (o, perdus), ext = registre.xlsx(ctx), "xlsx"
+        elif d.genre == "tables":
+            (o, perdus), ext = registre.csv_zip(ctx), "zip"
+        elif d.genre == "json":
+            o, ext = rapport.exhaustif(ctx), "json"
+        else:
+            o, ext = rapport.interne(ctx, d.format), d.format
+        v = exports.conserver(ctx, {"registre": "registre_excel", "tables": "tables_ouvertes", "json": "json_exhaustif", "rapport": "rapport_interne"}[d.genre], ext, o,
+                              deps=rapport.sources_citees(ctx), expurge=False, infos={"non_representes": perdus})
+        return _sans_chemin(v)
+    return idempotent(ctx, f"export:{d.genre}:{d.format}", cle, faire)
+
+
+@router.post("/cases/{case}/registre/apercu", status_code=201)
+def apercu(ctx: Ecriture, fichier: Annotated[UploadFile, File()], correspondance: Annotated[str, Form()] = "{}") -> dict:
+    """Lecture dans une zone temporaire. Rien n'entre au dossier avant la confirmation."""
+    try:
+        c = json.loads(correspondance)
+        if not isinstance(c, dict):
+            raise ValueError
+    except ValueError:
+        raise Invalide("Correspondance de colonnes invalide.") from None
+    o = fichier.file.read(30 * 1024 * 1024 + 1)
+    if len(o) > 30 * 1024 * 1024:
+        raise Invalide("Registre trop volumineux.")
+    return registre.apercu(ctx, fichier.filename or "registre", o, c)
+
+
+@router.post("/cases/{case}/registre/{lot}/integrer")
+def integrer(lot: str, ctx: Ecriture) -> dict:
+    return registre.integrer(ctx, lot)
