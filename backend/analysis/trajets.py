@@ -40,11 +40,14 @@ def lire(donnees: Mapping) -> tuple[Intervalle, Intervalle, Intervalle, list[str
 
 
 def fenetre(donnees: Mapping) -> dict:
-    """Arrivée, durée et départ possibles, déficit et son sens, couple témoin revérifié sur les bornes reçues."""
+    """Arrivée, durée et départ possibles, déficit et son sens, couple témoin revérifié sur les bornes reçues.
+
+    `duree_disponible` est l'écart observable entre départ et arrivée, [c−b, d−a], avant de le croiser avec la durée demandée.
+    """
     dep, dur, arr, inconnues = lire(donnees)
     calculee = dep.plus(dur)
     arrivee, duree, depart = calculee.inter(arr), dur.inter(arr.moins(dep)), dep.inter(arr.moins(dur))
-    res = {"arrivee_calculee": calculee.json(), "arrivee": None, "duree": None, "depart": None, "deficit": 0, "sens": None,
+    res = {"arrivee_calculee": calculee.json(), "arrivee": None, "duree": None, "duree_disponible": arr.moins(dep).json(), "depart": None, "deficit": 0, "sens": None,
            "frontiere": False, "temoin": None, "bornes_inconnues": inconnues, "duree_max_libre": donnees["duree"].get("max") == LIBRE}
     if arrivee.vide:
         if calculee.min is not None and arr.max is not None and calculee.min >= arr.max:

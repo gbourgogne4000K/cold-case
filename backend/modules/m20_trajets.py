@@ -171,7 +171,7 @@ def chiffrer(op: Op, e: Croiser) -> Sortie:
     s1 = op.section(1)
     op.section(2)
     r = calculer(trajets.fenetre, _donnees(s1))
-    return Sortie({"verdict": r["verdict"], "deficit": r["deficit"], "sens": r["sens"], "instant_frontiere": r["frontiere"], "frontiere_permise": r["frontiere"] and r["verdict"] != "incompatible",
+    return Sortie({"verdict": r["verdict"], "deficit": r["deficit"], "sens": r["sens"], "duree_disponible": r["duree_disponible"], "instant_frontiere": r["frontiere"], "frontiere_permise": r["frontiere"] and r["verdict"] != "incompatible",
                    "duree_max": "libre, aucune fin imposée" if r["duree_max_libre"] else "inconnue" if "duree.max" in r["bornes_inconnues"] else s1["bornes"]["duree"]["max"],
                    "bornes_inconnues": r["bornes_inconnues"], "phrase": _phrase(s1, _vers_reference(s1, r))},
                   "partielle" if r["verdict"] == "non_tranche" or s1["dependances"] else "realisee",
@@ -299,11 +299,15 @@ def _vues(art: Artefact) -> list[dict]:
     if s3:
         res.append({"type": "calcul", "titre": "Fenêtre d'arrivée", "code": s2["calcul"],
                     "entrees": {f"{n} {c}": _affiche(b[n][c], n, zero) for n in ("depart", "duree", "arrivee") for c in ("min", "max")},
-                    "resultat": {"verdict": s3["verdict"], "arrivée possible": " à ".join(s2["heures"]) if s2["heures"] else "aucune", "déficit (s)": s3["deficit"]}, "phrase": (s4 or s3)["phrase"]})
+                    "resultat": {"verdict": s3["verdict"], "durée disponible": _plage(s3["duree_disponible"]), "arrivée possible": " à ".join(s2["heures"]) if s2["heures"] else "aucune", "déficit (s)": s3["deficit"]}, "phrase": (s4 or s3)["phrase"]})
     if s5:
         res.append({"type": "tableau", "titre": f"Sensibilité : {s5['libelle']}", "colonnes": ["Variation (s)", "Résultat", "Déficit (s)"],
                     "lignes": [[x["variation"], {"etat": x["verdict"], "texte": x["verdict"].replace("_", " ")}, x["deficit"]] for x in s5["essais"]]})
     return res
+
+
+def _plage(d: dict) -> str:
+    return " à ".join("borne inconnue" if d[k] is None else temps.afficher_duree(d[k]) for k in ("min", "max"))
 
 
 def _affiche(v, nom: str, zero) -> str:

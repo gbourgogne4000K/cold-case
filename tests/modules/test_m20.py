@@ -25,6 +25,9 @@ def test_recette_fenetre_et_deficit(client):
     f, s = trajet(client, dep, borne("8 min", "9 min"), arr)
     assert (s[3]["verdict"], s[3]["deficit"]) == ("incompatible", 60)
     assert "1 min" in s[3]["phrase"]
+    assert (s[3]["duree_disponible"]["min"], s[3]["duree_disponible"]["max"]) == (180, 420)
+    v = next(b for b in client.get(f"/fiches/{f}")["vues"] if b["type"] == "calcul")
+    assert v["resultat"]["durée disponible"] == "3 min à 7 min"
 
 
 @pytest.mark.couvre("M20.4")

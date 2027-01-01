@@ -27,6 +27,11 @@ def test_fenetre_contre_enumeration_exhaustive():
         sol = [(x, t, x + t) for x in grille if dep.contient(x) for t in grille if dur.contient(t) and arr.contient(x + t)]
         r = tr.fenetre(d)
         vus[r["verdict"]] += 1
+        ecarts = {y - x for x in grille if dep.contient(x) for y in grille if arr.contient(y)}
+        dispo = tr.Intervalle.lu(r["duree_disponible"])
+        assert all(dispo.contient(e) for e in ecarts)
+        assert (dispo.min in ecarts) == dispo.min_inclus
+        assert (dispo.max in ecarts) == dispo.max_inclus
         assert (r["verdict"] == "compatible") == bool(sol), d
         if sol:
             for cle, k in (("depart", 0), ("duree", 1), ("arrivee", 2)):
@@ -66,6 +71,8 @@ def test_libre_inconnu_et_zero_sont_distincts():
     assert libre["duree"]["max"] == 2000
     assert inconnu["verdict"] == "non_tranche"
     assert inconnu["bornes_inconnues"] == ["duree.max"]
+    assert (zero["duree_disponible"]["min"], zero["duree_disponible"]["max"]) == (1000, 2000)
+    assert tr.fenetre({"depart": iv(0, None), "duree": iv(0, 1), "arrivee": iv(5, 9)})["duree_disponible"]["min"] is None
     assert (zero["verdict"], zero["deficit"]) == ("incompatible", 1000)
     # Une borne inconnue n'efface pas un conflit entre bornes connues.
     assert tr.fenetre({"depart": iv(50, None), "duree": iv(10, LIBRE), "arrivee": iv(None, 55)})["verdict"] == "incompatible"
