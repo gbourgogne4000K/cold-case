@@ -15,7 +15,7 @@ BASE = 20 * 3600 + 59 * 60             # origine de l'exercice, 20 h 59
 def traversee(brumes):
     """Lot 1 : événements, hypothèses, calcul sous synchronisation supposée, test gelé sur la pièce réservée."""
     c = brumes
-    c.reserve = c.importer("x.txt", LOT2.read_bytes(), reserver=True)["reserve"]
+    c.reserve = c.importer("x.txt", LOT2.read_bytes(), reserver=True, non_lue=True)["reserve"]
     f = c.op("M19.1", {"origine": ORIGINE, "actions": [
         {"libelle": "Passage en A", "debut_min": "20 h 59 min 45 s", "debut_max": "21 h 00 min 15 s", "citation": "S001@1:L02"},
         {"libelle": "Passage filmé en B", "debut_min": "21 h 04 min 30 s", "debut_max": "21 h 04 min 30 s", "citation": "S002@1:L02"}]})

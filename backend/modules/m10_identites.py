@@ -114,6 +114,16 @@ class Essai(Entree):
     entite: str | None = Field(None, title="Entité à scinder", json_schema_extra={"widget": "ref:ENT"})
 
 
+def _descendants(op: Op, codes) -> tuple[set[str], bool]:
+    """Codes visibles de ce qui dépend de ces entités, et s'il existe d'autres dépendants que ce lecteur ne peut pas voir."""
+    ids = {i for c in codes for i in depot.descendants(op.ctx, objet_id=depot.objet(op.ctx, c).objet.id)}
+    masques = depot.objets_masques(op.ctx)
+    return {op.ctx.db.get(Objet, i).code for i in ids - masques}, bool(ids & masques)
+
+
+PARTIEL = "Impact partiel : d'autres éléments, qui ne vous sont pas accessibles, dépendent aussi de ces entités."
+
+
 def _lies(op: Op, codes: set[str]) -> dict:
     """Événements et éléments qui citent ces entités, avec les présences simultanées en des lieux différents."""
     evs = [v for v in op.lister("E") if codes & set(v.donnees["acteurs"])]
@@ -123,9 +133,9 @@ def _lies(op: Op, codes: set[str]) -> dict:
         if dx["origine"] == dy["origine"] and dx["lieu"] and dy["lieu"] and dx["lieu"] != dy["lieu"] and None not in (dx["min_s"], dx["max_s"], dy["min_s"], dy["max_s"]) \
                 and dx["min_s"] == dx["max_s"] == dy["min_s"] == dy["max_s"]:
             conflits.append({"evenements": [x.code, y.code], "motif": f"deux lieux au même instant : {dx['lieu']} et {dy['lieu']}"})
-    touches = {o for c in codes for o in (depot.objet(op.ctx, c).objet.id,)}
-    autres = {op.ctx.db.get(Objet, i).code for t in touches for i in depot.descendants(op.ctx, objet_id=t)}
-    return {"evenements": [v.code for v in evs], "contradictions": conflits, "elements_lies": sorted(c for c in autres if c[0] not in "J" and not c.startswith("M10"))}
+    autres, caches = _descendants(op, codes)
+    return {"evenements": [v.code for v in evs], "contradictions": conflits, "elements_lies": sorted(c for c in autres if c[0] not in "J" and not c.startswith("M10")),
+            "impact_partiel": caches}
 
 
 @operation("M10.4", Essai)
@@ -137,7 +147,7 @@ def essai(op: Op, e: Essai) -> Sortie:
         uni = _lies(op, codes)
         nouveaux = [x for x in uni["contradictions"] if all(x not in s["contradictions"] for s in seuls.values())]
         return Sortie({"sens": e.sens, "avant": seuls, "apres": uni, "contradictions_creees": nouveaux},
-                      alertes=[f"La réunion placerait la même entité en {x['motif']}." for x in nouveaux])
+                      alertes=[f"La réunion placerait la même entité en {x['motif']}." for x in nouveaux] + ([PARTIEL] if uni["impact_partiel"] else []))
     if not e.entite or not e.mentions_a_detacher:
         raise EnAttente("Indiquez l'entité et les mentions à détacher.")
     v = op.objet(e.entite, "ENT")
@@ -146,7 +156,9 @@ def essai(op: Op, e: Essai) -> Sortie:
         raise Invalide(f"{inc[0]} n'est pas une mention de {e.entite}.")
     if set(refs) <= set(e.mentions_a_detacher):
         raise Invalide("Une scission doit laisser au moins une mention à l'entité d'origine.")
-    return Sortie({"sens": e.sens, "entite": e.entite, "reste": [r for r in refs if r not in e.mentions_a_detacher], "detachees": e.mentions_a_detacher, "liens": _lies(op, {e.entite})})
+    liens = _lies(op, {e.entite})
+    return Sortie({"sens": e.sens, "entite": e.entite, "reste": [r for r in refs if r not in e.mentions_a_detacher], "detachees": e.mentions_a_detacher, "liens": liens},
+                  alertes=[PARTIEL] if liens["impact_partiel"] else [])
 
 
 class Decider(Entree):
@@ -195,9 +207,9 @@ def decider(op: Op, e: Decider) -> Sortie:
         n = op.creer("ENT", {**v.donnees, "libelle": e.libelle_scinde, "autres_noms": [], "mentions": part(True)}, titre=e.libelle_scinde, etat="distincte", deps=s4["detachees"])
         depot.reviser(ctx, v.code, {**v.donnees, "mentions": part(False)}, deps=s4["reste"], motif=f"scission vers {n.code} : {e.justification}")
         ligne.update(a=v.code, b=n.code)
-    touches = sorted({op.ctx.db.get(Objet, i).code for c in (ligne["a"], ligne["b"]) for i in depot.descendants(ctx, objet_id=depot.objet(ctx, c).objet.id)} - {op.art.code})
-    ligne["a_revoir"] = [c for c in touches if c[0] != "J"]
-    return Sortie({"historique": [*hist, ligne]})
+    touches, caches = _descendants(op, (ligne["a"], ligne["b"]))
+    ligne["a_revoir"] = sorted(c for c in touches - {op.art.code} if c[0] != "J")
+    return Sortie({"historique": [*hist, ligne]}, alertes=[PARTIEL] if caches else [])
 
 
 @vues("M10")

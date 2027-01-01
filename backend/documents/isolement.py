@@ -33,6 +33,7 @@ class Bornes:
 
 
 LECTURE = Bornes()
+REGISTRE = Bornes(memoire=640 * Mo, cpu_s=30, delai_s=45, sortie=64 * Mo)
 OCR = Bornes(memoire=1536 * Mo, cpu_s=120, delai_s=180)
 
 _AMORCE = "import sys; sys.path.insert(0, sys.argv[1]); from backend.documents.ouvrier import main; main()"

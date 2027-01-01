@@ -22,11 +22,14 @@ Liste = Annotated[list[str], Query(max_length=50)]
 @router.get("/cases/{case}/search")
 def chercher(ctx: Lecture, q: Annotated[str, Query(max_length=300)], exact: bool = False, accents: bool = False, flou: bool = False, variante: Liste = [],
              source: Liste = [], type: Liste = [], support: Liste = [], droit: Liste = [], producteur: str | None = None, date: str | None = None,
+             personne: Annotated[str | None, Query(max_length=200, description="Code ENT ou nom : passages où elle est mentionnée, ses propos, ses entretiens")] = None,
+             phase: Annotated[int | None, Query(ge=1, le=13, description="Passages cités par les fiches de cette phase")] = None,
+             statut: Annotated[list[Literal["pret", "partiel", "cite", "non_cite", "examine", "non_examine", "verifie"]], Query(max_length=7)] = [],  # noqa: B006
              depuis: Annotated[int, Query(ge=0)] = 0, limite: Annotated[int, Query(ge=1, le=200)] = 50,
              voisins: Annotated[int, Query(ge=0, le=5)] = 1) -> dict:
     """Plein texte dans les pièces accessibles. `exact` : expression dans l'ordre. `accents` : accents exigés. `flou` : ajoute des suggestions."""
     return recherche.chercher(ctx, q, exact=exact, accents=accents, flou=flou, variantes=variante, sources=source, types=type, supports=support, droits=droit,
-                              producteur=producteur, date=date, depuis=depuis, limite=limite, voisins=voisins)
+                              producteur=producteur, date=date, depuis=depuis, limite=limite, voisins=voisins, personne=personne, phase=phase, statuts=statut)
 
 
 @router.get("/cases/{case}/coverage")
@@ -89,6 +92,7 @@ def image_page(source: str, page: int, ctx: Lecture, ppp: Annotated[int, Query(g
     c = ctx.db.get(Contenu, s.contenu_id)
     if c.mime != "application/pdf":
         raise Invalide("Seules les pièces PDF ont des pages à afficher.")
+    depot.constater_ouverture(ctx, s.id)
     try:
         r = isoler("rendre", {"chemin": str(fichiers.ouvrir(c.chemin)), "page": page, "ppp": ppp})
     except Douteux as e:

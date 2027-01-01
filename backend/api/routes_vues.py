@@ -199,7 +199,7 @@ def objets(ctx: Lecture, categorie: Liste = RIEN, module: Liste = RIEN, etat: st
     vs = [v for v in depot.lister(ctx, etat=etat) if v.objet.categorie != "J" and (not categorie or v.objet.categorie in categorie)
           and (not module or v.objet.module in module) and (a_reexaminer is None or v.objet.a_reexaminer is a_reexaminer)]
     return {"total": len(vs), "categories": dict(Counter(v.objet.categorie for v in vs)),
-            "elements": [{**presenter_objet(v), "donnees": {k: d for k, d in v.donnees.items() if k != "sections"}} for v in vs[depuis:depuis + limite]]}
+            "elements": [{**p, "donnees": {k: d for k, d in p["donnees"].items() if k != "sections"}} for p in map(presenter_objet, vs[depuis:depuis + limite])]}
 
 
 @router.get("/cases/{case}/vues/pieces/{source}/usages")
@@ -238,7 +238,7 @@ def graphe(ctx: Lecture, centre: Liste = RIEN, profondeur: Annotated[int, Query(
     q = select(Lien, Extrait.ref).join(Objet, (Lien.objet_id == Objet.id) & (Lien.objet_rev == Objet.rev)).join(Extrait, Extrait.id == Lien.cible_extrait, isouter=True) \
         .where(Lien.case_id == ctx.case.id)
     if not perimetre:
-        q = q.where(Lien.nature != "perimetre")
+        q = q.where(Lien.nature.not_in(("perimetre", "mention")))
     for li, ref in ctx.db.execute(q):
         cible = li.cible_objet or li.cible_source
         if li.objet_id in noeuds and cible in noeuds:

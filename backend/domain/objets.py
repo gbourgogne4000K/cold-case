@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .erreurs import Interdit, Invalide
+
 Nature = Literal["observation", "declaration", "question", "propos_rapporte", "mesure", "expertise", "calcul", "deduction",
                  "interpretation", "hypothese", "speculation", "autre"]
 Polarite = Literal["affirmative", "negative", "indeterminee"]
@@ -98,11 +100,29 @@ class Test(Contenu):
 
 MODELES: dict[str, type[Contenu]] = {"A": Assertion, "G": Famille, "E": EvenementE, "D": Ecart, "H": Hypothese, "T": Test}
 
-ETATS = {
-    "A": ("brouillon", "a_examiner", "approuvee", "rejetee", "remplacee"),
-    "H": ("ouverte", "en_examen", "fragilisee", "ecartee_sous_condition", "a_reexaminer", "indeterminee"),
-    "T": ("brouillon", "gele", "en_attente", "realise", "inexploitable"),
+# États qu'une révision directe peut donner, selon le droit de celui qui écrit. « gele » n'y figure pas : il a son action.
+ETATS_ANALYSTE = {
+    "A": ("brouillon", "a_examiner", "remplacee"),
+    "H": ("ouverte", "en_examen", "fragilisee", "a_reexaminer", "indeterminee"),
+    "T": ("brouillon", "en_attente"),
+    "D": ("ouvert", "resolu", "indetermine"),
 }
+ETATS_DECISION = {"A": ("approuvee", "rejetee"), "H": ("ecartee_sous_condition",), "T": ("realise", "inexploitable")}
+# Un contenu décidé puis retouché par qui ne peut pas décider repasse par l'examen.
+ETAT_A_REVOIR = {"A": "a_examiner", "H": "a_reexaminer", "T": "en_attente"}
+ETATS = {c: (*e, *ETATS_DECISION.get(c, ()), *(("gele",) if c == "T" else ("brouillon",))) for c, e in ETATS_ANALYSTE.items()}
+
+
+def etat_direct(categorie: str, courant: str, demande: str | None, decideur: bool, contenu_change: bool) -> str:
+    """État d'une révision directe, ou refus motivé."""
+    voulu = demande or courant
+    if voulu != courant and voulu not in ETATS_ANALYSTE.get(categorie, ()) + ETATS_DECISION.get(categorie, ()):
+        raise Invalide(f"L'état « {voulu} » ne se donne pas par une révision directe.")
+    if not decideur and voulu in ETATS_DECISION.get(categorie, ()):
+        if voulu != courant:
+            raise Interdit(f"L'état « {voulu} » est une décision réservée au responsable.")
+        return ETAT_A_REVOIR[categorie] if contenu_change else courant
+    return voulu
 
 
 def valider(categorie: str, donnees: dict) -> dict:

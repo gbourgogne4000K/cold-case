@@ -9,9 +9,9 @@ from sqlalchemy import select
 from backend.domain.contexte import Ctx
 from backend.modules import cadre
 from backend.storage import depot
-from backend.storage.models import Couverture, Lien, Objet, OperationMethode, Revision, Source, Unite
+from backend.storage.models import Couverture, Lien, Objet, Revision, Source, Unite
 
-from . import expurgation
+from . import expurgation, exports
 
 
 def sources_citees(ctx: Ctx) -> list[str]:
@@ -21,7 +21,7 @@ def sources_citees(ctx: Ctx) -> list[str]:
 
 
 def exhaustif(ctx: Ctx) -> bytes:
-    vis, masques = depot.sources_visibles(ctx), depot.objets_masques(ctx)
+    vis, masques, masquees = depot.sources_visibles(ctx), depot.objets_masques(ctx), depot.revisions_masquees(ctx)
     codes = {}
     d: dict = {"format": "coldcase-export/1", "dossier": {"code": ctx.case.code, "question": ctx.case.question, "fuseau": ctx.case.fuseau, "langue": ctx.case.langue, "revision": ctx.case.revision, "fictif": ctx.case.fictif},
                "cree_le": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "pieces": [], "objets": [], "liens": [], "operations": []}
@@ -37,13 +37,13 @@ def exhaustif(ctx: Ctx) -> bytes:
     codes |= {o.id: o.code for o in os}
     for o in os:
         d["objets"].append({"code": o.code, "categorie": o.categorie, "module": o.module, "titre": o.titre, "etat": o.etat, "a_reexaminer": o.a_reexaminer,
-                            "revisions": [{"rev": r.rev, "etat": r.etat, "origine": r.origine, "motif": r.motif, "le": r.cree_le.isoformat(), "donnees": {k: v for k, v in r.donnees.items() if k != "chemin"}}
-                                          for r in ctx.db.scalars(select(Revision).where(Revision.objet_id == o.id).order_by(Revision.rev))]})
+                            "revisions": [{"rev": r.rev, "etat": r.etat, "origine": r.origine, "motif": r.motif, "le": r.cree_le.isoformat(), "donnees": {k: v for k, v in r.donnees.items() if k not in exports.INTERNES}}
+                                          for r in ctx.db.scalars(select(Revision).where(Revision.objet_id == o.id).order_by(Revision.rev)) if (o.id, r.rev) not in masquees]})
     for li in ctx.db.scalars(select(Lien).where(Lien.case_id == ctx.case.id)):
         cible = li.cible_objet or li.cible_source
-        if li.objet_id in codes and cible in codes:
+        if li.objet_id in codes and cible in codes and (li.objet_id, li.objet_rev) not in masquees:
             d["liens"].append({"de": codes[li.objet_id], "rev": li.objet_rev, "vers": codes[cible], "vers_rev": li.cible_rev, "nature": li.nature})
-    d["operations"] = [{"operation": e.operation, "etat": e.etat, "motif": e.motif, "sorties": e.sorties} for e in ctx.db.scalars(select(OperationMethode).where(OperationMethode.case_id == ctx.case.id).order_by(OperationMethode.operation))]
+    d["operations"] = [{k: e[k] for k in ("operation", "etat", "motif", "sorties")} for e in [*cadre.etats(ctx).values(), *cadre.etats(ctx, annexe=True).values()] if e["etat"] != "a_traiter"]
     return json.dumps(d, ensure_ascii=False, indent=1).encode()
 
 

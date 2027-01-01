@@ -8,14 +8,17 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select
 
 from backend.api.commun import Administration, Cle, Db, Decision, Ecriture, Lecture, Utilisateur, idempotent
 from backend.documents import importer as imp
-from backend.domain import tests_geles
+from backend.documents import pieces
+from backend.domain import droits, tests_geles
 from backend.domain.contexte import Ctx
-from backend.domain.erreurs import Conflit, Introuvable, Invalide
+from backend.domain.erreurs import CitationInvalide, Conflit, Introuvable, Invalide
+from backend.domain.objets import etat_direct
+from backend.reports import exports
 from backend.storage import depot, fichiers
 from backend.storage.models import Acquisition, Case, CaseMember, Contenu, Evenement, Reserve, Source, Unite, User
 
@@ -44,6 +47,14 @@ class DossierModif(BaseModel):
     mode_traitement: Literal["local", "distant"] | None = None
     politiques: dict | None = None
     revision_base: int
+
+    @field_validator("politiques")
+    @classmethod
+    def _conservation(cls, v):
+        j = (v or {}).get("conservation_jours")
+        if j is not None and (isinstance(j, bool) or not isinstance(j, int) or not 1 <= j <= 36500):
+            raise ValueError("conservation_jours : nombre de jours entre 1 et 36500")
+        return v
 
 
 def _dossier(c: Case, role: str) -> dict:
@@ -152,7 +163,8 @@ def _garder_un_responsable(ctx: Ctx, u: User, role: str | None) -> None:
 # --- Pièces ----------------------------------------------------------------------------------------
 
 def presenter_source(ctx: Ctx, s: Source) -> dict:
-    codes = {x.id: x.code for x in ctx.db.scalars(select(Source).where(Source.id.in_([i for i in (s.parent_id, s.precedente_id) if i])))}
+    vis = depot.sources_visibles(ctx)
+    codes = {x.id: x.code for x in ctx.db.scalars(select(Source).where(Source.id.in_([i for i in (s.parent_id, s.precedente_id) if i in vis])))}
     c = ctx.db.get(Contenu, s.contenu_id) if s.contenu_id else None
     return {"code": s.code, "titre": s.titre, "support": s.support, "etat": s.etat, "cote": s.cote, "producteur": s.producteur,
             "date_document": s.date_document, "langue": s.langue, "droit": s.droit, "transmissible": s.transmissible,
@@ -175,7 +187,9 @@ def sources(ctx: Lecture) -> dict:
 
 @router.post("/cases/{case}/imports", status_code=201)
 def importer(ctx: Ecriture, cle: Cle, fichier: Annotated[UploadFile, File()], infos: Annotated[str, Form()] = "{}") -> dict:
-    """`infos` : JSON des métadonnées (titre, droit, parent, precedente, reserver…)."""
+    """`infos` : JSON des métadonnées (titre, droit, parent, precedente, reserver, non_lue…).
+
+    `non_lue` accompagne `reserver` : le déposant déclare ne pas avoir pris connaissance du contenu. Sans elle, il est réputé l'avoir vu."""
     try:
         d = json.loads(infos)
         permis = set(imp.Depot.__dataclass_fields__) - {"nom", "cle"}
@@ -197,6 +211,7 @@ def piece(source: str, ctx: Lecture) -> dict:
 @router.get("/cases/{case}/sources/{source}/original")
 def original(source: str, ctx: Lecture) -> FileResponse:
     s = depot.source(ctx, source)
+    depot.constater_ouverture(ctx, s.id)
     c = ctx.db.get(Contenu, s.contenu_id)
     # Affichage direct pour les seuls types passifs ; tout le reste se télécharge.
     passif = c.mime in ("application/pdf", "image/png", "image/jpeg", "audio/x-wav", "audio/wav", "video/mp4")
@@ -208,6 +223,7 @@ def original(source: str, ctx: Lecture) -> FileResponse:
 def unites(source: str, ctx: Lecture, rev: int | None = None, depuis: Annotated[int, Query(ge=0)] = 0,
            limite: Annotated[int, Query(ge=1, le=500)] = 200, type: str | None = None) -> dict:
     s = depot.source(ctx, source)
+    depot.constater_ouverture(ctx, s.id)
     q = select(Unite).where(Unite.source_id == s.id, Unite.transcription_rev == (rev or s.transcription_rev), Unite.numero > depuis)
     if type:
         q = q.where(Unite.type == type)
@@ -240,6 +256,7 @@ def citation(ref: str, ctx: Lecture) -> dict:
         ex = depot.citer(ctx, ref)
     if ex.source_id not in depot.sources_visibles(ctx):
         raise Introuvable("Passage introuvable ou non accessible.")
+    depot.constater_ouverture(ctx, ex.source_id)
     a, b = ctx.db.get(Unite, ex.unite_debut), ctx.db.get(Unite, ex.unite_fin)
     voisins = ctx.db.scalars(select(Unite).where(Unite.source_id == ex.source_id, Unite.transcription_rev == ex.transcription_rev, Unite.type == a.type,
                                                  Unite.numero.between(a.numero - 3, b.numero + 3)).order_by(Unite.numero))
@@ -252,13 +269,51 @@ def citation(ref: str, ctx: Lecture) -> dict:
             "contexte": [{"repere": u.repere, "numero": u.numero, "texte": u.texte, "cite": a.numero <= u.numero <= b.numero} for u in voisins]}
 
 
+class Effacement(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirmation: str = Field(description="Code de la pièce, recopié par le responsable")
+    motif: str = Field(min_length=5)
+
+
+@router.get("/cases/{case}/sources/{source}/effacement")
+def apercu_effacement(source: str, ctx: Decision) -> dict:
+    """Ce que supprimerait l'effacement d'une pièce déjà retirée, en nombres."""
+    return pieces.apercu_effacement(ctx, source)
+
+
+@router.post("/cases/{case}/sources/{source}/effacement")
+def effacer(source: str, e: Effacement, ctx: Decision) -> dict:
+    """Suppression définitive d'une pièce retirée et de ses dérivés. Les sauvegardes et les exports antérieurs ne sont pas touchés."""
+    return pieces.effacer(ctx, source, e.confirmation, e.motif)
+
+
+class Conservation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    jours: int | None = Field(ge=1, le=36500, description="Durée en jours depuis la réception ; null pour aucune durée")
+    motif: str = Field(min_length=3)
+
+
+@router.get("/cases/{case}/conservation")
+def conservation(ctx: Lecture) -> dict:
+    return pieces.conservation(ctx)
+
+
+@router.put("/cases/{case}/conservation")
+def fixer_conservation(c: Conservation, ctx: Administration) -> dict:
+    return pieces.fixer_conservation(ctx, c.jours, c.motif)
+
+
 # --- Objets citables -------------------------------------------------------------------------------
+
+def _publiques(donnees: dict) -> dict:
+    return {k: x for k, x in donnees.items() if k not in exports.INTERNES}
+
 
 def presenter_objet(v: depot.Vue) -> dict:
     o = v.objet
     return {"code": o.code, "categorie": o.categorie, "module": o.module, "titre": o.titre, "etat": o.etat, "rev": v.revision.rev,
             "rev_courante": o.rev, "a_reexaminer": o.a_reexaminer, "motif_reexamen": o.motif_reexamen, "origine": v.revision.origine,
-            "donnees": {k: x for k, x in v.donnees.items() if k != "chemin"}, "modifie_le": v.revision.cree_le.isoformat()}
+            "donnees": _publiques(v.donnees), "modifie_le": v.revision.cree_le.isoformat()}
 
 
 def _liste(cat: str):
@@ -274,14 +329,14 @@ for _chemin, _cat in CATEGORIES.items():
 
 @router.get("/cases/{case}/objects/{code}")
 def objet(code: str, ctx: Lecture, rev: int | None = None) -> dict:
-    return {**presenter_objet(depot.objet(ctx, code, rev=rev)), "dependances": depot.dependances(ctx, code)}
+    return {**presenter_objet(depot.objet(ctx, code, rev=rev)), "dependances": depot.dependances(ctx, code, rev)}
 
 
 @router.get("/cases/{case}/objects/{code}/revisions")
 def revisions_objet(code: str, ctx: Lecture) -> list[dict]:
     noms = {u.id: u.nom for u in ctx.db.scalars(select(User))}
     return [{"rev": r.rev, "etat": r.etat, "motif": r.motif, "origine": r.origine, "auteur": noms.get(r.auteur_id), "le": r.cree_le.isoformat(),
-             "donnees": {k: x for k, x in r.donnees.items() if k != "chemin"}} for r in depot.historique(ctx, code)]
+             "donnees": _publiques(r.donnees), "auteur_origine": r.auteur_origine} for r in depot.historique(ctx, code)]
 
 
 class RevisionObjet(BaseModel):
@@ -291,14 +346,52 @@ class RevisionObjet(BaseModel):
     motif: str = Field(min_length=3)
 
 
+# Ce qui se révise directement. Le reste (J, CALC, MOD, EXP, LOT, AUT, PISTE…) a son action propre.
+REVISABLES = {"A", "G", "E", "D", "H", "T", "ENT", "HOR", "SCENE", "MEDIA", "OBJ", "ENTR", "CORPUS", "VAR", "CONF", "CONCL"}
+
+
+def _appuis(categorie: str, d: dict) -> set[tuple[str, str]]:
+    """Références qui fondent un contenu typé. Quand elles changent, les dépendances suivent."""
+    ls = {"A": [(d.get("citation"), "derivation"), (d.get("famille"), "famille")], "G": [(x, "famille") for x in (d.get("origine"), *(d.get("membres") or []))],
+          "E": [(x, "derivation") for x in (d.get("horloge"), *(d.get("assertions") or []))], "D": [(d.get("a1"), "contradiction"), (d.get("a2"), "contradiction"), (d.get("test"), "derivation")],
+          "T": [(x, "derivation") for x in d.get("hypotheses") or []]}.get(categorie, [])
+    return {(r, n) for r, n in ls if r}
+
+
+def _citation(ctx: Ctx, courant: dict, d: dict) -> dict:
+    """Repère canonique et texte relus sur le support. Ce que le client envoie comme extrait n'est jamais retenu."""
+    try:
+        ex = depot.citer(ctx, str(d["citation"]))
+    except CitationInvalide:
+        if d["citation"] != courant["citation"]:
+            raise
+        return {**d, "extrait": courant["extrait"]}   # repris d'un registre, jamais vérifié : rien ne change
+    garde = ex.ref == courant["citation"] and depot._contient(ex.texte, courant["extrait"])   # extrait plus court que le passage
+    return {**d, "citation": ex.ref, "extrait": courant["extrait"] if garde else ex.texte}
+
+
 @router.post("/cases/{case}/objects/{code}/revisions", status_code=201)
 def reviser(code: str, r: RevisionObjet, ctx: Ecriture) -> dict:
+    """Révision directe. Le texte cité est recalculé, et les états de décision sont réservés au responsable."""
     v = depot.objet(ctx, code)
-    if v.objet.categorie in ("J", "CALC", "MOD", "EXP"):
+    cat, courant = v.objet.categorie, v.donnees
+    if cat not in REVISABLES:
         raise Invalide("Cet élément ne se modifie pas directement.")
-    if v.objet.categorie == "T" and r.etat == "gele":
+    if cat == "T" and v.objet.etat != "gele" and r.etat == "gele":
         raise Invalide("Le gel passe par son action dédiée.")
-    return presenter_objet(depot.reviser(ctx, code, r.donnees, rev_base=r.rev_base, etat=r.etat, motif=r.motif))
+    d = depot._valider(cat, r.donnees)
+    if cat == "A":
+        d = _citation(ctx, courant, d)
+    if cat == "T" and courant["qualification"] == "retrospective":
+        d["qualification"] = "retrospective"
+    decideur = droits.DECIDER in droits.PERMISSIONS[ctx.role]
+    etat = etat_direct(cat, v.objet.etat, r.etat, decideur, d != courant) if v.objet.etat != "gele" else r.etat
+    deps, avant, apres = None, _appuis(cat, courant), _appuis(cat, d)
+    if avant != apres:
+        otes = {x for x, _ in avant - apres}
+        deps = [depot.Dep(x["ref"], x["nature"]) for x in depot.dependances(ctx, code) if x["nature"] != "mention" and x["ref"] not in otes]
+        deps += [depot.Dep(x, n) for x, n in sorted(apres - avant)]
+    return presenter_objet(depot.reviser(ctx, code, d, rev_base=r.rev_base, etat=etat, motif=r.motif, deps=deps))
 
 
 class Gel(BaseModel):
@@ -308,6 +401,18 @@ class Gel(BaseModel):
 @router.post("/cases/{case}/tests/{test}/freeze")
 def geler(test: str, g: Gel, ctx: Decision, cle: Cle) -> dict:
     return idempotent(ctx, f"gel:{test}", cle, lambda: tests_geles.geler(ctx, test, g.rev_base))
+
+
+class Resultat(BaseModel):
+    issue: Literal["favorable", "defavorable", "inexploitable"]
+    retour: str = Field(min_length=3, max_length=4000, description="Ce que montre la pièce, avec son repère")
+    rev_base: int | None = None
+
+
+@router.post("/cases/{case}/tests/{test}/resultat")
+def resultat(test: str, r: Resultat, ctx: Decision, cle: Cle) -> dict:
+    """Consigne l'issue d'une prédiction gelée, sans toucher à ce qui avait été prévu."""
+    return idempotent(ctx, f"resultat:{test}", cle, lambda: tests_geles.consigner_resultat(ctx, test, r.issue, r.retour, r.rev_base))
 
 
 @router.post("/cases/{case}/holds/{hold}/release")

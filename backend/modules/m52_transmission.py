@@ -10,7 +10,7 @@ from backend.domain import droits
 from backend.domain.erreurs import EnAttente, Invalide
 from backend.modules import cadre
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
-from backend.reports import expurgation, exports, sauvegarde
+from backend.reports import expurgation, exports, rapport, sauvegarde
 from backend.storage import depot
 from backend.storage.models import Couverture, Objet, Source
 
@@ -79,12 +79,13 @@ def produire(op: Op, e: Produire) -> Sortie:
         op.dependre(x.code)
     b = sauvegarde.tampon()
     man = sauvegarde.sauvegarder(ctx, b)
-    a = exports.conserver(ctx, "archive_de_reprise", "zip", b.getvalue(), deps=[], expurge=False, infos={"manifeste": man})
+    a = exports.conserver(ctx, "archive_de_reprise", "zip", b.getvalue(), deps=rapport.sources_citees(ctx), expurge=False,
+                         infos={"fichiers": len(man["fichiers"]), "complete": man["complete"], "exclusions": man["exclusions"]})
     op.dependre(a.code, "perimetre")
     absents = [f["piece"] for f in man["fichiers"] if f.get("absent")]
-    return Sortie({"archive": {"code": a.code, "sha256": a.donnees["sha256"], "taille": a.donnees["taille"], "fichiers": len(man["fichiers"]), "revision": man["revision"], "complete": man["complete"]}, "synthese": exp},
+    return Sortie({"archive": {"code": a.code, "sha256": a.donnees["sha256"], "taille": a.donnees["taille"], "fichiers": len(man["fichiers"]), "revision": man["revision"], "complete": man["complete"], "exclusions": man["exclusions"]}, "synthese": exp},
                   "partielle" if absents else "realisee", "Pièces absentes de l'archive : " + ", ".join(map(str, absents)) if absents else "",
-                  ["L'archive contient les pièces et les décisions : accès restreint, à protéger par l'opérateur."] + (["La synthèse expurgée est une proposition à relire."] if exp else []))
+                  ["L'archive contient les pièces et les décisions : accès restreint, à protéger par l'opérateur."] + ([f"{n} pièce(s) que vous ne voyez pas n'y figurent pas. La sauvegarde intégrale se fait depuis l'installation."] if (n := man["exclusions"]["pieces"]) else []) + (["La synthèse expurgée est une proposition à relire."] if exp else []))
 
 
 class Reprendre(Entree):

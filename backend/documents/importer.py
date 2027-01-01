@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from backend.domain import droits
 from backend.domain.contexte import Ctx
-from backend.domain.erreurs import Invalide
+from backend.domain.erreurs import Conflit, Invalide
 from backend.storage import depot, fichiers
 from backend.storage.models import (
     Acquisition,
@@ -40,6 +40,7 @@ class Depot:
     nature_version: str = "original_recu"
     reserver: bool = False
     motif_reserve: str = ""
+    non_lue: bool = False                # le déposant déclare ne pas avoir pris connaissance de la pièce réservée
     cle: str | None = None
 
 
@@ -56,12 +57,14 @@ NATURES = ("original_recu", "original", "reproduction", "scan", "transcription",
 
 
 def _controler(d: Depot) -> None:
-    for champ, type_ in (("droit", str), ("nature_version", str), ("transmissible", bool), ("reserver", bool), ("motif_reserve", str)):
+    for champ, type_ in (("droit", str), ("nature_version", str), ("transmissible", bool), ("reserver", bool), ("motif_reserve", str), ("non_lue", bool)):
         if not isinstance(getattr(d, champ), type_):
             raise Invalide("Métadonnées d'import invalides.", champ=champ)
     for champ in ("titre", "detenteur", "provenance", "cote", "producteur", "date_document", "langue", "parent", "precedente"):
         if not isinstance(getattr(d, champ), (str, type(None))):
             raise Invalide("Métadonnées d'import invalides.", champ=champ)
+    if d.non_lue and not d.reserver:
+        raise Invalide("La déclaration « non lue » ne concerne qu'une pièce déposée sous réserve.", champ="non_lue")
     if d.droit not in _DROITS:
         raise Invalide("Droit d'usage inconnu.", champ="droit", admis=list(_DROITS))
     if d.nature_version not in NATURES:
@@ -106,26 +109,33 @@ def importer(ctx: Ctx, flux: BinaryIO, d: Depot) -> dict:
         if d.cle:
             a = ctx.db.scalar(select(Acquisition).where(Acquisition.case_id == ctx.case.id, Acquisition.cle == d.cle))
             if a is not None:
-                s = ctx.db.get(Source, a.source_id)
+                s, deja = ctx.db.get(Source, a.source_id), ctx.db.get(Contenu, a.contenu_id)
+                if a.par != (ctx.user.id if ctx.user else None) or deja is None or deja.sha256 != sha:
+                    raise Conflit("Cette clé d'idempotence a déjà servi pour un autre dépôt. Employez une nouvelle clé.")
                 return {"source": s.code, "nouveau": False, "rejoue": True, "etat": s.etat}
         if taille == 0:
             raise Invalide("Fichier vide.")
         c = ctx.db.scalar(select(Contenu).where(Contenu.case_id == ctx.case.id, Contenu.sha256 == sha))
-        if c is not None:
-            s = ctx.db.scalar(select(Source).where(Source.contenu_id == c.id).order_by(Source.cree_le).limit(1))
+        jumelles = list(ctx.db.scalars(select(Source).where(Source.contenu_id == c.id).order_by(Source.cree_le))) if c is not None else []
+        s = next((x for x in jumelles if x.id in depot.sources_visibles(ctx) or (x.etat in ("quarantaine", "retire") and x.id not in ctx._secretes)), None)
+        if s is not None:
             _acquerir(ctx, s, c, d)
             depot.evenement(ctx, "acquisition", {"source": s.code, "doublon": True})
-            visible = s.id in depot.sources_visibles(ctx)
-            # Un doublon d'une pièce réservée ne révèle rien de plus que sa réserve.
-            etat = s.etat if visible or s.etat == "quarantaine" else "reserve"
-            r = {"source": s.code, "nouveau": False, "rejoue": False, "etat": etat}
-            if d.reserver and visible:
+            r = {"source": s.code, "nouveau": False, "rejoue": False, "etat": s.etat}
+            if s.etat == "retire":
+                r["avertissements"] = [f"{s.code} a été retirée du dossier. Seul un responsable peut la rétablir."]
+            elif d.reserver and s.etat != "quarantaine":
                 r["avertissements"] = [f"Ces octets sont déjà lisibles dans {s.code} : la réserve demandée n'a pas d'effet."]
             return r
-        mime = detecter(attente, d.nom)
-        c = Contenu(case_id=ctx.case.id, sha256=sha, taille=taille, mime=mime, chemin=fichiers.finaliser(ctx.case.id, attente))
-        ctx.db.add(c)
-        ctx.db.flush()
+        # Les mêmes octets sont dans une pièce confidentielle pour ce déposant : le dépôt suit son cours, sans le lui dire.
+        # Il connaît donc ce contenu, ce que le gel d'une prédiction doit savoir.
+        for x in jumelles:
+            if not d.non_lue:
+                depot.constater_ouverture(ctx, x.id)
+        if c is None:
+            c = Contenu(case_id=ctx.case.id, sha256=sha, taille=taille, mime=detecter(attente, d.nom), chemin=fichiers.finaliser(ctx.case.id, attente))
+            ctx.db.add(c)
+            ctx.db.flush()
         code = depot.prochain_code(ctx.db, ctx.case.id, "S", Source, Source.code)
         s = Source(case_id=ctx.case.id, code=code, titre=d.titre or d.nom, contenu_id=c.id, cote=d.cote, producteur=d.producteur,
                    date_document=d.date_document, langue=d.langue, droit=d.droit, transmissible=d.transmissible,
@@ -141,6 +151,12 @@ def importer(ctx: Ctx, flux: BinaryIO, d: Depot) -> dict:
                         code=depot.prochain_code(ctx.db, ctx.case.id, "R", Reserve, Reserve.code))
             ctx.db.add(r)
             ctx.db.flush()
+            if not d.non_lue:
+                depot.constater_ouverture(ctx, s.id)
+            depot.avancer_revision(ctx)
+            # La décision nomme la réserve, jamais la pièce, son titre ni le motif saisi.
+            depot.journaliser(ctx, objet=r.code, avant=None, apres="reservee", motif="mise en réserve d'une pièce",
+                              decision="dépôt déclaré sans lecture du contenu" if d.non_lue else "contenu réputé connu du déposant")
             depot.evenement(ctx, "reserve", {"reserve": r.code})
             ctx.oublier_droits()
             return {"source": code, "nouveau": True, "rejoue": False, "etat": "reserve", "reserve": r.code}

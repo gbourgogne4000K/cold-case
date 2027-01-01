@@ -45,6 +45,7 @@ def inventorier(op: Op, e: Inventorier) -> Sortie:
         raise Invalide("Renseignements donnés pour des pièces hors de l'inventaire.", pieces=hors)
     registre, manquent, alertes = [], {}, []
     for s in ss:
+        op.dependre(s.code)   # titre, cote et noms de fichier sont recopiés
         c, d = op.ctx.db.get(Contenu, s.contenu_id), declares.get(s.code)
         acq = list(op.ctx.db.scalars(select(Acquisition).where(Acquisition.source_id == s.id).order_by(Acquisition.cree_le)))
         ligne = {"source": s.code, "titre": s.titre, "format": c.mime, "producteur": s.producteur, "date": s.date_document, "cote": s.cote,

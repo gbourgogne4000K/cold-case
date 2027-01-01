@@ -20,11 +20,12 @@ from backend.analysis.exact import exact, rendre
 from backend.analysis.temps import secondes_du_jour
 from backend.analysis.trajets import fenetre
 from backend.config import RACINE
-from backend.domain import droits
+from backend.documents.isolement import REGISTRE, Douteux, Protege, isoler
+from backend.domain import droits, objets
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import Conflit, ErreurMetier, Invalide
 from backend.modules import cadre
-from backend.storage import depot
+from backend.storage import depot, fichiers
 from backend.storage.models import Couverture, Source
 
 MODELE = RACINE / "sources" / "Cold-Case-Registre.xlsx"
@@ -63,43 +64,15 @@ def _inverse(d: dict) -> dict:
 
 # --- Lecture ---------------------------------------------------------------------------------------
 
-def _texte(v) -> str | None:
-    """Une cellule en texte, sans perdre zéros, dates ni accents."""
-    if v is None:
-        return None
-    if isinstance(v, bool):
-        return "VRAI" if v else "FAUX"
-    if isinstance(v, (dt.datetime, dt.date, dt.time)):
-        return v.isoformat()
-    if isinstance(v, float):
-        return format(Decimal(repr(v)).normalize(), "f")
-    t = str(v)
-    return t if t.strip() else None
-
-
-def _grilles(nom: str, octets: bytes) -> dict[str, list[list]]:
-    """Onglet vers lignes de (texte, est_formule)."""
-    if octets[:4] == b"PK\x03\x04":
-        z = zipfile.ZipFile(io.BytesIO(octets))
-        if sum(i.file_size for i in z.infolist()) > 200 * 1024 * 1024 or len(z.infolist()) > 2000:
-            raise Invalide("Classeur trop volumineux une fois décompressé.")
-        try:
-            w = openpyxl.load_workbook(io.BytesIO(octets), data_only=False, keep_vba=False, keep_links=False)
-        except Exception:  # noqa: BLE001 - fichier non fiable
-            raise Invalide("Classeur illisible.") from None
-        return {s.title: [[(_texte(c.value), c.data_type == "f") for c in r] for r in s.iter_rows(max_row=min(s.max_row, 5000), max_col=min(s.max_column, 40))] for s in w}
+def _grilles(ctx: Ctx, nom: str, octets: bytes) -> dict[str, list[list]]:
+    """Le fichier est ouvert par un processus séparé, borné en mémoire et en temps. Ici n'arrive que du texte."""
+    attente, _, _ = fichiers.recevoir(ctx.case.id, io.BytesIO(octets))
     try:
-        t = octets.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        t = octets.decode("cp1252", errors="replace")
-    sep = max("\t;,", key=t.split("\n", 1)[0].count)
-    lignes = list(csv.reader(io.StringIO(t), delimiter=sep))[:5000]
-    return {nom.rsplit(".", 1)[0]: [[(_lever(c), False) for c in r] for r in lignes]}
-
-
-def _lever(c: str) -> str | None:
-    """Retire l'apostrophe de neutralisation posée par nos propres exports."""
-    return (c[1:] if c[:1] == "'" and c[1:2] in ACTIFS else c) if c.strip() else None
+        return isoler("classeur", {"chemin": str(attente), "nom": nom}, REGISTRE)
+    except (Douteux, Protege) as err:
+        raise Invalide(f"Registre illisible ou hors limites. {err}") from None
+    finally:
+        attente.unlink(missing_ok=True)
 
 
 def _entetes(lignes: list[list], colonnes: list[str]) -> tuple[int, dict[str, int]] | None:
@@ -114,10 +87,10 @@ def _entetes(lignes: list[list], colonnes: list[str]) -> tuple[int, dict[str, in
     return None
 
 
-def lire(nom: str, octets: bytes, correspondance: dict[str, dict[str, str]] | None = None) -> dict:
+def lire(ctx: Ctx, nom: str, octets: bytes, correspondance: dict[str, dict[str, str]] | None = None) -> dict:
     """Repère les onglets et les colonnes par leur nom. `correspondance` : {onglet: {colonne attendue: en-tête du fichier}}."""
     res, ignores = {}, []
-    grilles = _grilles(nom, octets)
+    grilles = _grilles(ctx, nom, octets)
     for titre, lignes in grilles.items():
         cible = next((o for o in ONGLETS if _cle(o) == _cle(titre)), None)
         candidats = [cible] if cible else list(ONGLETS) if len(grilles) == 1 else []
@@ -267,7 +240,7 @@ def _convertir(o: str, v: dict) -> dict:
 def apercu(ctx: Ctx, nom: str, octets: bytes, correspondance: dict | None = None) -> dict:
     """Zone temporaire : un objet LOT. Aucune pièce, assertion ou dépendance n'est créée ici."""
     ctx.exiger(droits.ECRIRE)
-    lu = lire(nom, octets, correspondance)
+    lu = lire(ctx, nom, octets, correspondance)
     lignes, vus = [], {}
     for o in ONGLETS:
         for x in lu["onglets"].get(o, {}).get("lignes", []):
@@ -293,6 +266,17 @@ def apercu(ctx: Ctx, nom: str, octets: bytes, correspondance: dict | None = None
     return {"lot": v.code, "nombres": n, "ignores": lu["ignores"], "colonnes_absentes": v.donnees["colonnes_absentes"], "lignes": lignes}
 
 
+# Même phrase que l'élément soit visible ou non : elle ne dit pas ce qui occupe le numéro.
+INDISPONIBLE = "Le numéro {} n'est pas disponible dans ce dossier. Attribuez-en un autre dans le registre."
+
+
+def _pris(ctx: Ctx) -> set[str]:
+    """Codes occupés, visibles ou non."""
+    from backend.storage.models import Objet
+    return {*ctx.db.scalars(select(Source.code).where(Source.case_id == ctx.case.id)),
+            *ctx.db.scalars(select(Objet.code).where(Objet.case_id == ctx.case.id, Objet.categorie.notin_(("J", "JR"))))}
+
+
 def _existe(ctx: Ctx, code: str) -> bool:
     try:
         depot.source(ctx, code) if code[0] == "S" and code[1:].isdigit() else depot.objet(ctx, code)
@@ -303,14 +287,12 @@ def _existe(ctx: Ctx, code: str) -> bool:
 
 def _references(ctx: Ctx, lignes: list[dict]) -> None:
     """Conflits de code, puis références absentes jusqu'au point fixe : aucune dépendance fantôme ne survit."""
-    from backend.storage.models import Objet
-    pris = {**{c: "S" for c in ctx.db.scalars(select(Source.code).where(Source.case_id == ctx.case.id))},
-            **{c: k for c, k in ctx.db.execute(select(Objet.code, Objet.categorie).where(Objet.case_id == ctx.case.id, Objet.categorie.notin_(("J", "JR"))))}}
+    pris = _pris(ctx)
     for x in lignes:
         if x["etat"] == "valide" and x.get("code") in pris and x["onglet"] != "Journal":
             meme = _identique(ctx, x)
             x["etat"] = "deja_present" if meme else "conflit"
-            x["motifs"].append("Déjà au dossier, à l'identique." if meme else f"{x['code']} existe déjà avec un autre contenu.")
+            x["motifs"].append("Déjà au dossier, à l'identique." if meme else INDISPONIBLE.format(x["code"]))
     while True:
         dispo = {x["code"] for x in lignes if x["etat"] in ("valide", "deja_present") and x.get("code")}
         perdu = False
@@ -355,9 +337,15 @@ def integrer(ctx: Ctx, lot: str) -> dict:
     ctx.origine = "import"
     crees: list[str] = []
     try:
+        pris = _pris(ctx)
         for x in lignes:  # un code pris depuis l'aperçu bloque tout : on recommence l'aperçu
-            if x.get("code") and x["onglet"] != "Journal" and _existe(ctx, x["code"]):
-                raise Conflit(f"{x['code']} a été créé depuis l'aperçu. Refaites l'aperçu.")
+            if x.get("code") and x["onglet"] != "Journal" and x["code"] in pris:
+                raise Conflit(INDISPONIBLE.format(x["code"]) + " Refaites l'aperçu.")
+        decideur = droits.DECIDER in droits.PERMISSIONS.get(ctx.role or "", ())
+        for x in lignes:  # un registre n'apporte pas une décision que son auteur ne peut pas prendre
+            cat = {"Assertions": "A", "Hypothèses": "H", "Tests": "T"}.get(x["onglet"])
+            if cat and not decideur and x["contenu"]["etat"] in objets.ETATS_DECISION[cat]:
+                x["contenu"] = {**x["contenu"], "etat": objets.ETAT_A_REVOIR[cat]}
         par = {o: [x["contenu"] for x in lignes if x["onglet"] == o] for o in ONGLETS}
         for c in par["Sources"]:
             s = Source(case_id=ctx.case.id, code=c["code"], titre=c["titre"], etat="recu", droit="mention", nature_version="mention", support="mention",
@@ -373,6 +361,8 @@ def integrer(ctx: Ctx, lot: str) -> dict:
             if re.fullmatch(r"G\d+", f) and not _existe(ctx, f):
                 familles.setdefault(f, []).append(c)
         for g, cs in familles.items():
+            if g in pris:
+                raise Conflit(INDISPONIBLE.format(g))
             depot.creer(ctx, "G", {"description": f"Famille {g} du registre", "origine": cs[0]["source"], "membres": [f"{c['source']}:{c['repere']}" for c in cs], "certitude": "possible", "justification": f"Regroupement déclaré dans le registre {lot}"},
                         code=g, titre=f"Famille {g}", deps=list(dict.fromkeys(c["source"] for c in cs)), motif=f"registre {lot}", journal=False)
             crees.append(g)
@@ -405,7 +395,9 @@ def integrer(ctx: Ctx, lot: str) -> dict:
     finally:
         ctx.origine = avant
     bilan = {"lot": lot, "integres": len(crees), "codes": crees, "ecartes": [{"onglet": x["onglet"], "ligne": x["ligne"], "etat": x["etat"], "motifs": x["motifs"]} for x in v.donnees["lignes"] if x["etat"] != "valide"]}
-    depot.reviser(ctx, lot, {**v.donnees, "bilan": bilan}, etat="integre", motif=f"{len(crees)} éléments intégrés", propager_impacts=False)
+    # Le lot garde les lignes reçues, extraits compris : il suit désormais les droits des pièces qu'il a créées ou citées.
+    sources = sorted({c["source"] for c in par["Assertions"]} | {c["code"] for c in par["Sources"]})
+    depot.reviser(ctx, lot, {**v.donnees, "bilan": bilan}, etat="integre", motif=f"{len(crees)} éléments intégrés", propager_impacts=False, deps=sources)
     return bilan
 
 
@@ -446,7 +438,8 @@ def tables(ctx: Ctx) -> tuple[dict[str, list[list]], list[str]]:
         u = next((x for x in ("page", "ligne", "image") if x in par), None)
         n = lambda et: plages.compter(plages.union(par[u].get(et, []))) if u else None  # noqa: B023, E731
         trous = plages.difference(par[u].get("recu", []), par[u].get("verifie", [])) if u else []
-        res["Sources"].append([s.code, g[0] if g else "?", prov, str(s.transcription_rev), inv[u] if u else "Pièce", n("recu"), n("indexe"), n("examine"), n("verifie"),
+        # « Attendu » est le volume annoncé par un bordereau. Sans annonce, il reste vide : le nombre reçu ne le remplace pas.
+        res["Sources"].append([s.code, g[0] if g else "?", prov, str(s.transcription_rev), inv[u] if u else "Pièce", n("attendu") if u and "attendu" in par[u] else None, n("indexe"), n("examine"), n("verifie"),
                                "À vérifier : " + ", ".join(f"{a} à {b}" for a, b in trous[:20]) if trous else None, "Actif"])
     for a in depot.lister(ctx, "A"):
         d = a.donnees

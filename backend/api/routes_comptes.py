@@ -8,7 +8,7 @@ from sqlalchemy import func, select, text
 from backend.api.commun import COOKIE, Db, Utilisateur, verifier_origine
 from backend.config import config
 from backend.domain import comptes
-from backend.domain.erreurs import Interdit, Introuvable
+from backend.domain.erreurs import Interdit, Introuvable, Invalide
 from backend.storage.depot import auditer
 from backend.storage.models import SessionWeb, User
 
@@ -97,6 +97,10 @@ def activer(uid: str, a: Activation, db: Db, user: Utilisateur) -> dict:
     u = next((x for x in db.scalars(select(User)) if str(x.id) == uid), None)
     if u is None:
         raise Introuvable("Compte introuvable.")
+    if not a.actif and u.admin_technique:
+        db.execute(text("select pg_advisory_xact_lock(730)"))
+        if not db.scalar(select(func.count()).select_from(User).where(User.admin_technique, User.actif, User.id != u.id)):
+            raise Invalide("C'est le dernier administrateur actif : nommez-en un autre avant de le désactiver.")
     u.actif = a.actif
     if not a.actif:
         for s in db.scalars(select(SessionWeb).where(SessionWeb.user_id == u.id)):

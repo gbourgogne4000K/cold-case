@@ -97,11 +97,12 @@ def geler(op: Op, e: Geler) -> Sortie:
         op.reviser(v.code, {**v.donnees, "qualification": "retrospective"}, motif="résultat déjà connu")
     g = tests_geles.geler(ctx, s3["test"])
     op.dependre(s3["test"])
+    motif = g["motif_qualification"] or ("Résultat déjà connu, selon votre déclaration." if g["qualification"] == "retrospective" else None)
     exposes = [x.lecteur for x in db.scalars(select(Exposition).where(Exposition.case_id == ctx.case.id, Exposition.source_id == r.source_id,
                                                                      Exposition.statut.in_(("constatee", "declaree", "informee"))))] if r else []
-    return Sortie({"test": g["code"], "rev_gelee": g["rev"], "qualification": g["qualification"], "reserve": s2["reserve"],
+    return Sortie({"test": g["code"], "rev_gelee": g["rev"], "qualification": g["qualification"], "motif_qualification": motif, "reserve": s2["reserve"],
                    "nombre_de_lecteurs_exposes": len(set(exposes)) + len(e.lecteurs_exposes) * (r is None)},
-                  alertes=["Raisonnement rétrospectif : cherchez un contrôle indépendant."] if g["qualification"] == "retrospective" else [])
+                  alertes=[f"Raisonnement rétrospectif : {motif} Cherchez un contrôle indépendant."] if g["qualification"] == "retrospective" else [])
 
 
 class Rivale(Entree):

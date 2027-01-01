@@ -6,10 +6,11 @@ import io
 
 from backend.domain import droits
 from backend.domain.contexte import Ctx
-from backend.domain.erreurs import EnAttente, Interdit, Invalide
+from backend.domain.erreurs import EnAttente, Interdit, Introuvable, Invalide
 from backend.storage import depot, fichiers
 from backend.storage.depot import Dep
 
+INTERNES = ("chemin", "manifeste")   # emplacement du fichier et contenu détaillé d'une archive : jamais rendus par les routes
 TYPES = {"zip": "application/zip", "md": "text/markdown; charset=utf-8", "pdf": "application/pdf", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
          "json": "application/json", "csv": "text/csv; charset=utf-8"}
 
@@ -31,7 +32,9 @@ def lire(ctx: Ctx, code: str) -> tuple[bytes, str, str]:
         raise Invalide(f"{code} n'est pas un export.")
     d = v.donnees
     if v.objet.a_reexaminer:
-        raise EnAttente(f"{code} est périmé : {v.objet.motif_reexamen}. Produisez une nouvelle version.")
+        raise EnAttente(f"{code} est périmé : {v.objet.motif_reexamen or 'une pièce a changé'}. Produisez une nouvelle version.")
+    if not d.get("chemin") or not fichiers.du_dossier(ctx.case.id, d["chemin"]):
+        raise Introuvable(f"Le fichier de {code} n'est pas dans cette copie du dossier. Produisez un nouvel export.")
     o = fichiers.ouvrir(d["chemin"]).read_bytes()
     if hashlib.sha256(o).hexdigest() != d["sha256"]:
         raise Interdit("Le fichier conservé a été altéré.")

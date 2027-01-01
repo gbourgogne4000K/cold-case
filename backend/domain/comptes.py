@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import math
 import secrets
+import threading
+import time
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
@@ -11,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.config import config
-from backend.domain.erreurs import Conflit, Invalide, NonAuthentifie
+from backend.domain.erreurs import Conflit, Invalide, NonAuthentifie, TropDeTentatives
 from backend.storage.models import SessionWeb, User
 
 _H = PasswordHasher()
@@ -43,14 +46,45 @@ def _h(jeton: str) -> str:
     return hashlib.sha256(jeton.encode()).hexdigest()
 
 
+# --- Ralentissement des essais. En mémoire : une seule application, et un redémarrage ne rend rien d'autre qu'un essai.
+LIBRES, PLAFOND_S = 5, 60
+_echecs: dict[str, tuple[int, float]] = {}
+_verrou = threading.Lock()
+
+
+def _attente(login: str) -> int:
+    with _verrou:
+        n, le = _echecs.get(login, (0, 0.0))
+    if n < LIBRES:
+        return 0
+    return max(0, math.ceil(le + min(2 ** (n - LIBRES), PLAFOND_S) - time.monotonic()))
+
+
+def _noter(login: str, echec: bool) -> None:
+    with _verrou:
+        if not echec:
+            _echecs.pop(login, None)
+            return
+        if len(_echecs) > 10_000:   # des identifiants inventés ne remplissent pas la mémoire
+            seuil = time.monotonic() - 15 * 60
+            for k in [k for k, (_, le) in _echecs.items() if le < seuil] or list(_echecs)[:5_000]:
+                del _echecs[k]
+        _echecs[login] = (_echecs.get(login, (0, 0.0))[0] + 1, time.monotonic())
+
+
 def connecter(db: Session, login: str, mot_de_passe: str) -> tuple[User, str, str]:
-    u = db.scalar(select(User).where(User.login == login.strip().lower()))
+    login = login.strip().lower()[:200]
+    if s := _attente(login):   # même réponse pour un compte qui n'existe pas
+        raise TropDeTentatives(f"Trop d'essais. Réessayez dans {s} seconde(s).", attente_s=s)
+    u = db.scalar(select(User).where(User.login == login))
     try:
         _H.verify(u.mot_de_passe if u else _LEURRE, mot_de_passe)
     except (VerifyMismatchError, InvalidHashError):
         u = None
     if u is None or not u.actif or u.compte_service:
+        _noter(login, True)
         raise NonAuthentifie("Identifiant ou mot de passe incorrect.")
+    _noter(login, False)
     jeton, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(24)
     db.add(SessionWeb(empreinte=_h(jeton), user_id=u.id, csrf=csrf,
                       expire_le=dt.datetime.now(dt.UTC) + dt.timedelta(hours=config().duree_session_h)))

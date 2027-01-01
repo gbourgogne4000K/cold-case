@@ -43,7 +43,7 @@ def test_admin_technique_ne_lit_pas_les_dossiers(compte, client):
 
 
 def test_reserve_invisible_puis_revelee_apres_gel(client):
-    r = client.importer("registre-retard.txt", "MARQUEUR retard de 3 min", reserver=True, titre="MARQUEUR titre")
+    r = client.importer("registre-retard.txt", "MARQUEUR retard de 3 min", reserver=True, non_lue=True, titre="MARQUEUR titre")
     assert r["etat"] == "reserve"
     for ch in ("/sources", "/events", "/revisions", "/operations", "/impacts"):
         assert "MARQUEUR" not in str(client.get(ch)) and "registre" not in str(client.get(ch))

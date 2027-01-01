@@ -19,15 +19,9 @@ from backend.storage import depot
 router = APIRouter(tags=["exports"])
 
 
-def _sans_chemin(v: depot.Vue) -> dict:
-    d = presenter_objet(v)
-    d["donnees"] = {k: x for k, x in d["donnees"].items() if k != "chemin"}
-    return d
-
-
 @router.get("/cases/{case}/exports")
 def liste(ctx: Export) -> list[dict]:
-    return [_sans_chemin(v) for v in depot.lister(ctx, "EXP")]
+    return [presenter_objet(v) for v in depot.lister(ctx, "EXP")]
 
 
 @router.get("/cases/{case}/exports/{code}/fichier")
@@ -40,7 +34,7 @@ def telecharger(code: str, ctx: Export) -> Response:
 def controler(_: Utilisateur, archive: Annotated[UploadFile, File()]) -> dict:
     r = sauvegarde.controler(archive.file)
     m = r.pop("manifeste")
-    return {**r, "code": m["code"], "revision": m["revision"], "cree_le": m["cree_le"], "nombres": m["nombres"]}
+    return {**r, "code": m["code"], "revision": m["revision"], "cree_le": m["cree_le"], "nombres": m["nombres"], "exclusions": m.get("exclusions")}
 
 
 @router.post("/restaurations", status_code=201)
@@ -50,7 +44,8 @@ def restaurer(db: Db, user: Utilisateur, archive: Annotated[UploadFile, File()])
     import uuid
     c = db.get(Case, uuid.UUID(r["dossier"]))
     ctx = Ctx(db, c, user, "responsable")
-    depot.journaliser(ctx, objet=c.code, avant=None, apres="complet" if r["complete"] else "incomplet", motif="restauration de contrôle")
+    depot.journaliser(ctx, objet=c.code, avant=None, apres="complet" if r["complete"] else "incomplet", motif="restauration de contrôle",
+                      consequences="auteurs d'origine, sans compte rattaché : " + ", ".join(r["auteurs_origine"]) if r["auteurs_origine"] else "")
     return {**r, "controles": sauvegarde.verifier_citations(ctx)}
 
 
@@ -86,7 +81,7 @@ def exporter(d: Demande, ctx: Export, cle: Cle) -> dict:
             o, ext = rapport.interne(ctx, d.format), d.format
         v = exports.conserver(ctx, {"registre": "registre_excel", "tables": "tables_ouvertes", "json": "json_exhaustif", "rapport": "rapport_interne"}[d.genre], ext, o,
                               deps=rapport.sources_citees(ctx), expurge=False, infos={"non_representes": perdus})
-        return _sans_chemin(v)
+        return presenter_objet(v)
     return idempotent(ctx, f"export:{d.genre}:{d.format}", cle, faire)
 
 

@@ -372,7 +372,7 @@ def creer(ctx: Ctx, categorie: str, donnees: dict, *, titre: str = "", etat: str
     ctx.db.add(r)
     ctx.db.flush()
     _lier(ctx, o, deps)
-    _mentionner(ctx, o, titre, donnees)
+    _mentionner(ctx, o, titre, donnees, motif)
     if journal and categorie != "J":
         journaliser(ctx, objet=code, avant=None, apres=etat, motif=motif or "création")
     return Vue(o, r)
@@ -418,7 +418,7 @@ def reviser(ctx: Ctx, code: str, donnees: dict, *, rev_base: int | None = None, 
         ctx.db.flush()
     else:
         _lier(ctx, o, deps)
-    _mentionner(ctx, o, o.titre, donnees)
+    _mentionner(ctx, o, o.titre, donnees, motif)
     if journal:
         journaliser(ctx, objet=code, avant=avant, apres=o.etat, motif=motif)
     if propager_impacts:

@@ -66,7 +66,7 @@ def changements(op: Op, e: Changements) -> Sortie:
     neuve = op.source(s1["source"])
     diff, touches = [], []
     if s1["remplace"]:
-        vieille = depot.source(op.ctx, s1["remplace"])
+        vieille = op.source(s1["remplace"])   # son texte est recopié dans les différences
         a, b = _unites(op, vieille), _unites(op, neuve)
         for tag, i1, i2, j1, j2 in SequenceMatcher(None, [_norme(u.texte) for u in a], [_norme(u.texte) for u in b], autojunk=False).get_opcodes():
             if tag != "equal":
@@ -112,11 +112,12 @@ class Suivre(Entree):
 def suivre(op: Op, e: Suivre) -> Sortie:
     s1 = op.section(1)
     ctx = op.ctx
-    departs = [{"source_id": depot.source(ctx, c).id} for c in (s1["remplace"], s1["source"]) if c]
+    departs = [{"source_id": depot.source(ctx, c, visible=False).id} for c in (s1["remplace"], s1["source"]) if c]
     departs += [{"objet_id": depot.objet(ctx, c).objet.id} for c in e.elements]
     departs += [{"objet_id": depot.objet(ctx, x["assertion"]).objet.id} for x in (op.art.sortie(2) or {}).get("sorts", []) if x["devenir"] != "maintenue"]
     propre = op.art.vue.objet.id
     touches: dict[str, dict] = {}
+    masques, caches = depot.objets_masques(ctx), False
     if s1["statut"] not in ("identique_rejoue", "reformate") or e.elements:
         for d in departs:
             for oid in depot.descendants(ctx, **d):
@@ -124,11 +125,15 @@ def suivre(op: Op, e: Suivre) -> Sortie:
                 if oid == propre or o.categorie == "J":
                     continue
                 o.a_reexaminer, o.motif_reexamen = True, e.motif
+                if oid in masques:   # marqué pour ceux qui le voient, jamais nommé ici
+                    caches = True
+                    continue
                 touches[o.code] = {"code": o.code, "categorie": o.categorie, "titre": o.titre}
     intacts = [c for c in s1["etat_precedent"] if c not in touches]
     aretes = [{"de": x["ref"].split("@")[0], "vers": c} for c in touches for x in depot.dependances(ctx, c)]
-    return Sortie({"touches": [touches[c] for c in sorted(touches)], "liens": aretes, "inchanges": intacts},
-                  alertes=[] if touches else ["Aucun élément du dossier ne dépend de ce changement."])
+    return Sortie({"touches": [touches[c] for c in sorted(touches)], "liens": aretes, "inchanges": intacts, "impact_partiel": caches}, "partielle" if caches else "realisee",
+                  "Impact partiel : des éléments qui ne vous sont pas accessibles dépendent aussi de ce changement. Un responsable doit les revoir." if caches else "",
+                  alertes=[] if touches or caches else ["Aucun élément du dossier ne dépend de ce changement."])
 
 
 class Refaire(Entree):
@@ -167,9 +172,10 @@ def inscrire(op: Op, e: Inscrire) -> Sortie:
         raise Invalide(f"Cette pièce est de statut « {s1['statut']} » : la nature attendue est « {attendu} ».")
     avant = {c: s1["etat_precedent"].get(c) for c in (t["code"] for t in s3["touches"]) if c in s1["etat_precedent"]}
     apres = {}
+    visibles = {v.code: v.objet for v in depot.lister(op.ctx)}
+    avant = {c: x for c, x in avant.items() if c in visibles}
     for c in avant:
-        o = depot.objet(op.ctx, c).objet
-        apres[c] = [o.rev, o.etat]
+        apres[c] = [visibles[c].rev, visibles[c].etat]
     j = depot.journaliser(op.ctx, objet=s1["source"], avant=avant, apres=apres, motif=f"{e.nature} : {e.conclusion}",
                           consequences=", ".join(t["code"] for t in s3["touches"]) or "aucune", decision="validée" if e.valide_par_humain else "à valider")
     op.dependre(j)

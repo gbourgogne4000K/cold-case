@@ -9,6 +9,7 @@ import io
 import re
 import unicodedata
 
+from backend.documents.recherche import sans_accent
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import Invalide
 from backend.modules import cadre
@@ -19,6 +20,10 @@ MOTIFS = {
     "téléphone": re.compile(r"(?<![\w:])(?:\+\d{2}[ .]?|0)[1-9](?:[ .-]?\d{2}){4}(?!\d)"),
     "lien": re.compile(r"\b(?:https?://|www\.)\S+", re.I),
     "coordonnées": re.compile(r"(?<!\d)-?\d{1,3}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}"),
+    "numéro d'identité": re.compile(r"(?<!\d)[12]\s?\d{2}\s?(?:0[1-9]|1[0-2]|[2-9]\d)\s?(?:\d{2}|2[AB])\s?\d{3}\s?\d{3}(?:\s?\d{2})?(?!\d)"),
+    "plaque d'immatriculation": re.compile(r"(?<![\w-])(?:[A-HJ-NP-TV-Z]{2}[- ]?\d{3}[- ]?[A-HJ-NP-TV-Z]{2}|\d{1,4} ?[A-HJ-NP-TV-Z]{2,3} ?(?:\d{2}|2[AB]))(?![\w-])"),
+    "date de naissance": re.compile(r"\b(?:né(?:e|\(e\))?\s+le|naissance\s*(?::|le|du)?|ddn\s*:?)\s*(?:\d{1,2}(?:er)?[\s/.-]+(?:\d{1,2}|[a-zéû]+)[\s/.-]+\d{2,4}|\d{4}-\d{2}-\d{2})", re.I),
+    "compte bancaire": re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b"),
     "adresse postale": re.compile(r"\b\d{1,4}\s?(?:bis|ter)?,?\s(?:rue|avenue|boulevard|impasse|chemin|place|route|allée)\s", re.I),
 }
 
@@ -40,9 +45,24 @@ def noms_a_coder(ctx: Ctx) -> dict[str, str]:
     return dict(sorted(res.items(), key=lambda x: -len(x[0])))
 
 
+def identites(ctx: Ctx) -> dict[str, str]:
+    """Concordance réelle et passages masqués, vers leur code ou leur mention. Lus pour retirer et contrôler, jamais rendus ni consignés."""
+    from backend.agents import masquage
+    m = masquage.charger(ctx)
+    res = {v.strip(): c for v, c in m.identites if len(v.strip()) > 1}
+    for zs in m.zones.values():
+        for _, texte, *_, mention in zs:
+            if len(texte.strip()) > 2:
+                res.setdefault(texte.strip(), mention)
+    return res
+
+
 def coder(t: str, noms: dict[str, str]) -> str:
+    """Remplace sans tenir compte de la casse, des accents ni de l'espacement."""
     for n, c in noms.items():
-        t = re.sub(rf"(?<!\w){re.escape(n)}(?!\w)", c, t, flags=re.I)
+        mots = r"\s+".join(map(re.escape, sans_accent(n).split()))
+        for m in reversed(list(re.finditer(rf"(?<!\w){mots}(?!\w)", sans_accent(t)))):   # longueur conservée : mêmes positions
+            t = t[:m.start()] + c + t[m.end():]
     return t
 
 
@@ -60,7 +80,7 @@ def composer(ctx: Ctx, fiche: str, *, motifs_retires: list[str] = ()) -> dict:
     ps += [("puce", f"{a['acte']} : " + ("identité indéterminée" if a["statut"] == "indeterminee" else "proposition soumise à contrôle, identité non publiée")) for a in s[3]["attributions"]]
     if s[4]:
         ps += [("titre", "Incertitudes"), *(("puce", i) for i in s[4]["incertitudes"])]
-    noms = noms_a_coder(ctx)
+    noms = dict(sorted({**noms_a_coder(ctx), **identites(ctx)}.items(), key=lambda x: -len(x[0])))
     res = []
     for g, t in ps:
         t = coder(t, noms)
@@ -121,4 +141,6 @@ def controler(nom: str, octets: bytes, interdits: list[str]) -> list[str]:
     brut = relire(nom, octets)
     t = plat(brut)
     res = [f"terme interdit ({i + 1})" for i, x in enumerate(interdits) if re.search(rf"(?<!\w){re.escape(plat(x))}(?!\w)", t)]
-    return res + [n for n, rx in MOTIFS.items() if rx.search(brut)]
+    # Une mise en page coupe les lignes : les motifs se cherchent aussi sur le texte remis d'un seul tenant.
+    suivi = " ".join(brut.split())
+    return res + [n for n, rx in MOTIFS.items() if rx.search(brut) or rx.search(suivi)]

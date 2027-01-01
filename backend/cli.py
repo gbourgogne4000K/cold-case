@@ -103,7 +103,7 @@ def demo(a) -> int:
         for i, lot in enumerate(lots):
             for p in sorted(lot.iterdir()):
                 with p.open("rb") as f:
-                    r = importer(ctx, f, Depot(nom=p.name if i == 0 else "piece-reservee", titre=p.stem if i == 0 else "Pièce réservée", droit="autorise", reserver=i > 0, cle=f"demo-{lot.name}-{p.name}"))
+                    r = importer(ctx, f, Depot(nom=p.name if i == 0 else "piece-reservee", titre=p.stem if i == 0 else "Pièce réservée", droit="autorise", reserver=i > 0, non_lue=i > 0, cle=f"demo-{lot.name}-{p.name}"))
                 print(f"  {r['source']} {r['etat']}")
     print(f"Dossier {code} créé. Il est fictif et isolé des autres.")
     return 0

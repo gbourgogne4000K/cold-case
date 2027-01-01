@@ -36,6 +36,11 @@ def _rendre(**kw) -> dict:
     return rendre_page(**kw)
 
 
+def _classeur(**kw) -> dict:
+    from .classeur import grilles
+    return grilles(**kw)
+
+
 def _epreuve(mode: str) -> dict:
     """Sert aux essais des limites : consommer la mémoire, le temps, ou tenter une connexion."""
     if mode == "memoire":
@@ -51,7 +56,7 @@ def _epreuve(mode: str) -> dict:
     return {"env": sorted(os.environ)}
 
 
-TACHES = {"extraire": _extraire, "ocr": _ocr, "rendre": _rendre, "epreuve": _epreuve}
+TACHES = {"extraire": _extraire, "ocr": _ocr, "rendre": _rendre, "classeur": _classeur, "epreuve": _epreuve}
 
 
 def main() -> None:

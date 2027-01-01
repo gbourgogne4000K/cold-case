@@ -58,6 +58,23 @@ def ouvrir(chemin: str) -> Path:
     return p
 
 
+def effacer(chemins: list[str]) -> int:
+    """Supprime des octets conservés. À appeler une fois la transaction validée. Aucune promesse sur les copies du support physique."""
+    n, base = 0, config().donnees.resolve()
+    for c in chemins:
+        p = (base / c).resolve()
+        if base in p.parents and p.is_file():
+            p.unlink()
+            n += 1
+    return n
+
+
+def du_dossier(case_id, chemin: str) -> bool:
+    """Le chemin désigne bien un fichier de ce dossier, et pas celui d'un autre."""
+    d = (config().donnees / str(uuid.UUID(str(case_id)))).resolve()
+    return d in (config().donnees.resolve() / chemin).resolve().parents
+
+
 def purger_attente(age_s: int = 3600) -> int:
     """Répare les dépôts interrompus."""
     import time

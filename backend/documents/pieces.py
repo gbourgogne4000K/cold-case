@@ -1,13 +1,35 @@
 """Droits d'usage, restriction nominative, retrait et quarantaine d'une pièce. Chaque geste est une décision J."""
 from __future__ import annotations
 
-from sqlalchemy import func, select
+import datetime as dt
+from collections import Counter
+
+from sqlalchemy import delete, event, func, select, text, update
 
 from backend.domain import droits
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import Conflit, Introuvable, Invalide
-from backend.storage import depot
-from backend.storage.models import CaseMember, Contenu, Objet, Reserve, Source, User
+from backend.storage import depot, fichiers
+from backend.storage.models import (
+    Acquisition,
+    CaseMember,
+    Contenu,
+    Couverture,
+    Extrait,
+    Idempotence,
+    Lien,
+    Manifeste,
+    Objet,
+    OperationMethode,
+    Proposition,
+    Reserve,
+    Revision,
+    Source,
+    Tache,
+    Tentative,
+    Unite,
+    User,
+)
 
 DROITS = ("public", "autorise", "restreint", "extrait", "mention", "indetermine")
 
@@ -118,14 +140,159 @@ def hors_circuit(ctx: Ctx) -> list[dict]:
     ctx.exiger(droits.DECIDER)
     reservees = select(Reserve.source_id).where(Reserve.case_id == ctx.case.id, Reserve.etat == "reservee")
     res = []
-    for s in ctx.db.scalars(select(Source).where(Source.case_id == ctx.case.id, Source.etat.in_(("retire", "quarantaine")), Source.id.not_in(reservees))
+    for s in ctx.db.scalars(select(Source).where(Source.case_id == ctx.case.id, Source.etat.in_(depot.HORS_CIRCUIT), Source.id.not_in(reservees))
                             .order_by(Source.code)):
         if _nominatif(ctx, s):
-            c = ctx.db.get(Contenu, s.contenu_id)
-            r = s.meta.get("retrait")
+            c = ctx.db.get(Contenu, s.contenu_id) if s.contenu_id else None
+            r = s.meta.get("effacement") or s.meta.get("retrait")
             res.append({"code": s.code, "titre": s.titre, "etat": s.etat, "motif": r["motif"] if r else " ".join(s.meta.get("avertissements", [])),
-                        "mime": c.mime, "taille": c.taille, "sha256": c.sha256})
+                        "mime": c.mime if c else None, "taille": c.taille if c else None, "sha256": c.sha256 if c else None})
     return res
+
+
+# --- Effacement autorisé ---------------------------------------------------------------------------
+
+PORTEE = ("Les octets, les unités de texte, l'index, les extraits et ce qui en dérivait sont supprimés de la base et du stockage de cette installation. "
+          "Les sauvegardes, les archives et les exports déjà produits ou téléchargés ne sont pas touchés : détruisez-les à part.")
+
+
+def _retiree(ctx: Ctx, code: str) -> Source:
+    s = _toute(ctx, code)
+    if s.etat != "retire":
+        raise Conflit(f"{code} n'est pas retirée. Le retrait précède toujours l'effacement.", ref=code)
+    return s
+
+
+def _derives(ctx: Ctx, s: Source) -> tuple[list[Objet], list[Objet], list[tuple]]:
+    """(éléments à supprimer, décisions à vider, anciennes révisions à supprimer). Un lien de périmètre ou de simple mention ne porte pas de contenu."""
+    touchees = {(r[0], r[1]) for r in ctx.db.execute(text("""
+        with recursive l as (select objet_id, objet_rev, cible_objet, cible_rev, cible_source from liens where case_id = :c and nature not in ('perimetre', 'mention')),
+        t(id, rev) as (select objet_id, objet_rev from l where cible_source = :s
+                       union select l.objet_id, l.objet_rev from t join objets o on o.id = t.id join l on l.cible_objet = t.id and t.rev in (l.cible_rev, o.rev))
+        select id, rev from t"""), {"c": ctx.case.id, "s": s.id})}
+    supprimer, vider, revisions = [], [], []
+    for o in ctx.db.scalars(select(Objet).where(Objet.id.in_({i for i, _ in touchees})).order_by(Objet.code)):
+        if o.categorie == "J":
+            vider.append(o)
+        elif o.categorie == "EXP":
+            continue   # un export déjà produit reste, masqué et inaccessible par l'application
+        elif (o.id, o.rev) in touchees or o.categorie == "LOT":
+            supprimer.append(o)
+        else:
+            revisions += [(o.id, r) for i, r in touchees if i == o.id]
+    return supprimer, vider, revisions
+
+
+def apercu_effacement(ctx: Ctx, code: str) -> dict:
+    """Ce que l'effacement supprimerait, en nombres. Rien n'est écrit."""
+    ctx.exiger(droits.DECIDER)
+    s = _retiree(ctx, code)
+    supprimer, vider, revisions = _derives(ctx, s)
+    compte = Counter(o.categorie for o in supprimer)
+    return {"source": s.code, "elements_supprimes": dict(compte), "decisions_videes": len(vider), "anciennes_revisions_supprimees": len(revisions),
+            "pieces_derivees_conservees": _issues(ctx, s), "confirmation": f"Recopiez le code {s.code} pour confirmer.", "portee": PORTEE}
+
+
+def _issues(ctx: Ctx, s: Source) -> list[str]:
+    vis = depot.sources_visibles(ctx)
+    return [x.code for x in ctx.db.scalars(select(Source).where((Source.parent_id == s.id) | (Source.precedente_id == s.id)).order_by(Source.code)) if x.id in vis]
+
+
+def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
+    """Supprime une pièce RETIRÉE et tout ce qui en dérive, sans retour possible. Reste une trace sans contenu : le code, la date, l'auteur et le motif."""
+    ctx.exiger(droits.DECIDER)
+    if confirmation.strip() != code:
+        raise Invalide(f"Pour confirmer l'effacement, recopiez exactement le code {code}.", champ="confirmation")
+    depot.verrouiller(ctx.db, ctx.case)
+    s = _retiree(ctx, code)
+    db = ctx.db
+    supprimer, vider, revisions = _derives(ctx, s)
+    derivees, codes = _issues(ctx, s), {o.code for o in supprimer}
+    _effacer_lectures(ctx, {code} | codes)
+    for o in vider:
+        r = db.scalar(select(Revision).where(Revision.objet_id == o.id, Revision.rev == o.rev))
+        garde = {k: getattr(r, k) for k in ("rev", "etat", "auteur_id", "auteur_origine", "origine", "case_revision", "cree_le")}
+        auteur = r.donnees.get("auteur")
+        db.execute(delete(Lien).where(Lien.objet_id == o.id))
+        db.execute(delete(Revision).where(Revision.objet_id == o.id))
+        db.expunge(r)
+        o.titre, neutre = f"Décision vidée avec {code}", f"contenu effacé avec {code}"
+        db.add(Revision(objet_id=o.id, **garde, motif=neutre, donnees={"objet": code, "avant": None, "apres": None, "motif": neutre, "consequences": "", "decision": "", "auteur": auteur}))
+    for oid, rev in revisions:
+        db.execute(delete(Lien).where(Lien.objet_id == oid, Lien.objet_rev == rev))
+        db.execute(delete(Revision).where(Revision.objet_id == oid, Revision.rev == rev))
+    nombres = dict(Counter(o.categorie for o in supprimer))
+    for m in db.scalars(select(OperationMethode).where(OperationMethode.case_id == ctx.case.id)):
+        restent = [x for x in m.sorties if x.split("#")[0] not in codes]
+        if len(restent) < len(m.sorties) or codes & depot.codes_dans(m.motif) or code in depot.codes_dans(m.motif):
+            m.etat, m.motif, m.sorties = (m.etat if restent and m.etat != "en_attente" else "a_traiter"), "", restent
+    db.flush()
+    db.execute(delete(Objet).where(Objet.id.in_([o.id for o in supprimer])))
+    for t in (Unite, Couverture, Acquisition):   # les extraits suivent les unités
+        db.execute(delete(t).where(t.source_id == s.id))
+    db.execute(delete(Extrait).where(Extrait.source_id == s.id))
+    c = db.get(Contenu, s.contenu_id) if s.contenu_id else None
+    s.contenu_id, s.titre, s.etat = None, "Pièce effacée", "efface"
+    s.cote = s.producteur = s.date_document = s.langue = s.parent_id = s.precedente_id = None
+    s.droit, s.transmissible, s.support = "indetermine", False, "efface"
+    s.meta = {"effacement": {"motif": motif, "par": ctx.user.nom if ctx.user else ctx.origine, "le": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}}
+    db.flush()
+    partage = c is not None and db.scalar(select(Source.id).where(Source.contenu_id == c.id).limit(1)) is not None
+    if c is not None and not partage:
+        chemin = c.chemin
+        db.delete(c)
+        event.listen(db, "after_commit", lambda _: fichiers.effacer([chemin]), once=True)   # jamais avant : une annulation garderait la ligne sans ses octets
+    db.execute(delete(Idempotence).where(Idempotence.portee.startswith(f"{ctx.case.id}:")))   # réponses mémorisées
+    db.flush()
+    ctx.oublier_droits()
+    depot.avancer_revision(ctx)
+    j = depot.journaliser(ctx, objet=code, avant="retire", apres="efface", motif=motif, consequences=f"{sum(nombres.values())} élément(s) dérivé(s) supprimé(s), {len(vider)} décision(s) vidée(s)", decision="effacement")
+    if s.restreinte_a is None:   # la trace, sans contenu, reste lisible par le dossier
+        db.execute(delete(Lien).where(Lien.cible_source == s.id, Lien.objet_id == select(Objet.id).where(Objet.case_id == ctx.case.id, Objet.code == j).scalar_subquery()))
+    depot.auditer(db, "effacement", user=ctx.user, case=ctx.case, objet=code, correlation=ctx.correlation)
+    return {"source": code, "etat": "efface", "decision": j, "elements_supprimes": nombres, "decisions_videes": len(vider), "anciennes_revisions_supprimees": len(revisions),
+            "pieces_derivees_conservees": derivees, "octets_partages": partage, "portee": PORTEE}
+
+
+def _effacer_lectures(ctx: Ctx, codes: set[str]) -> None:
+    """Lectures automatiques de la pièce : requêtes conservées, propositions, résultats et messages d'erreur."""
+    db = ctx.db
+    for t in db.scalars(select(Tache).where(Tache.case_id == ctx.case.id)):
+        if codes & depot.codes_dans([t.lot, t.parametres, t.resultat]):
+            db.execute(delete(Proposition).where(Proposition.tache_id == t.id))
+            db.execute(delete(Manifeste).where(Manifeste.tache_id == t.id))
+            db.execute(update(Tentative).where(Tentative.tache_id == t.id).values(erreur=None))
+            t.resultat, t.motif, t.parametres = None, "Contenu effacé avec une pièce du lot.", {}
+            if t.etat in ("planifie", "pret", "actif", "attente_entree", "a_revoir", "nouvelle_tentative", "pause", "rapprochement"):
+                t.etat = "annule"
+    for p in db.scalars(select(Proposition).where(Proposition.case_id == ctx.case.id)):
+        if codes & depot.codes_dans([p.contenu, p.entree]):
+            db.delete(p)
+    db.flush()
+
+
+# --- Durée de conservation -------------------------------------------------------------------------
+
+def conservation(ctx: Ctx) -> dict:
+    """Pièces au-delà de la durée fixée pour le dossier. Signalement seulement."""
+    jours, res = (ctx.case.politiques or {}).get("conservation_jours"), []
+    if jours:
+        vis, limite = depot.sources_visibles(ctx), dt.datetime.now(dt.UTC) - dt.timedelta(days=jours)
+        voit_tout = droits.DECIDER in droits.PERMISSIONS.get(ctx.role or "", ())
+        for s in ctx.db.scalars(select(Source).where(Source.case_id == ctx.case.id, Source.cree_le < limite, Source.etat != "efface").order_by(Source.code)):
+            if s.id in vis or (voit_tout and s.id not in ctx._secretes):
+                res.append({"source": s.code, "etat": s.etat, "recue_le": s.cree_le.isoformat(), "echeance": (s.cree_le + dt.timedelta(days=jours)).isoformat()})
+    return {"jours": jours, "depassees": res, "mention": "Simple signalement : rien n'est effacé sans une décision du responsable."}
+
+
+def fixer_conservation(ctx: Ctx, jours: int | None, motif: str) -> dict:
+    ctx.exiger(droits.ADMINISTRER)
+    depot.verrouiller(ctx.db, ctx.case)
+    avant = (ctx.case.politiques or {}).get("conservation_jours")
+    ctx.case.politiques = {**{k: v for k, v in (ctx.case.politiques or {}).items() if k != "conservation_jours"}, **({"conservation_jours": jours} if jours else {})}
+    depot.avancer_revision(ctx)
+    depot.journaliser(ctx, objet=ctx.case.code, avant=avant, apres=jours, motif=motif, decision="durée de conservation")
+    return conservation(ctx)
 
 
 def reexaminer(ctx: Ctx, code: str) -> dict:
@@ -146,7 +313,6 @@ def reexaminer(ctx: Ctx, code: str) -> dict:
 
 def nombre_indexe(ctx: Ctx, ids) -> tuple[int, int]:
     """(unités avec texte, unités encore sans lecture) dans les pièces données, à leur transcription courante."""
-    from backend.storage.models import Unite
     base = (select(func.count()).select_from(Unite).join(Source, (Source.id == Unite.source_id) & (Source.transcription_rev == Unite.transcription_rev))
             .where(Source.id.in_(ids)))
     non_lue = (Unite.moteur == "aucun") | Unite.illisible

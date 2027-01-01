@@ -42,6 +42,7 @@ def point(op: Op, e: Point) -> Sortie:
     for v in op.lister("A"):
         t = f"{v.donnees['enonce']} {v.donnees['extrait']}".lower()
         if v.donnees["nature"] in ("declaration", "propos_rapporte", "observation") and any(m.lower() in t for m in e.mots_cles):
+            op.dependre(v.code)   # l'extrait est recopié : la fiche suit les droits de l'assertion
             trouves.append({"assertion": v.code, "citation": v.donnees["citation"], "extrait": v.donnees["extrait"], "locuteur": v.donnees["locuteur"]})
     return Sortie({**e.model_dump(), "reponses_existantes": trouves}, "realisee" if e.audition_complete_consultee else "partielle",
                   "" if e.audition_complete_consultee else "Consultez d'abord la version complète de l'échange.",

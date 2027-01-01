@@ -69,7 +69,7 @@ def _prediction(c, reserve=None):
 @pytest.mark.recette("M39")
 @pytest.mark.couvre("M39.1", "M39.2", "M39.3", "M39.4")
 def test_gel_revelation_puis_modification_retrospective(hyp):
-    hyp.importer("registre.txt", "MARQUEUR : retard de 3 min", reserver=True)
+    hyp.importer("registre.txt", "MARQUEUR : retard de 3 min", reserver=True, non_lue=True)
     f, t = _prediction(hyp, "R01")
     s = hyp.get(f"/fiches/{f}")["sections"]
     assert s["1"]["sortie"]["attentes"][0]["hypothese"] == "H01" and s["2"]["sortie"]["critere"] == LECT["critere"]

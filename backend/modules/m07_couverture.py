@@ -29,6 +29,7 @@ def decouper(op: Op, e: Decouper) -> Sortie:
         raise EnAttente("Aucun support accessible à mesurer.")
     supports, sans, totaux = [], [], {}
     for s in ss:
+        op.dependre(s.code)   # repères et volumes sont recopiés
         bs = plages_source.bilan(op.ctx, s)
         compte = {b["unite"]: b["comptes"]["recu"] for b in bs if b["comptes"]["recu"]}
         if not compte:

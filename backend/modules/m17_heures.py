@@ -93,7 +93,10 @@ def _meme_heure_ailleurs(op: Op, valeurs: set, connues: set[str]) -> list[dict]:
         s = sources[u.source_id]
         ref = f"{s.code}@{u.transcription_rev}:{u.repere}"
         if u.transcription_rev == s.transcription_rev and ref not in connues:
-            res += [{"ref": ref, "texte": h["texte"]} for h in temps.heures_du_texte(u.texte) if h["secondes"] is not None and rendre(h["secondes"]) in valeurs]
+            lues = [{"ref": ref, "texte": h["texte"]} for h in temps.heures_du_texte(u.texte) if h["secondes"] is not None and rendre(h["secondes"]) in valeurs]
+            if lues:
+                op.dependre(s.code)   # l'heure lue est recopiée
+            res += lues
     return sorted(res, key=lambda x: x["ref"])
 
 
