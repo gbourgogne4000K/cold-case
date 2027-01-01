@@ -12,7 +12,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select, text
 
-from backend.agents import comparaison, concordance, envoi, revue
+from backend.agents import comparaison, concordance, envoi, partage, revue
 from backend.agents import fournisseurs as fourn
 from backend.agents.planificateur import (
     COMMANDES,
@@ -133,6 +133,7 @@ class Plan(BaseModel):
     budget: dict[str, int]
     concurrence: int
     avertissements: list[str]
+    laisses_de_cote: list[dict[str, Any]] = []
     empreinte: str
 
 
@@ -394,6 +395,11 @@ def _filtrer_plan(ctx: Ctx, plan: dict, caches: set[str]) -> None:
     plan["deja_faites"] = faites
     if depot.nomme_masque(plan.get("suivant"), caches):
         plan["suivant"] = None
+    if laisses := plan.get("laisses_de_cote"):
+        # Les codes viennent des droits de qui a lancé. Un lecteur qui en a moins n'apprend que les siens.
+        etroit = any(c in caches for x in laisses for c in partage.codes_de(x["codes"])) if caches else False
+        if etroit:
+            plan["laisses_de_cote"], plan["avertissements"] = [], [a for a in plan["avertissements"] if not a.startswith("Trop d'éléments")]
     plan["refus_envoi"] = [x for x in plan.get("refus_envoi") or [] if not depot.nomme_masque(x, caches)]
 
 

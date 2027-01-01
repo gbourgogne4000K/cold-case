@@ -25,7 +25,7 @@ from backend.storage.models import (
     Unite,
 )
 
-from . import contexte, envoi
+from . import contexte, envoi, partage
 from .fournisseurs import lister, reglage
 from .roles import VERSION, proposable, registre, role_du_module
 
@@ -58,7 +58,6 @@ DIRECTES = {"/GELER": "POST /cases/{case}/tests/{test}/freeze, après décision 
 # Suites utiles, toutes facultatives : une branche muette ne bloque pas les autres.
 APRES = {"R07": ("R06",), "R11": ("rapprochement", "R04", "R05", "R06"), "R13": ("R11",), "R12": ("R11",), "R16": ("R11", "R12", "R13", "rapprochement")}
 NIVEAUX = [("R01", "R02", "R03", "R14", "R04", "R05", "R06", "R08", "R09", "R10", "R15"), ("R07",), ("R11",), ("R12", "R13"), ("R16",)]
-OBJETS_MAX, FICHES_MAX, H_MAX = 150, 40, 6
 
 
 class Options(BaseModel):
@@ -126,12 +125,6 @@ def _lot_sources(ctx: Ctx, o: Options) -> tuple[list[dict], list[Source]]:
     if hors := set(o.reperes) - {s.code for s in ss}:
         raise Invalide("Des passages visent une pièce hors du lot.", pieces=sorted(hors))
     return [{"source": s.code, "rev": s.transcription_rev, "reperes": o.reperes.get(s.code)} for s in ss], ss
-
-
-def _lot_objets(ctx: Ctx, categories, modules) -> list[dict]:
-    """Registre et fiches visibles avec les seules pièces du lot."""
-    res = [{"objet": v.code, "rev": v.objet.rev} for c in categories for v in depot.lister(ctx, c)][:OBJETS_MAX]
-    return res + [{"objet": v.code, "rev": v.objet.rev} for m in modules for v in depot.lister(ctx, "MOD", module=m)][:FICHES_MAX]
 
 
 def _estimer(ctx: Ctx, t: TachePrevue, o: Options) -> None:
@@ -210,6 +203,10 @@ def planifier(ctx: Ctx, o: Options) -> dict:
         avert.append(f"{len(ecartees['indisponibles'])} opération(s) ne sont pas encore disponibles dans cette installation.")
     if any(t.appels_max > budget["appels"] or t.jetons_max > budget["jetons"] for t in agents):
         avert.append("Le budget ne couvre pas toutes les tâches : certaines attendront, sans appel.")
+    laisses = [{"tache": t.code, "role": t.role, "categorie": c, "nombre": len(x), "codes": partage.plages(x)} for t in agents for c, x in t.parametres.get("absents", {}).get("omis", {}).items()]
+    if laisses:
+        avert.append("Trop d'éléments pour tout transmettre. Laissé de côté : " + " ; ".join(f"{x['tache']} ({x['role']}), {x['nombre']} {x['categorie']} ({', '.join(x['codes'][:3])}{'…' if len(x['codes']) > 3 else ''})" for x in laisses[:8])
+                     + (f" ; et {len(laisses) - 8} autre(s) cas." if len(laisses) > 8 else ".") + " La liste complète est dans le plan.")
     plan = {"commande": commande, "libelle": libelle, "case_revision": ctx.case.revision, "suivant": suivant, "modules": modules,
             "perimetre": {"sources": [x["source"] for x in lot], "reperes": {k: v for k, v in o.reperes.items() if v}},
             "fournisseur": fournisseur, "mode": "manuel" if not fournisseur else "distant" if fournisseur["distant"] else "local",
@@ -218,7 +215,7 @@ def planifier(ctx: Ctx, o: Options) -> dict:
                         "deja_faite": t.deja} for t in ts],
             "nombre_taches": len(ts), "operations": sorted({x for t in ts for x in t.operations}), **ecartees,
             "droits": {"lancer": True, "approuver_envoi": droits.EXPORTER in droits.PERMISSIONS[ctx.role], "revoir": droits.REVOIR in droits.PERMISSIONS[ctx.role]},
-            "refus_envoi": refus, "cout": _cout(fournisseur, agents), "budget": budget, "concurrence": o.concurrence, "avertissements": avert}
+            "refus_envoi": refus, "cout": _cout(fournisseur, agents), "budget": budget, "concurrence": o.concurrence, "avertissements": avert, "laisses_de_cote": laisses}
     plan["empreinte"] = contexte.empreinte([plan, [t.cle for t in ts]])
     plan["_taches"] = ts
     return plan
@@ -248,15 +245,18 @@ def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]
             parents = [(t.code, False) for cle in APRES.get(r.id, ()) for t in faites.get(cle, [])]
             for morceau in morceaux:
                 c = depot_restreint(ctx, morceau)
-                objets = [] if r.cloisonne else _lot_objets(c, r.categories, [m for m in r.modules if m in operations])
-                variantes: list[tuple[str, dict]] = [("", {})]
-                hs = [v for v in depot.lister(c, "H") if v.objet.etat != "ecartee_sous_condition"][:H_MAX]
+                modules = [m for m in r.modules if m in operations]
+                parties = [partage.Partie()] if r.cloisonne else partage.repartir(c, r.categories, modules)
+                variantes = [(f" • partie {i} sur {len(parties)}" if len(parties) > 1 else "", {}, p) for i, p in enumerate(parties, 1)]
+                hs = [v for v in depot.lister(c, "H") if v.objet.etat != "ecartee_sous_condition"]
                 if r.id == "R11" and "M38" in operations and "M37" not in operations and hs:   # une séquence par hypothèse, mêmes contraintes
-                    variantes = [(f" • {v.code}", {"question": f"Séquence de {v.code} : {v.donnees['proposition']}", "question_de": v.code}) for v in hs]
-                for suffixe, extra in variantes:
+                    variantes = [(f" • {v.code}", {"question": f"Séquence de {v.code} : {v.donnees['proposition']}", "question_de": v.code},
+                                  partage.repartir(c, r.categories, modules, autour=v.code)[0]) for v in hs]
+                for suffixe, extra, partie in variantes:
+                    absents = {k: x for k, x in (("omis", partie.omis), ("ailleurs", partie.ailleurs)) if x}
                     q = o.question_lecture if r.cloisonne else o.question
-                    t = ajouter(genre="agent", role=r.id, categorie="inference", operations=par_role[r.id], lot=[*morceau, *objets],
-                                parametres={"outils": list(r.outils), "sortie_max": o.sortie_max, **({"question": q} if q else {}), **extra},
+                    t = ajouter(genre="agent", role=r.id, categorie="inference", operations=par_role[r.id], lot=[*morceau, *partie.lot],
+                                parametres={"outils": list(r.outils), "sortie_max": o.sortie_max, **({"question": q} if q else {}), **extra, **({"absents": absents} if absents else {})},
                                 parents=[*((attente[x["source"]].code, False) for x in morceau if x["source"] in attente), *parents], libelle=f"{r.nom}{suffixe}")
                     faites.setdefault(r.id, []).append(t)
         if niveau is NIVEAUX[0] and "R03" in faites and "R14" in faites:

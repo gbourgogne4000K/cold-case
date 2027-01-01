@@ -59,6 +59,11 @@ Le travail est fait par un processus séparé : `python -m backend.jobs.travaill
 - `GET`, `POST /cases/{case}/autorisations-comparaison` `{"destinataire": "DOS-0002", "refs": [...], "motif"}`, `POST …/{AUT01}/retrait`.
 - `GET /cases/{case}/fiches/{M44-01}/extraits-compares` : textes relus sous les autorisations du moment ; la fiche n'en garde que les repères.
 
+## Registre trop long pour une tâche (`partage.py`)
+Une tâche reçoit 150 éléments et 40 fiches au plus. Hypothèses, tests, écarts et conclusions vont à chaque partie, puis ce dont ils dépendent, puis le reste, réparti sur quatre
+tâches au plus par rôle. M38 a une tâche par hypothèse, sans limite de nombre. Ce qui ne part pas est nommé : `laisses_de_cote` dans le plan, `elements_laisses_de_cote` et
+`elements_dans_une_autre_partie` dans le contrat remis à l'agent. Un registre long coûte donc jusqu'à quatre appels par rôle au lieu d'un.
+
 ## Règles tenues par le serveur
 Un agent ne reçoit que son lot, sous les droits actuels de la personne qui a lancé. Consignes, contrat et données sont trois champs distincts. Aucun outil d'envoi, de droits ou d'effacement.
 Toute sortie est contrôlée (tâche, opération, rôle, schéma, citations, calculs) puis essayée à blanc ; une seule correction est demandée. Rien n'est approuvé sans une personne.

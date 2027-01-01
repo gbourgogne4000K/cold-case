@@ -31,7 +31,7 @@ from backend.storage.models import (
     User,
 )
 
-from . import masquage
+from . import masquage, partage
 from .roles import QUESTION_NEUTRE, Role, role
 
 CARACTERES_MAX = 400_000
@@ -199,6 +199,15 @@ def _amont(ctx: Ctx, t: Tache) -> list[dict]:
     return res
 
 
+def _absents(ctx: Ctx, t: Tache) -> dict:
+    """Ce que le registre contient et que la tâche n'a pas reçu. Sans cela, l'agent prendrait une coupe pour une absence."""
+    if not (a := t.parametres.get("absents")):
+        return {}
+    dire = {k: {c: {"nombre": len(x), "codes": partage.plages(x)} for c, x in partage.visibles(ctx, v).items()} for k, v in a.items()}
+    noms = {"omis": "elements_laisses_de_cote", "ailleurs": "elements_dans_une_autre_partie"}
+    return {noms[k]: v for k, v in dire.items() if v}
+
+
 def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
     """Requête d'une tâche à partir des droits et des versions du moment. Une pièce hors droits fait échouer, elle n'est jamais omise en silence."""
     r = role(t.role)
@@ -224,6 +233,7 @@ def construire(ctx: Ctx, t: Tache, run: Execution) -> Contexte:
         "question": masques.donnees(question),
         "input_refs": [{"source": inverse.get(x["source"], x["source"]), "revision": x["rev"], "range": x.get("reperes") or "tout"} for x in
                        sorted((x for x in t.lot if "source" in x), key=lambda x: inverse.get(x["source"], x["source"]))],
+        **_absents(ctx, t),
         "capabilities": list(t.parametres.get("outils", r.outils)), "policy_ref": f"{ctx.case.mode_traitement}-v1",
         "budget": {"max_calls": t.appels_max, "max_output_tokens": t.parametres.get("sortie_max", 4000), "deadline_seconds": t.delai_s},
         "operations": [{"id": o, "consigne": consignes[o], "schema_entree": cadre.OPERATIONS[o].entree.model_json_schema()} for o in t.operations if o in cadre.OPERATIONS]}
