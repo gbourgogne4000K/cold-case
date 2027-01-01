@@ -204,7 +204,7 @@ def test_distant_exige_politique_pieces_et_accord(dossier, configurer, monkeypat
         assert "traitement local" in e["details"]["refus"][0]["motif"]
         c.envoyer("PATCH", "", {"mode_traitement": "distant", "politiques": {"plafond_monetaire": "5"}, "revision_base": c.get("")["revision"]})
         assert "tarif est inconnu" in lancer(c, fournisseur="anthropic", statut=403, **M09)["erreur"]["details"]["refus"][0]["motif"]
-        c.envoyer("PATCH", "", {"politiques": {}, "revision_base": c.get("")["revision"]})
+        c.envoyer("PATCH", "", {"politiques": {"plafond_monetaire": None}, "revision_base": c.get("")["revision"]})
         c.importer("b.txt", "Pièce non transmissible OCELOT.\n", droit="autorise")
         p = c.post("/plans", {"commande": "/LOT", "modules": ["M09"], "fournisseur": "anthropic"})
         assert p["mode"] == "distant" and p["refus_envoi"] == [{"source": "S002", "motif": "transmission non autorisée"}] and "Tarif inconnu" in p["cout"]["mention"]

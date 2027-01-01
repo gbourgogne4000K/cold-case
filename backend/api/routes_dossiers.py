@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from backend.api.commun import Administration, Cle, Db, Decision, Ecriture, Lecture, Utilisateur, idempotent
 from backend.documents import importer as imp
 from backend.documents import pieces
-from backend.domain import droits, tests_geles
+from backend.domain import droits, politiques, tests_geles
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import CitationInvalide, Conflit, Interdit, Introuvable, Invalide
 from backend.domain.objets import etat_direct
@@ -45,16 +45,13 @@ class DossierModif(BaseModel):
     fuseau: str | None = None
     date_arret: dt.date | None = None
     mode_traitement: Literal["local", "distant"] | None = None
-    politiques: dict | None = None
+    politiques: dict | None = Field(None, description="Seuls les réglages donnés changent ; une valeur nulle retire le réglage")
     revision_base: int
 
     @field_validator("politiques")
     @classmethod
-    def _conservation(cls, v):
-        j = (v or {}).get("conservation_jours")
-        if j is not None and (isinstance(j, bool) or not isinstance(j, int) or not 1 <= j <= 36500):
-            raise ValueError("conservation_jours : nombre de jours entre 1 et 36500")
-        return v
+    def _typees(cls, v):
+        return v if v is None else politiques.Politiques.model_validate(v).model_dump(exclude_unset=True)
 
 
 def _dossier(c: Case, role: str) -> dict:
@@ -103,7 +100,9 @@ def modifier(d: DossierModif, ctx: Administration) -> dict:
     if d.revision_base != ctx.case.revision:
         raise Conflit("Le dossier a changé depuis votre lecture.", courant=_dossier(ctx.case, ctx.role))
     _fuseau(d.fuseau)
-    ch = d.model_dump(exclude_none=True, exclude={"revision_base"})
+    ch = d.model_dump(exclude_none=True, exclude={"revision_base", "politiques"})
+    if d.politiques:
+        ch["politiques"] = politiques.fusionner(ctx.case.politiques, d.politiques)
     avant = {k: getattr(ctx.case, k) for k in ch}
     for k, v in ch.items():
         setattr(ctx.case, k, v)
