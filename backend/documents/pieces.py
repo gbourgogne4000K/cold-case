@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import re
 from collections import Counter
 
 from sqlalchemy import delete, event, func, select, text, update
@@ -183,14 +184,73 @@ def _derives(ctx: Ctx, s: Source) -> tuple[list[Objet], list[Objet], list[tuple]
     return supprimer, vider, revisions
 
 
+def _masquages(ctx: Ctx, code: str, supprimer: list[Objet]) -> list[tuple[Objet, dict]]:
+    """Fiches de masquage touchées par l'effacement mais qui protègent encore d'autres pièces, avec leur contenu réduit.
+
+    Les masquages sont relus dans ces fiches avant chaque envoi : en supprimer une laisserait partir en clair les passages des autres pièces.
+    """
+    res, perdus = [], {code} | {o.code for o in supprimer}
+    for o, d in ctx.db.execute(select(Objet, Revision.donnees).join(Revision, (Revision.objet_id == Objet.id) & (Revision.rev == Objet.rev))
+                               .where(Objet.case_id == ctx.case.id, Objet.categorie == "MOD", Objet.module == "M02").order_by(Objet.code)).all():
+        masques = ((d["sections"].get("3") or {}).get("sortie") or {}).get("masques", [])
+        restent = [m for m in masques if _piece_de(m["ref"]) != code]
+        if restent and (o.code in perdus or len(restent) < len(masques)):
+            autres = perdus - {o.code}
+            sections = {k: s for k, s in d["sections"].items() if k != "3" and not autres & depot.codes_dans(s)}
+            res.append((o, {"sections": {**sections, "3": _section_reduite(d["sections"]["3"], restent, code, autres)}}))
+    return res
+
+
+def _piece_de(ref: str) -> str:
+    return re.split("[@:]", ref.strip(), maxsplit=1)[0]
+
+
+def _section_reduite(s: dict, masques: list[dict], code: str, perdus: set[str]) -> dict:
+    """M02.3 sans la pièce effacée. Une alerte sans repère peut citer le texte d'une pièce : elle n'est pas reprise."""
+    sortie = {**s["sortie"], "masques": masques, "a_examiner": [x for x in s["sortie"].get("a_examiner", []) if _piece_de(x["ref"]) != code]}
+    sans = [p["code"] for p in sortie.get("personnes", []) if not p.get("concordance")]
+    incomplet = bool(sortie["a_examiner"] or sans)
+    return {**s, "entree": {**s["entree"], "masques": [m for m in s["entree"].get("masques", []) if _piece_de(m["ref"]) != code]}, "sortie": sortie,
+            "etat": "partielle" if incomplet else "realisee", "motif": "Des coordonnées ou des concordances restent à traiter." if incomplet else "",
+            "alertes": [a for a in s["alertes"] if (c := depot.codes_dans(a)) and not c & perdus], "deps": [d for d in s["deps"] if _piece_de(d[0]) not in perdus]}
+
+
+def _reecrire_masquage(ctx: Ctx, o: Objet, donnees: dict, s: Source, perdus: list[Objet]) -> None:
+    """Une révision neuve remplace toutes les anciennes, qui nommaient les passages effacés. Les liens sont recopiés tels quels :
+    le responsable qui efface peut ne pas voir toutes les pièces que la fiche protège."""
+    db, gardes = ctx.db, {r for sec in donnees["sections"].values() for r, _ in sec["deps"]} | depot.codes_dans(donnees)
+    liens, ids = [], {x.id for x in perdus}
+    for li in db.scalars(select(Lien).where(Lien.objet_id == o.id, Lien.objet_rev == o.rev)):
+        if li.cible_source == s.id or li.cible_objet in ids:
+            continue
+        ref = (db.get(Extrait, li.cible_extrait).ref if li.cible_extrait else db.get(Source, li.cible_source).code if li.cible_source else db.get(Objet, li.cible_objet).code)
+        if ref in gardes:
+            liens.append({"case_id": li.case_id, "objet_id": o.id, "objet_rev": o.rev + 1, "nature": li.nature, "cible_objet": li.cible_objet, "cible_source": li.cible_source,
+                          "cible_extrait": li.cible_extrait, "cible_rev": li.cible_rev})
+    db.execute(delete(Lien).where(Lien.objet_id == o.id))
+    db.execute(delete(Revision).where(Revision.objet_id == o.id))
+    o.rev += 1
+    db.add(Revision(objet_id=o.id, rev=o.rev, donnees=donnees, etat=o.etat, auteur_id=ctx.user.id if ctx.user else None, origine=ctx.origine,
+                    motif=f"masquages conservés après l'effacement de {s.code}", case_revision=ctx.case.revision))
+    db.add_all(Lien(**x) for x in liens)
+    db.flush()
+
+
+def _bilan(ctx: Ctx, s: Source) -> tuple[list[Objet], list[Objet], list[tuple], list[tuple[Objet, dict]]]:
+    supprimer, vider, revisions = _derives(ctx, s)
+    fiches = _masquages(ctx, s.code, supprimer)
+    gardees = {o.id for o, _ in fiches}
+    return [o for o in supprimer if o.id not in gardees], vider, [x for x in revisions if x[0] not in gardees], fiches
+
+
 def apercu_effacement(ctx: Ctx, code: str) -> dict:
     """Ce que l'effacement supprimerait, en nombres. Rien n'est écrit."""
     ctx.exiger(droits.DECIDER)
     s = _retiree(ctx, code)
-    supprimer, vider, revisions = _derives(ctx, s)
+    supprimer, vider, revisions, fiches = _bilan(ctx, s)
     compte = Counter(o.categorie for o in supprimer)
     return {"source": s.code, "elements_supprimes": dict(compte), "decisions_videes": len(vider), "anciennes_revisions_supprimees": len(revisions),
-            "pieces_derivees_conservees": _issues(ctx, s), "confirmation": f"Recopiez le code {s.code} pour confirmer.", "portee": PORTEE}
+            "masquages_conserves": len(fiches), "pieces_derivees_conservees": _issues(ctx, s), "confirmation": f"Recopiez le code {s.code} pour confirmer.", "portee": PORTEE}
 
 
 def _issues(ctx: Ctx, s: Source) -> list[str]:
@@ -206,7 +266,7 @@ def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
     depot.verrouiller(ctx.db, ctx.case)
     s = _retiree(ctx, code)
     db = ctx.db
-    supprimer, vider, revisions = _derives(ctx, s)
+    supprimer, vider, revisions, fiches = _bilan(ctx, s)
     derivees, codes = _issues(ctx, s), {o.code for o in supprimer}
     _effacer_lectures(ctx, {code} | codes)
     for o in vider:
@@ -221,9 +281,13 @@ def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
     for oid, rev in revisions:
         db.execute(delete(Lien).where(Lien.objet_id == oid, Lien.objet_rev == rev))
         db.execute(delete(Revision).where(Revision.objet_id == oid, Revision.rev == rev))
+    sections_perdues = set()
+    for o, donnees in fiches:
+        sections_perdues |= {f"{o.code}#{k}" for k in "12345" if k not in donnees["sections"]}
+        _reecrire_masquage(ctx, o, donnees, s, supprimer)
     nombres = dict(Counter(o.categorie for o in supprimer))
     for m in db.scalars(select(OperationMethode).where(OperationMethode.case_id == ctx.case.id)):
-        restent = [x for x in m.sorties if x.split("#")[0] not in codes]
+        restent = [x for x in m.sorties if x.split("#")[0] not in codes and x not in sections_perdues]
         if len(restent) < len(m.sorties) or codes & depot.codes_dans(m.motif) or code in depot.codes_dans(m.motif):
             m.etat, m.motif, m.sorties = (m.etat if restent and m.etat != "en_attente" else "a_traiter"), "", restent
     db.flush()
@@ -250,7 +314,7 @@ def effacer(ctx: Ctx, code: str, confirmation: str, motif: str) -> dict:
     if s.restreinte_a is None:   # la trace, sans contenu, reste lisible par le dossier
         db.execute(delete(Lien).where(Lien.cible_source == s.id, Lien.objet_id == select(Objet.id).where(Objet.case_id == ctx.case.id, Objet.code == j).scalar_subquery()))
     depot.auditer(db, "effacement", user=ctx.user, case=ctx.case, objet=code, correlation=ctx.correlation)
-    return {"source": code, "etat": "efface", "decision": j, "elements_supprimes": nombres, "decisions_videes": len(vider), "anciennes_revisions_supprimees": len(revisions),
+    return {"source": code, "etat": "efface", "decision": j, "elements_supprimes": nombres, "masquages_conserves": len(fiches), "decisions_videes": len(vider), "anciennes_revisions_supprimees": len(revisions),
             "pieces_derivees_conservees": derivees, "octets_partages": partage, "portee": PORTEE}
 
 
