@@ -1,0 +1,366 @@
+"""Une commande métier devient un graphe de tâches prévisualisable, puis lancé. Le même calcul sert aux deux : rien n'est lancé qui n'ait été montré."""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import func, select
+
+from backend.documents.ocr import en_attente
+from backend.domain import droits
+from backend.domain.contexte import Ctx
+from backend.domain.erreurs import Conflit, ErreurMetier, Invalide
+from backend.jobs import file
+from backend.modules import cadre
+from backend.storage import depot
+from backend.storage.models import (
+    Execution,
+    Proposition,
+    Source,
+    Tache,
+    TacheDependance,
+    Unite,
+)
+
+from . import contexte, envoi
+from .fournisseurs import lister, reglage
+from .roles import VERSION, proposable, registre, role_du_module
+
+
+def _m(a: int, b: int) -> list[str]:
+    return [f"M{i:02d}" for i in range(a, b + 1)]
+
+
+COMMANDES: dict[str, tuple[str, list[str]]] = {
+    "/OUVRIR": ("Cadrer, inventorier et préparer les premiers lots", _m(1, 5)),
+    "/LOT": ("Lire un lot précis, de l'inventaire au dernier contact", _m(5, 12)),
+    "/EXPLORER": ("Premier cycle : question, lectures distinctes, branches, objection, test, reprise",
+                  ["M01", "M05", "M07", "M08", "M09", "M17", "M20", "M37", "M39", "M41", "M43", "M45", "M50", "M52"]),
+    "/AUDIT_COMPLET": ("Passer les 52 modules en revue", _m(1, 52)),
+    "/CONFRONTER": ("Origines, assertions, entretiens et écarts", ["M08", "M09", *_m(13, 16)]),
+    "/HORLOGES": ("Recalage, propagation et seuil critique", _m(17, 20)),
+    "/RECONSTITUER": ("Parcours, états et perception", [*_m(17, 26), "M38"]),
+    "/TRACES": ("Traces techniques et matérielles", [*_m(25, 28), *_m(33, 36)]),
+    "/ECRIT": ("Textes, corpus, fréquences et disponibilité", _m(29, 32)),
+    "/HYPOTHESES": ("Scénarios, prédictions et matrice", _m(37, 40)),
+    "/CONTRE": ("Rivale, retrait des appuis, lecture distincte, biais", _m(41, 44)),
+    "/PISTES": ("Priorités et brouillons non envoyés", _m(45, 48)),
+    "/NOUVEAU": ("Intégrer une nouveauté et recalculer ce qu'elle touche", ["M49"]),
+    "/BILAN": ("Constats, prochaine vérification, attribution et reprise", _m(50, 52)),
+    "/SUIVANT": ("Aller au premier point ouvert", []),
+}
+# Gestes de la palette qui ne lancent aucun agent : l'interface ouvre l'action correspondante.
+DIRECTES = {"/GELER": "POST /cases/{case}/tests/{test}/freeze, après décision du responsable", "/REGISTRE": "Écran des rapports et exports",
+            "/REPRISE": "Dernier état enregistré du dossier, puis /SUIVANT", "/MODULE": "Écran du module Mnn"}
+# Suites utiles, toutes facultatives : une branche muette ne bloque pas les autres.
+APRES = {"R07": ("R06",), "R11": ("rapprochement", "R04", "R05", "R06"), "R13": ("R11",), "R12": ("R11",), "R16": ("R11", "R12", "R13", "rapprochement")}
+NIVEAUX = [("R01", "R02", "R03", "R14", "R04", "R05", "R06", "R08", "R09", "R10", "R15"), ("R07",), ("R11",), ("R12", "R13"), ("R16",)]
+OBJETS_MAX, FICHES_MAX, H_MAX = 150, 40, 6
+
+
+class Options(BaseModel):
+    """Périmètre et réglages d'un plan. Sans pièce nommée, le lot est l'ensemble des pièces visibles au moment du plan."""
+    model_config = ConfigDict(extra="forbid")
+    commande: str = Field(description="Commande de la palette, par exemple /LOT")
+    sources: list[str] = Field([], max_length=500, title="Pièces du lot")
+    reperes: dict[str, list[str]] = Field({}, title="Passages retenus par pièce", description="Vide : la pièce entière")
+    fournisseur: Literal["simule", "local", "anthropic"] | None = Field(None, title="Fournisseur", description="Vide : travail manuel et calculs du serveur")
+    question: str | None = Field(None, max_length=2000, title="Question d'analyse", description="Jamais transmise aux lectures cloisonnées")
+    question_lecture: str | None = Field(None, max_length=1000, title="Question neutre des lectures", description="Transmise telle quelle aux deux lecteurs")
+    branche: str = Field("base", pattern=r"^[a-zA-Z0-9_-]{1,60}$")
+    modules: list[str] | None = Field(None, max_length=52, title="Restreindre aux modules")
+    roles: list[str] | None = Field(None, max_length=16, title="Restreindre aux rôles")
+    refaire: bool = Field(False, title="Reprendre aussi les opérations déjà réalisées")
+    nouvelle_lecture: bool = Field(False, title="Nouvelle lecture volontaire", description="Sinon, une tâche identique déjà faite est réemployée")
+    pieces_par_tache: int = Field(8, ge=1, le=50)
+    concurrence: int = Field(2, ge=1, le=16)
+    budget_appels: int | None = Field(None, ge=0)
+    budget_jetons: int | None = Field(None, ge=0)
+    sortie_max: int = Field(4000, ge=200, le=64000, title="Jetons de sortie par appel")
+    delai_s: int = Field(120, ge=1, le=3600)
+    simulation: dict | None = Field(None, description="Injections d'essai du fournisseur simulé, dossiers fictifs seulement")
+
+
+@dataclass
+class TachePrevue:
+    code: str
+    genre: str
+    role: str | None
+    categorie: str
+    operations: list[str]
+    lot: list[dict]
+    parametres: dict = field(default_factory=dict)
+    parents: list[tuple[str, bool]] = field(default_factory=list)
+    branche: str = "base"
+    priorite: int = 100
+    appels_max: int = 0
+    jetons_max: int = 0
+    libelle: str = ""
+    cle: str = ""
+    deja: str | None = None
+
+
+def _suivant(ctx: Ctx) -> dict | None:
+    """Premier point ouvert : proposition à examiner, élément à réexaminer, puis opération dans l'ordre de la méthode."""
+    from .revue import caches
+    masquees = caches(ctx)
+    for p in ctx.db.scalars(select(Proposition).where(Proposition.case_id == ctx.case.id, Proposition.etat == "a_examiner").order_by(Proposition.code)):
+        if p.code not in masquees:
+            return {"type": "proposition", "ref": p.code, "operation": p.operation, "module": p.operation[:3], "motif": "Une proposition attend votre décision."}
+    etats = cadre.etats(ctx)
+    for voulu, motif in (("a_reexaminer", "Une entrée a changé."), ("en_attente", "Une entrée ou une décision manque."), ("partielle", "Le résultat est incomplet."), ("a_traiter", "")):
+        for o in etats.values():
+            if o["etat"] == voulu and o["disponible"]:
+                return {"type": "operation", "ref": o["operation"], "operation": o["operation"], "module": o["module"], "motif": o["motif"] or motif or "Opération à traiter."}
+    return None
+
+
+def _lot_sources(ctx: Ctx, o: Options) -> tuple[list[dict], list[Source]]:
+    if o.sources:
+        ss = [depot.source(ctx, c) for c in dict.fromkeys(o.sources)]
+    else:
+        ss = list(ctx.db.scalars(select(Source).where(Source.id.in_(depot.sources_visibles(ctx))).order_by(Source.code)))
+    if hors := set(o.reperes) - {s.code for s in ss}:
+        raise Invalide("Des passages visent une pièce hors du lot.", pieces=sorted(hors))
+    return [{"source": s.code, "rev": s.transcription_rev, "reperes": o.reperes.get(s.code)} for s in ss], ss
+
+
+def _lot_objets(ctx: Ctx, categories, modules) -> list[dict]:
+    """Registre et fiches visibles avec les seules pièces du lot."""
+    res = [{"objet": v.code, "rev": v.objet.rev} for c in categories for v in depot.lister(ctx, c)][:OBJETS_MAX]
+    return res + [{"objet": v.code, "rev": v.objet.rev} for m in modules for v in depot.lister(ctx, "MOD", module=m)][:FICHES_MAX]
+
+
+def _estimer(ctx: Ctx, t: TachePrevue, o: Options) -> None:
+    """Réservation prudente : un jeton pour trois caractères, plus la sortie, pour chaque appel permis."""
+    ids = [x["source"] for x in t.lot if "source" in x]
+    n = ctx.db.scalar(select(func.coalesce(func.sum(func.length(Unite.texte)), 0)).join(Source, (Source.id == Unite.source_id) & (Source.transcription_rev == Unite.transcription_rev))
+                      .where(Source.case_id == ctx.case.id, Source.code.in_(ids))) if ids else 0
+    n += sum(len(json.dumps(cadre.OPERATIONS[x].entree.model_json_schema())) for x in t.operations) + 1200 * sum("objet" in x for x in t.lot) + 6000
+    t.appels_max = 2 if t.parametres["fournisseur"] == "simule" else 6
+    if t.parametres.get("simulation", {}).get("outils"):
+        t.appels_max += 1
+    t.jetons_max = t.appels_max * (n // 3 + o.sortie_max)
+
+
+def planifier(ctx: Ctx, o: Options) -> dict:
+    """Plan complet et son empreinte. Aucune écriture."""
+    ctx.exiger(droits.LANCER)
+    commande = o.commande.strip().upper()
+    if commande not in COMMANDES:
+        if commande.split()[0] in DIRECTES:
+            raise Invalide(f"{commande.split()[0]} n'est pas un plan d'agents.", action=DIRECTES[commande.split()[0]])
+        raise Invalide("Commande inconnue.", admises=sorted([*COMMANDES, *DIRECTES]))
+    libelle, modules = COMMANDES[commande]
+    suivant = _suivant(ctx) if commande == "/SUIVANT" else None
+    if suivant and suivant["type"] == "operation":
+        modules = [suivant["module"]]
+    if o.modules is not None:
+        if inconnus := set(o.modules) - set(cadre.catalogue()):
+            raise Invalide("Modules inconnus.", modules=sorted(inconnus))
+        modules = [m for m in modules if m in o.modules]
+    if o.simulation is not None:
+        from .fournisseurs.simule import Injection
+        if o.fournisseur != "simule":
+            raise Invalide("Les injections d'essai ne concernent que le fournisseur simulé.")
+        try:
+            Injection.model_validate(o.simulation)
+        except ValueError:
+            raise Invalide("Injection d'essai invalide.") from None
+    lot, sources = _lot_sources(ctx, o)
+    etats, operations, ecartees = cadre.etats(ctx), {}, {"indisponibles": [], "deja_faites": [], "decisions_humaines": []}
+    for m in modules:
+        for op in (x["id"] for x in cadre.catalogue()[m]["operations"]):
+            e = etats[op]
+            if not e["disponible"]:
+                ecartees["indisponibles"].append(op)
+            elif not proposable(op):
+                ecartees["decisions_humaines"].append(op)
+            elif e["etat"] in ("realisee", "sans_objet") and not o.refaire and m not in ("M08", "M09", "M43"):   # ces trois-là se refont à chaque lot
+                ecartees["deja_faites"].append({"operation": op, "etat": e["etat"], "motif": e["motif"] or "Déjà réalisée."})
+            else:
+                operations.setdefault(m, []).append(op)
+    ts = _graphe(ctx, o, commande, operations, lot, sources)
+    fournisseur = _fournisseur(ctx, o, ts)
+    for t in ts:
+        t.cle = _cle(ctx, t, o)
+    if not o.nouvelle_lecture:
+        _reemployer(ctx, ts)
+    refus = [] if not fournisseur or not fournisseur["distant"] else [{"source": None, "motif": m} for m in envoi.refus_dossier(ctx, fournisseur["nom"])] + envoi.refus_pieces(ctx, [x["source"] for x in lot])
+    agents = [t for t in ts if t.genre == "agent" and not t.deja]
+    budget = {"appels": o.budget_appels if o.budget_appels is not None else sum(t.appels_max for t in agents) * 2,
+              "jetons": o.budget_jetons if o.budget_jetons is not None else sum(t.jetons_max for t in agents) * 2}
+    avert = []
+    if not fournisseur and any(t.genre == "agent" for t in ts):
+        avert.append("Aucun fournisseur choisi : les lectures attendront un travail manuel. Les calculs du serveur partiront.")
+    if not lot:
+        avert.append("Aucune pièce accessible dans ce lot.")
+    if ecartees["indisponibles"]:
+        avert.append(f"{len(ecartees['indisponibles'])} opération(s) ne sont pas encore disponibles dans cette installation.")
+    if any(t.appels_max > budget["appels"] or t.jetons_max > budget["jetons"] for t in agents):
+        avert.append("Le budget ne couvre pas toutes les tâches : certaines attendront, sans appel.")
+    plan = {"commande": commande, "libelle": libelle, "case_revision": ctx.case.revision, "suivant": suivant, "modules": modules,
+            "perimetre": {"sources": [x["source"] for x in lot], "reperes": {k: v for k, v in o.reperes.items() if v}},
+            "fournisseur": fournisseur, "mode": "manuel" if not fournisseur else "distant" if fournisseur["distant"] else "local",
+            "taches": [{"code": t.code, "genre": t.genre, "role": t.role, "libelle": t.libelle, "categorie": t.categorie, "operations": t.operations, "branche": t.branche,
+                        "lot": t.lot, "parents": [{"tache": c, "obligatoire": x} for c, x in t.parents], "appels_max": t.appels_max, "jetons_max": t.jetons_max,
+                        "deja_faite": t.deja} for t in ts],
+            "nombre_taches": len(ts), "operations": sorted({x for t in ts for x in t.operations}), **ecartees,
+            "droits": {"lancer": True, "approuver_envoi": droits.EXPORTER in droits.PERMISSIONS[ctx.role], "revoir": droits.REVOIR in droits.PERMISSIONS[ctx.role]},
+            "refus_envoi": refus, "cout": _cout(fournisseur, agents), "budget": budget, "concurrence": o.concurrence, "avertissements": avert}
+    plan["empreinte"] = contexte.empreinte([plan, [t.cle for t in ts]])
+    plan["_taches"] = ts
+    return plan
+
+
+def _graphe(ctx: Ctx, o: Options, commande: str, operations: dict[str, list[str]], lot: list[dict], sources: list[Source]) -> list[TachePrevue]:
+    ts: list[TachePrevue] = []
+    par_role: dict[str, list[str]] = {}
+    for m, ops in operations.items():
+        par_role.setdefault(role_du_module(m).id, []).extend(ops)
+    if o.roles is not None:
+        par_role = {r: x for r, x in par_role.items() if r in o.roles}
+
+    def ajouter(**kw) -> TachePrevue:
+        t = TachePrevue(code=f"TA{len(ts) + 1:03d}", branche=o.branche, **kw)
+        ts.append(t)
+        return t
+    lecteurs_utiles = any(r in par_role for r in registre())
+    attente = {s.code: ajouter(genre="extraction", role=None, categorie="extraction", operations=[], lot=[], parametres={"source": s.code}, priorite=50,
+                               libelle=f"Lecture automatique de {s.code}") for s in sources if lecteurs_utiles and en_attente(ctx, s)}
+    faites: dict[str, list[TachePrevue]] = {}
+    for niveau in NIVEAUX:
+        for r in (registre()[x] for x in niveau if x in par_role):
+            morceaux = [lot]
+            if r.cloisonne and len(lot) > o.pieces_par_tache:
+                morceaux = [lot[i:i + o.pieces_par_tache] for i in range(0, len(lot), o.pieces_par_tache)]
+            parents = [(t.code, False) for cle in APRES.get(r.id, ()) for t in faites.get(cle, [])]
+            for morceau in morceaux:
+                c = depot_restreint(ctx, morceau)
+                objets = [] if r.cloisonne else _lot_objets(c, r.categories, [m for m in r.modules if m in operations])
+                variantes: list[tuple[str, dict]] = [("", {})]
+                hs = [v for v in depot.lister(c, "H") if v.objet.etat != "ecartee_sous_condition"][:H_MAX]
+                if r.id == "R11" and "M38" in operations and "M37" not in operations and hs:   # une séquence par hypothèse, mêmes contraintes
+                    variantes = [(f" • {v.code}", {"question": f"Séquence de {v.code} : {v.donnees['proposition']}"}) for v in hs]
+                for suffixe, extra in variantes:
+                    q = o.question_lecture if r.cloisonne else o.question
+                    t = ajouter(genre="agent", role=r.id, categorie="inference", operations=par_role[r.id], lot=[*morceau, *objets],
+                                parametres={"outils": list(r.outils), "sortie_max": o.sortie_max, **({"question": q} if q else {}), **extra},
+                                parents=[*((attente[x["source"]].code, False) for x in morceau if x["source"] in attente), *parents], libelle=f"{r.nom}{suffixe}")
+                    faites.setdefault(r.id, []).append(t)
+        if niveau is NIVEAUX[0] and "R03" in faites and "R14" in faites:
+            # Une jonction par lot commun : elle attend les deux dépôts, sans exiger que les deux réussissent.
+            for a, b in zip(faites["R03"], faites["R14"], strict=True):
+                faites.setdefault("rapprochement", []).append(ajouter(genre="jonction", role=None, categorie="cpu", operations=[], lot=[x for x in a.lot if "source" in x],
+                                                                      parents=[(a.code, False), (b.code, False)], priorite=80, libelle="Rapprochement des deux lectures"))
+    if commande == "/NOUVEAU":
+        for v in depot.lister(ctx, "MOD"):
+            if v.objet.a_reexaminer:
+                ajouter(genre="calcul", role=None, categorie="cpu", operations=[], lot=[{"objet": v.code, "rev": v.objet.rev}], priorite=60,
+                        parametres={"fiche": v.code, "motif": v.objet.motif_reexamen or "entrée changée"}, libelle=f"Recalcul de {v.code}")
+    return ts
+
+
+def depot_restreint(ctx: Ctx, lot: list[dict]) -> Ctx:
+    """Mêmes droits, réduits aux pièces du lot : ce qui dépend d'une autre pièce n'y paraît pas."""
+    return Ctx(ctx.db, ctx.case, ctx.user, ctx.role, origine="agent", lot=contexte.sources_du_lot(lot))
+
+
+def _fournisseur(ctx: Ctx, o: Options, ts: list[TachePrevue]) -> dict | None:
+    if o.fournisseur is None:
+        for t in ts:
+            if t.genre == "agent":
+                t.parametres["fournisseur"] = None
+        return None
+    f = next(x for x in lister(ctx.db) if x["nom"] == o.fournisseur)
+    if f["simulation"] and not ctx.case.fictif:
+        raise Invalide("Le fournisseur simulé est réservé aux dossiers déclarés fictifs.")
+    if not f["disponible"]:
+        raise Invalide(f"Le fournisseur {o.fournisseur} n'est pas disponible. {f['motif']}")
+    r = reglage(ctx.db, o.fournisseur)
+    for t in ts:
+        if t.genre == "agent":
+            t.parametres |= {"fournisseur": o.fournisseur, "distant": f["distant"], **({"modele": r["modele"]} if r.get("modele") else {}),
+                             **({"simulation": o.simulation} if o.simulation else {})}
+            _estimer(ctx, t, o)
+    return {"nom": f["nom"], "distant": f["distant"], "simulation": f["simulation"], "modele": r.get("modele"), "tarif": r.get("tarif"), "tarif_connu": f["tarif_connu"]}
+
+
+def _cout(f: dict | None, agents: list[TachePrevue]) -> dict:
+    res = {"appels_max": sum(t.appels_max for t in agents), "jetons_max": sum(t.jetons_max for t in agents), "montant_max": None, "devise": None}
+    if f is None or f["simulation"]:
+        return {**res, "montant_max": "0", "mention": "Aucun coût de modèle."}
+    tarif = f["tarif"]
+    if not tarif:
+        return {**res, "mention": "Tarif inconnu : seuls les plafonds d'appels et de jetons s'appliquent."}
+    from fractions import Fraction
+    montant = sum(t.jetons_max for t in agents) * max(Fraction(str(tarif["entree"])), Fraction(str(tarif["sortie"]))) / 1_000_000
+    return {**res, "montant_max": f"{float(montant):.2f}", "devise": tarif.get("devise", "EUR"), "mention": "Majorant calculé avec le tarif saisi par l'administrateur."}
+
+
+def _cle(ctx: Ctx, t: TachePrevue, o: Options) -> str:
+    """Même dossier, mêmes droits de lecture, mêmes versions, mêmes consignes et même configuration : même travail."""
+    v = registre()[t.role].version if t.role else VERSION
+    return hashlib.sha256(json.dumps([str(ctx.case.id), t.genre, t.role, v, t.branche, t.operations, t.lot, t.parametres],
+                                     sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def _reemployer(ctx: Ctx, ts: list[TachePrevue]) -> None:
+    """Un travail identique déjà déposé n'est pas refait. Une reprise se distingue d'une nouvelle lecture voulue."""
+    for t in ts:
+        if t.genre != "agent" or t.parents and any(x.genre == "extraction" for x in ts if x.code in {c for c, _ in t.parents}):
+            continue
+        x = ctx.db.execute(select(Tache, Execution.code).join(Execution, Execution.id == Tache.run_id).where(
+            Tache.case_id == ctx.case.id, Tache.cle_logique == t.cle, Tache.etat.in_(tuple(file.DEPOSEE)), Tache.resultat.is_not(None)).order_by(Tache.termine_le.desc()).limit(1)).first()
+        if x and not x[0].resultat.get("reprise_de"):
+            t.deja = f"{x[1]}/{x[0].code}"
+
+
+def lancer(ctx: Ctx, o: Options, empreinte: str | None, *, demarrer: bool = True) -> Execution:
+    """Recalcule le plan, vérifie qu'il est celui qui a été montré, puis l'écrit. Un envoi distant attend son accord."""
+    depot.verrouiller(ctx.db, ctx.case)
+    plan = planifier(ctx, o)
+    if empreinte is not None and empreinte != plan["empreinte"]:
+        raise Conflit("Le dossier a changé depuis l'aperçu du plan. Relisez le nouveau plan.", plan={k: v for k, v in plan.items() if k != "_taches"})
+    ts: list[TachePrevue] = plan.pop("_taches")
+    if not ts:
+        raise Invalide("Ce plan ne contient aucune tâche.", suivant=plan["suivant"], indisponibles=plan["indisponibles"], deja_faites=len(plan["deja_faites"]))
+    if plan["refus_envoi"]:
+        raise ErreurEnvoi("L'envoi à un fournisseur distant n'est pas permis pour ce lot.", refus=plan["refus_envoi"])
+    run = Execution(case_id=ctx.case.id, code=depot.prochain_code(ctx.db, ctx.case.id, "RUN-", Execution, Execution.code), commande=plan["commande"], etat="planifie",
+                    plan={k: v for k, v in plan.items() if k != "taches"} | {"options": o.model_dump(mode="json")}, branche=o.branche, case_revision=ctx.case.revision,
+                    concurrence=o.concurrence, budget_appels=plan["budget"]["appels"], budget_jetons=plan["budget"]["jetons"], lance_par=ctx.user.id)
+    ctx.db.add(run)
+    ctx.db.flush()
+    par_code = {}
+    for t in ts:
+        etat, motif, resultat = "planifie", "", None
+        if t.deja:
+            etat, motif, resultat = "reussi", f"Travail identique déjà déposé par {t.deja}.", {"reprise_de": t.deja}
+        elif t.genre == "agent" and not t.parametres["fournisseur"]:
+            etat, motif = "attente_entree", "Aucun fournisseur : travail manuel dans les modules, puis clôture de la tâche."
+        x = Tache(case_id=ctx.case.id, run_id=run.id, code=t.code, genre=t.genre, role=t.role, categorie=t.categorie, branche=t.branche, operations=t.operations,
+                  parametres={**t.parametres, "libelle": t.libelle}, lot=t.lot, etat=etat, motif=motif, resultat=resultat, priorite=t.priorite, case_revision=ctx.case.revision,
+                  cle_logique=t.cle, appels_max=t.appels_max, jetons_max=t.jetons_max, delai_s=o.delai_s)
+        ctx.db.add(x)
+        par_code[t.code] = x
+    ctx.db.flush()
+    for t in ts:
+        for c, oblig in t.parents:
+            ctx.db.add(TacheDependance(tache_id=par_code[t.code].id, parent_id=par_code[c].id, obligatoire=oblig))
+    ctx.db.flush()
+    depot.auditer(ctx.db, "execution_creee", user=ctx.user, case=ctx.case, objet=run.code, correlation=ctx.correlation)
+    file.signaler(ctx.db, run, "execution", {"etat": "planifie", "commande": run.commande})
+    if demarrer and not (plan["fournisseur"] or {}).get("distant"):
+        file.demarrer(ctx.db, run)
+    return run
+
+
+class ErreurEnvoi(ErreurMetier):
+    statut, code = 403, "envoi_interdit"
+
+
+__all__ = ["COMMANDES", "DIRECTES", "Options", "lancer", "planifier"]
