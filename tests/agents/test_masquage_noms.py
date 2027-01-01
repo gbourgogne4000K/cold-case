@@ -63,7 +63,7 @@ def test_la_demande_de_correction_ne_rend_pas_le_nom(client, claude, monkeypatch
     c.envoyer("POST", "/sources/S001/droits", {"transmissible": True, "motif": "essai"})
     c.envoyer("PATCH", "", {"mode_traitement": "distant", "revision_base": c.get("")["revision"]})
 
-    def lire(*_):
+    def lire(*_, **__):
         raise contrat.SortieInvalide("hors_schema", "« Jean Martelin est partie » n'est pas dans S001.")
     monkeypatch.setattr(contrat, "lire", lire)
     claude.jouer({"proposer": None})
