@@ -67,7 +67,7 @@ class Options(BaseModel):
     commande: str = Field(description="Commande de la palette, par exemple /LOT")
     sources: list[str] = Field([], max_length=500, title="Pièces du lot")
     reperes: dict[str, list[str]] = Field({}, title="Passages retenus par pièce", description="Vide : la pièce entière")
-    fournisseur: Literal["simule", "local", "anthropic"] | None = Field(None, title="Fournisseur", description="Vide : travail manuel et calculs du serveur")
+    fournisseur: Literal["simule", "local", "anthropic", "claude_code"] | None = Field(None, title="Fournisseur", description="Vide : travail manuel et calculs du serveur")
     question: str | None = Field(None, max_length=2000, title="Question d'analyse", description="Jamais transmise aux lectures cloisonnées")
     question_lecture: str | None = Field(None, max_length=1000, title="Question neutre des lectures", description="Transmise telle quelle aux deux lecteurs")
     branche: str = Field("base", pattern=r"^[a-zA-Z0-9_-]{1,60}$")
@@ -146,8 +146,16 @@ def _estimer(ctx: Ctx, t: TachePrevue, o: Options) -> None:
     t.jetons_max = t.appels_max * (n // 3 + o.sortie_max)
 
 
+def _ajuster(o: Options) -> Options:
+    """Claude Code rend sa réponse d'un bloc, réflexion comprise : il lui faut plus de temps et de place qu'un appel suivi au fil de l'eau."""
+    if o.fournisseur != "claude_code":
+        return o
+    return o.model_copy(update={"delai_s": max(o.delai_s, 900), "sortie_max": max(o.sortie_max, 16000)})
+
+
 def planifier(ctx: Ctx, o: Options) -> dict:
     """Plan complet et son empreinte. Aucune écriture."""
+    o = _ajuster(o)
     ctx.exiger(droits.LANCER)
     commande = o.commande.strip().upper()
     if commande not in COMMANDES:
@@ -321,6 +329,7 @@ def _reemployer(ctx: Ctx, ts: list[TachePrevue]) -> None:
 
 def lancer(ctx: Ctx, o: Options, empreinte: str | None, *, demarrer: bool = True) -> Execution:
     """Recalcule le plan, vérifie qu'il est celui qui a été montré, puis l'écrit. Un envoi distant attend son accord."""
+    o = _ajuster(o)
     depot.verrouiller(ctx.db, ctx.case)
     plan = planifier(ctx, o)
     if empreinte is not None and empreinte != plan["empreinte"]:

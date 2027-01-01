@@ -73,9 +73,11 @@ class Fournisseur(Protocol):
 
 # --- Réglages : modèle, adresse, tarif éventuel. Jamais de clé. -------------------------------------
 
-NOMS = ("simule", "local", "anthropic")
+NOMS = ("simule", "local", "anthropic", "claude_code")
+DISTANTS = frozenset({"anthropic", "claude_code"})     # le contenu quitte ce poste
 _DEFAUT = {"simule": {"actif": True}, "local": {"actif": False, "adresse": None, "modele": None, "sortie_json": "schema", "outils": False, "tarif": None, "verifie": None},
-           "anthropic": {"actif": False, "modele": None, "effort": None, "tarif": None, "verifie": None}}
+           "anthropic": {"actif": False, "modele": None, "effort": None, "tarif": None, "verifie": None},
+           "claude_code": {"actif": False, "modele": None, "effort": None, "tarif": None, "verifie": None}}
 
 
 def reglage(db: Session, nom: str) -> dict:
@@ -93,7 +95,7 @@ def regler(db: Session, nom: str, v: dict) -> dict:
     if nom == "local" and n.get("adresse"):
         from .local import verifier_adresse
         n["adresse"] = verifier_adresse(n["adresse"])
-    if n["actif"] and nom != "simule" and not n.get("modele"):
+    if n["actif"] and nom not in ("simule", "claude_code") and not n.get("modele"):
         raise Invalide("Indiquez le modèle avant d'activer ce fournisseur.")
     if nom == "local" and n["actif"] and not n.get("adresse"):
         raise Invalide("Indiquez l'adresse locale du serveur d'inférence.")
@@ -123,16 +125,22 @@ def creer(nom: str, reglages: dict, parametres: dict, *, fictif: bool) -> Fourni
     if nom == "anthropic":
         from .distant import Anthropic
         return Anthropic(reglages)
+    if nom == "claude_code":
+        from .claude_code import ClaudeCode
+        return ClaudeCode(reglages)
     raise Definitive(f"Fournisseur {nom} inconnu.")
 
 
 def lister(db: Session) -> list[dict]:
+    from .claude_code import commande
     from .distant import cle_presente
     res = []
     for nom in NOMS:
         r = reglage(db, nom)
         pret = r["actif"] and (nom != "anthropic" or cle_presente())
         motif = ("" if pret else "Aucune clé dans l'environnement du serveur." if r["actif"] else "Désactivé.")
-        res.append({"nom": nom, "distant": nom == "anthropic", "simulation": nom == "simule", "disponible": bool(pret), "motif": motif,
+        if nom == "claude_code" and pret and not commande():
+            pret, motif = False, "Claude Code n'est pas installé sur ce poste."
+        res.append({"nom": nom, "distant": nom in DISTANTS, "simulation": nom == "simule", "disponible": bool(pret), "motif": motif,
                     "tarif_connu": nom == "simule" or bool(r.get("tarif")), "reglages": r})
     return res

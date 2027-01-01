@@ -9,6 +9,7 @@ from pydantic import Field
 from sqlalchemy import select
 
 from backend.agents import concordance, envoi
+from backend.agents.fournisseurs import DISTANTS
 from backend.agents.roles import QUESTION_NEUTRE, registre
 from backend.domain.contexte import Ctx
 from backend.domain.erreurs import Interdit, Introuvable, Invalide
@@ -154,7 +155,7 @@ _USAGES = {"relire": {"public", "autorise", "restreint", "extrait"}, "citer": {"
 class Transmettre(Entree):
     sources: list[str] = Field(min_length=1, max_length=100, title="Pièces", json_schema_extra={"widget": "source"})
     reperes: dict[str, list[str]] = Field(default={}, title="Passages retenus", description="Par pièce. Vide : la pièce entière")
-    destination: Literal["simule", "local", "anthropic", "relecteur", "diffusion"] = Field(title="Destinataire ou outil")
+    destination: Literal["simule", "local", "anthropic", "claude_code", "relecteur", "diffusion"] = Field(title="Destinataire ou outil")
     role: str = Field("R03", title="Rôle d'analyse", description="Pour un outil d'analyse")
     usage: Usage = Field("transmettre", title="Usage")
     finalite: str = Field(min_length=5, title="Finalité")
@@ -173,7 +174,7 @@ def transmettre(op: Op, e: Transmettre) -> Sortie:
             refus.append({"source": c, "motif": "droit d'usage indéterminé"})
         elif s.droit not in _USAGES[e.usage] and s.droit != "indetermine":
             refus.append({"source": c, "motif": f"droit « {s.droit} » insuffisant pour {e.usage}"})
-    if e.destination == "anthropic":
+    if e.destination in DISTANTS:
         deja = {r["source"] for r in refus}
         refus += [r for r in envoi.refus_pieces(ctx, e.sources) if r["source"] not in deja] + [{"source": None, "motif": m} for m in envoi.refus_dossier(ctx, e.destination)]
     if e.destination == "simule" and not ctx.case.fictif:
@@ -182,10 +183,10 @@ def transmettre(op: Op, e: Transmettre) -> Sortie:
         raise Invalide("Transfert refusé : " + " ; ".join(f"{r['source'] or 'dossier'}, {r['motif']}" for r in refus) + ". Travaillez sur des extraits autorisés.", refus=refus)
     x, lot = concordance.preparer(ctx, e.sources, e.reperes, e.role, [], QUESTION_NEUTRE)
     caracteres = sum(len(p.texte) for p in x.passages)
-    return Sortie({"destination": e.destination, "distant": e.destination == "anthropic", "usage": e.usage, "role": e.role, "finalite": e.finalite, "fin": e.fin, "etabli_a_la_revision": ctx.case.revision,
+    return Sortie({"destination": e.destination, "distant": e.destination in DISTANTS, "usage": e.usage, "role": e.role, "finalite": e.finalite, "fin": e.fin, "etabli_a_la_revision": ctx.case.revision,
                    "lot": lot, "fragments": [p.ref for p in x.passages], "caracteres": caracteres, "substitutions": x.masques.appliques, "empreinte": x.empreinte(),
                    "pieces": [{"source": c, "droit": depot.source(ctx, c).droit} for c in dict.fromkeys(e.sources)], "reevaluation": "droits relus au moment de chaque envoi"},
-                  alertes=["Cet accord de méthode ne vaut pas envoi : l'envoi a son propre aperçu et son propre accord."] if e.destination == "anthropic" else [])
+                  alertes=["Cet accord de méthode ne vaut pas envoi : l'envoi a son propre aperçu et son propre accord."] if e.destination in DISTANTS else [])
 
 
 # --- M02.5 -----------------------------------------------------------------------------------------

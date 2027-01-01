@@ -591,7 +591,7 @@ class DemandeApercu(Corps):
     reperes: dict[str, list[str]] = {}
     role: str = "R03"
     operations: list[str] = []
-    destination: Literal["simule", "local", "anthropic"] = "local"
+    destination: Literal["simule", "local", "anthropic", "claude_code"] = "local"
     question: str | None = None
 
 

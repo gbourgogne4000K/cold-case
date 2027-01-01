@@ -52,6 +52,7 @@ class _Depart:
     appels_max: int
     jetons_max: int
     distant: bool
+    rejouable: bool
     perime: _Arret | None = None   # entrées changées pendant l'appel : la réponse sera gardée, sans être proposée
 
 
@@ -123,7 +124,7 @@ def _depart(p: Possession) -> _Depart:
         tent = db.scalar(select(Tentative).where(Tentative.tache_id == t.id, Tentative.numero == p.numero))
         tent.modele, tent.version_role = f.modele, c.role.version
         return _Depart(outils.Atelier(c, permis), f, Requete(q["consignes"], q["contrat"], q["donnees"], contrat.schema_sortie(), outils.decrire(permis),
-                                                            b["max_output_tokens"], b["deadline_seconds"]), list(t.operations), t.appels_max, t.jetons_max, f.distant)
+                                                            b["max_output_tokens"], b["deadline_seconds"]), list(t.operations), t.appels_max, t.jetons_max, f.distant, getattr(f, "rejouable", not f.distant))
 
 
 def _dialoguer(p: Possession, d: _Depart, annule: threading.Event, usage: Usage):
@@ -177,7 +178,7 @@ def _avant_appel(p: Possession, d: _Depart) -> None:
                 envoi.controler_depart(ctx, run, t, contexte.construire(ctx, t, run))
             except Interdit as e:
                 raise _Arret("attente_entree", e.message, "envoi_refuse") from None
-    if d.distant:
+    if not d.rejouable:
         file.appel_parti(p)
 
 

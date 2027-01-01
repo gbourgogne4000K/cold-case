@@ -10,6 +10,7 @@ from backend.storage import depot
 from backend.storage.models import CorrespondanceIdentite, Execution, Tache
 
 from . import contexte, envoi
+from .fournisseurs import DISTANTS
 from .roles import role
 
 
@@ -65,7 +66,7 @@ def preparer(ctx: Ctx, sources: list[str], reperes: dict, role_id: str, operatio
 
 def apercu(ctx: Ctx, sources: list[str], reperes: dict, role_id: str, operations: list[str], destination: str, question: str | None) -> dict:
     x, lot = preparer(ctx, sources, reperes, role_id, operations, question)
-    distant = destination == "anthropic"
+    distant = destination in DISTANTS
     refus = [{"source": None, "motif": m} for m in envoi.refus_dossier(ctx, destination)] + envoi.refus_pieces(ctx, [e["source"] for e in lot]) if distant else []
     if destination == "simule" and not ctx.case.fictif:
         refus.append({"source": None, "motif": "Le fournisseur simulé est réservé aux dossiers fictifs."})
