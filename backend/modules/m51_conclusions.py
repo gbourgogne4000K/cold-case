@@ -8,8 +8,10 @@ from pydantic import Field
 from sqlalchemy import select
 
 from backend.domain.erreurs import EnAttente, Invalide
+from backend.modules import cadre
 from backend.modules.cadre import Artefact, Entree, Op, Sortie, operation, vues
 from backend.modules.reserves import Levee, contient, exiger
+from backend.modules.x07_couverture import manques
 from backend.storage import depot
 from backend.storage.models import Couverture, Source
 
@@ -25,7 +27,7 @@ def _controle(texte: str) -> None:
 class Proposition(Entree):
     texte: str = Field(min_length=10, title="Proposition")
     marque: Marque = Field(title="Nature")
-    appuis: list[str] = Field(default=[], title="Passages, assertions ou calculs", json_schema_extra={"widget": "citation", "objets": ["A", "E", "CALC"], "fiches": ["M20", "M28", "M40"]})
+    appuis: list[str] = Field(default=[], title="Passages, assertions ou calculs", json_schema_extra={"widget": "citation", "objets": ["A", "E", "CALC"], "fiches": ["M20", "M28", "M40", "X07", "M37"]})
     conditions: list[str] = Field(default=[], title="Conditions dont elle dépend", description="Recopiez ici, telle quelle, chaque réserve portée par un calcul cité")
     reserves_levees: list[Levee] = Field(default=[], title="Réserves de calcul levées", description="Celles qui ne tiennent plus, avec le motif. Toute autre réserve d'un calcul cité se reprend dans les conditions")
     objection: str = Field(min_length=3, title="Meilleure objection")
@@ -170,9 +172,15 @@ def synthese(op: Op, e: Synthese) -> Sortie:
     ouverts = [a["acte"] for a in s3["attributions"] if a["statut"] == "indeterminee"]
     if ouverts and not re.search(r"indétermin|inconnu|non établi", e.resume, re.I):
         perdues.append("identité indéterminée")
-    return Sortie({"resume": e.resume, "conditions_du_developpement": conds, "conditions_absentes_du_resume": perdues,
+    # Une synthèse ne se termine pas sur une affaire regardée en partie.
+    oublis = manques(op.ctx, s1) if cadre.extension_active(op.ctx, "X07") else []
+    for m in ("X07", "M37"):
+        for a in cadre.artefacts(op.ctx, m):
+            op.dependre(a.code, "perimetre")
+    motifs = [*(["Le résumé perd ces conditions : " + ", ".join(perdues)] if perdues else []), *(["L'affaire n'est pas couverte en entier : " + " ; ".join(oublis)] if oublis else [])]
+    return Sortie({"resume": e.resume, "conditions_du_developpement": conds, "conditions_absentes_du_resume": perdues, "couverture_incomplete": oublis,
                    "verification": {"propositions": len(s1["propositions"]), "sans_repere": sum(p["sans_repere"] for p in s1["propositions"]), "prochaine": s2["document"], "indeterminees": ouverts}},
-                  "partielle" if perdues else "realisee", "Le résumé perd ces conditions : " + ", ".join(perdues) if perdues else "")
+                  "partielle" if motifs else "realisee", ". ".join(motifs) + "." if motifs else "")
 
 
 @vues("M51")

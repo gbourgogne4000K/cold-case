@@ -39,3 +39,13 @@ def test_t(c, hs=("H01", "H02")) -> str:
 
 
 test_t.__test__ = False
+
+
+def couvrir(c, appuis=()) -> str:
+    """Remplit la couverture de l'affaire et deux arbres de scénarios, quand la synthèse finale n'est pas gênée par autre chose dans le test."""
+    from backend.modules.x07_couverture import SUJETS
+    lignes = [{"sujet": s, "abandon": "aucune pièce du dossier n'en parle"} for s in SUJETS if s not in ("actes", "acces")]
+    code = c.op("X07.1", {"lignes": [*lignes, *({"sujet": s, "question": "Que s'est-il passé ?", "scenario": True, "appuis": list(appuis)} for s in ("actes", "acces"))]})["code"]
+    for s in ("actes", "acces"):
+        c.op("M37.1", {"question": f"Essai {s} ?", "proposition": "Une explication", "contraire": "L'autre explication", "objet": "objet", "lieu": "lieu", "periode": "soir", "sujet": s})
+    return code

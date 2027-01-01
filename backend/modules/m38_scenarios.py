@@ -72,11 +72,13 @@ class Marquer(Entree):
 
 @operation("M38.2", Marquer)
 def marquer(op: Op, e: Marquer) -> Sortie:
-    sc, res = _sc(op), {}
+    sc, res, reserves = _sc(op), {}, []
     for m in e.marques:
         if m.hypothese not in sc or m.etape > len(sc[m.hypothese]):
             raise Invalide(f"Étape inconnue : {m.hypothese}, {m.etape}.")
-        cats = [op.objet(a, ("A", "E", "CALC")).objet.categorie for a in m.appuis]
+        vs = [op.objet(a, ("A", "E", "CALC")) for a in m.appuis]
+        cats = [v.objet.categorie for v in vs]
+        reserves += [f"{m.hypothese}, étape {m.etape} : {v.code} porte une réserve, à garder avec la déduction : {r}" for v in vs if v.objet.categorie == "CALC" for r in v.donnees.get("reserves") or []]
         if m.statut == "documentee" and not set(cats) & {"A", "E"}:
             raise Invalide(f"{m.hypothese}, étape {m.etape} : une transition documentée cite une assertion ou un événement.")
         if m.statut == "deduite" and not cats:
@@ -85,7 +87,7 @@ def marquer(op: Op, e: Marquer) -> Sortie:
             raise Invalide("Une étape est marquée deux fois.")
         res[m.hypothese, m.etape] = m.model_dump()
     man = [f"{h} étape {i}" for h, es in sc.items() for i in range(1, len(es) + 1) if (h, i) not in res]
-    return Sortie({"marques": list(res.values())}, "partielle" if man else "realisee", f"Transitions sans statut : {', '.join(man)}" if man else "")
+    return Sortie({"marques": list(res.values())}, "partielle" if man else "realisee", f"Transitions sans statut : {', '.join(man)}" if man else "", alertes=reserves)
 
 
 class Continuite(Entree):

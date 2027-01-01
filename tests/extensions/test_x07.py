@@ -133,3 +133,26 @@ def test_une_demande_sans_reponse_proposee_par_un_agent(affaire):
         vider()
     q = vu.requetes[0]["contrat"]
     assert q["role_id"] == "R02" and q["operation_ids"] == [f"X01.{k}" for k in range(1, 5)] and affaire.get("/modules/X01")["fiches"] == []
+
+
+def test_aucune_synthese_ne_finit_avec_un_sujet_vide(affaire):
+    """Affaire au témoin bavard : tant que la trace matérielle n'est pas passée par les scénarios et la conclusion, la synthèse reste à finir."""
+    from tests.modules.outils import hypothese
+    c = affaire
+    hypothese(c, "La clé vient du bac"), hypothese(c, "La clé vient d'ailleurs")
+    c.op("X07.1", {"lignes": lignes(apres=None)})
+
+    def conclure(appui):
+        f = None
+        for k, d in ((1, {"propositions": [{"texte": "Un objet a été déposé sur le quai.", "marque": "Pièce", "appuis": [appui], "objection": "provenance inconnue"}], "rivale": "H02", "desaccord": "la provenance"}),
+                     (2, {"action": "Demander le registre du bac", "document": "registre du bac", "responsable": "greffe", "changerait": "la provenance de la clé", "limite": "registre incomplet"}),
+                     (3, {"attributions": [{"acte": "déposer la clé"}]}), (4, {"incertitudes": ["provenance"]}), (5, {"resume": "Un objet a été déposé. L'identité reste indéterminée."})):
+            r = c.op(f"M51.{k}", d, f)
+            f = r["code"]
+        return r["etat_operation"], r["sections"]["5"]["motif"]
+    etat, motif = conclure("S001@1:l2")
+    assert etat == "partielle" and "ce qui suit" in motif and "deux sujets" in motif and "aucune des traces" in motif
+    c.op("X07.1", {"lignes": lignes()})
+    _m37(c, "actes", "barque"), _m37(c, "traces_et_objets", "clé")
+    assert conclure("S001@1:l2")[0] == "partielle"            # le témoin seul ne suffit pas
+    assert conclure("S002@1:l2") == ("realisee", "")           # la clé est dans la conclusion

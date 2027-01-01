@@ -1,6 +1,6 @@
 import pytest
 
-from tests.modules.outils import assertion, hypothese, objet
+from tests.modules.outils import assertion, couvrir, hypothese, objet
 
 
 @pytest.fixture
@@ -22,6 +22,7 @@ REC = {"action": "Rechercher une séquence vidéo continue", "document": "vidéo
 @pytest.mark.recette("M51")
 @pytest.mark.couvre("M51.1", "M51.2", "M51.3", "M51.4", "M51.5")
 def test_trois_blocs_distincts(d):
+    couvrir(d)
     f = d.op("M51.1", {"propositions": [_p(d)], "rivale": "H02", "desaccord": "identité de la silhouette"})["code"]
     d.op("M51.2", REC, f)
     d.op("M51.3", {"attributions": [{"acte": "passage filmé"}]}, f)
@@ -64,6 +65,7 @@ def reserve(d):
 
 @pytest.mark.limite("M51.1", "M51.5")
 def test_reserve_d_un_calcul_reprise_ou_levee(reserve):
+    couvrir(reserve)
     d, base = reserve, {"rivale": "H02", "desaccord": "identité"}
     for marque in ("Calcul", "Déduction"):
         m = d.op("M51.1", {"propositions": [_p(d, marque=marque)], **base}, statut=422)["erreur"]["message"]
@@ -79,6 +81,7 @@ def test_reserve_d_un_calcul_reprise_ou_levee(reserve):
 
 
 def test_reserve_levee_avec_motif(reserve):
+    couvrir(reserve)
     d, base = reserve, {"rivale": "H02", "desaccord": "identité"}
     lev = {"reserve": d.reserve, "motif": "le registre du port donne 20 h 02", "citation": "S001@1:L01"}
     d.op("M51.1", {"propositions": [_p(d, reserves_levees=[{**lev, "motif": "non"}])], **base}, statut=422)
