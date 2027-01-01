@@ -43,6 +43,7 @@ from backend.domain.contexte import Ctx
 from backend.domain.erreurs import EnAttente, ErreurMetier, Interdit, Introuvable
 from backend.jobs import file
 from backend.jobs.reglages import Reglages, capacites, regler_capacites
+from backend.modules import cadre
 from backend.storage import depot
 from backend.storage.base import transaction
 from backend.storage.models import (
@@ -380,6 +381,22 @@ def _vue_tache(ctx: Ctx, t: Tache, masques: set[str], props_cachees: set[str], c
             "propositions": [c for c in ctx.db.scalars(select(Proposition.code).where(Proposition.tache_id == t.id).order_by(Proposition.rang)) if c not in props_cachees]}
 
 
+MOTIF_MASQUE = "Motif non accessible : il porte sur un élément que vous ne pouvez pas voir."   # la phrase de cadre.etats
+
+
+def _filtrer_plan(ctx: Ctx, plan: dict, caches: set[str]) -> None:
+    """Le plan a été écrit avec les droits de qui l'a lancé, à ce moment-là. Ses motifs sont relus avec ceux du lecteur, comme sur /operations."""
+    etats = cadre.etats(ctx)
+    faites = []
+    for x in plan.get("deja_faites") or []:
+        cache = depot.nomme_masque(x["motif"], caches) or etats.get(x["operation"], {}).get("motif") == MOTIF_MASQUE
+        faites.append({**x, "motif": MOTIF_MASQUE} if cache else x)
+    plan["deja_faites"] = faites
+    if depot.nomme_masque(plan.get("suivant"), caches):
+        plan["suivant"] = None
+    plan["refus_envoi"] = [x for x in plan.get("refus_envoi") or [] if not depot.nomme_masque(x, caches)]
+
+
 def _detail(ctx: Ctx, r: Execution) -> Detail:
     ctx.db.flush()
     ctx.db.refresh(r)
@@ -388,6 +405,7 @@ def _detail(ctx: Ctx, r: Execution) -> Detail:
     codes = {t.id: t.code for t in ts}
     plan = {k: v for k, v in r.plan.items() if k not in ("perimetre", "options")}
     plan["perimetre"] = {"sources": [s for s in r.plan["perimetre"]["sources"] if s not in masques]}
+    _filtrer_plan(ctx, plan, masques | props)
     return Detail(**_resume(ctx, r, props), plan=plan, liste=[_vue_tache(ctx, t, masques, props, codes) for t in ts],
                   travailleurs_actifs=sorted({t.travailleur for t in ts if t.etat == "actif"}),
                   dernier_evenement=ctx.db.scalar(select(func.max(Evenement.id)).where(Evenement.run_id == r.id)) or 0)
